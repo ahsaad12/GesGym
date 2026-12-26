@@ -61,39 +61,17 @@
 
   <h2>{{ t.classesDone }}</h2>
   @if (package.classes.length) {
-    <div class="table">
-      <table id="classes">
-        <thead>
-          <tr>
-            <th>{{ t.date }}</th>
-            <th>{{ t.recordedBy }}</th>
-            @if (store.isAdmin()) {
-              <th><span class="hidden">{{ t.actions }}</span></th>
-            }
-          </tr>
-        </thead>
-        <tbody>
-          @for (item of package.classes; track item.id) {
-            <tr>
-              <td>{{ i18n.day(item.held_on) }}</td>
-              <td><bdi>{{ item.recorded_by }}</bdi></td>
-              @if (store.isAdmin()) {
-                <td class="row-actions">
-                  <button
-                    type="button"
-                    class="danger"
-                    [disabled]="store.busy()"
-                    (click)="deleteClass(item.id, item.held_on)"
-                  >
-                    {{ t.delete }}
-                  </button>
-                </td>
-              }
-            </tr>
-          }
-        </tbody>
-      </table>
-    </div>
+    <app-data-table
+      id="classes"
+      [label]="t.classesDone"
+      [columns]="columns()"
+      [data]="package.classes"
+      [getRowId]="rowId"
+      [groupColumns]="['held_on', 'recorded_by']"
+      [enableCards]="true"
+      [toolsFrom]="6"
+      exportFileName="classes"
+    />
   } @else {
     <p>{{ t.noClassesDone }}</p>
   }

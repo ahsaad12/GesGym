@@ -31,6 +31,7 @@
       [columns]="list.columns"
       [data]="list.members"
       [getRowId]="memberId"
+      [groupColumns]="['ends_on']"
       [enableCards]="true"
       [exportFileName]="list.fileName"
     />
@@ -48,6 +49,7 @@
       [columns]="unpaidColumns()"
       [data]="result.unpaid"
       [getRowId]="memberId"
+      [groupColumns]="['since']"
       [enableCards]="true"
       exportFileName="unpaid"
     />

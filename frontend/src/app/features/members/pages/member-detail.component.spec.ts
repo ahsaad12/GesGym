@@ -69,7 +69,7 @@ describe('MemberDetailComponent', () => {
 
   it('suggests the exact remaining amount as the payment', () => {
     const { fixture, http } = open('2090-05-31');
-    fixture.nativeElement.querySelector('#subscriptions button').click();
+    fixture.nativeElement.querySelector('#subscriptions .pay').click();
     fixture.detectChanges();
     fixture.nativeElement.querySelector('#payment button[type=submit]').click();
     const request = http.expectOne('/api/subscriptions/3/payments');
@@ -84,7 +84,7 @@ describe('MemberDetailComponent', () => {
 
   it('converts the remaining amount with the last rate when paying in LBP', () => {
     const { fixture, http } = open('2090-05-31');
-    fixture.nativeElement.querySelector('#subscriptions button').click();
+    fixture.nativeElement.querySelector('#subscriptions .pay').click();
     fixture.detectChanges();
     const currency = fixture.nativeElement.querySelector('#payment select');
     currency.value = 'LBP';

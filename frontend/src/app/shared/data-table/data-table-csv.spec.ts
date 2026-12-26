@@ -7,7 +7,10 @@ describe('tableToCsv', () => {
       accessorFn: () => null,
       columnDef: { header, meta: { text } },
     });
-    const row = (values: Record<string, unknown>) => ({ getValue: (id: string) => values[id] });
+    const row = (values: Record<string, unknown>, isGrouped = false) => ({
+      getValue: (id: string) => values[id],
+      getIsGrouped: () => isGrouped,
+    });
     const table = {
       getVisibleLeafColumns: () => [
         column('name', 'Name'),
@@ -16,7 +19,8 @@ describe('tableToCsv', () => {
         { id: 'actions', columnDef: { header: 'Actions' } },
       ],
       getSortedRowModel: () => ({
-        rows: [
+        flatRows: [
+          row({ name: 'A group' }, true),
           row({ name: '=SUM(1), "x"', method: 'cash', amount: 20.2 }),
           row({ name: 'سارة', method: null, amount: undefined }),
         ],

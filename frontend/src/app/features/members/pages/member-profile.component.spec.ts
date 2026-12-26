@@ -33,6 +33,6 @@ describe('MemberProfileComponent', () => {
     const page: HTMLElement = fixture.nativeElement;
     expect(page.querySelector('h1')!.textContent).toBe('Sara');
     expect(page.querySelector('#subscriptions')!.textContent).toContain('5 days left');
-    expect(page.querySelector('button')).toBeNull();
+    expect(page.querySelector('.row-actions, a.button')).toBeNull();
   });
 });

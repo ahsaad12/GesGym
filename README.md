@@ -98,6 +98,29 @@ backend/
 deploy/apache.conf       the live site
 ```
 
+### Tables
+
+Every list uses `<app-data-table>` from `shared/data-table`. A page describes its columns with
+`createDataTableColumnHelper` and turns on what it needs:
+
+```html
+<app-data-table
+  [label]="t.titles.plans"
+  [columns]="columns()"
+  [data]="store.plans()"
+  [getRowId]="planId"
+  [filterColumns]="['for_sale']"
+  [groupColumns]="['for_sale', 'duration']"
+  [enableCards]="true"
+  exportFileName="plans"
+/>
+```
+
+- `amountColumn` and `mixedAmountColumn` show the total of each group, without mixing currencies.
+- `[toolsFrom]="6"` hides the search, filters and groups of lists with fewer rows.
+- When the API sends one page at a time, pass `[server]` with a `TableState` instead. Such a table has
+  no groups, and its filters and CSV export come from the API.
+
 Each feature has its routes, pages, API file, store and types. Components display, stores hold the
 state, and API files make the HTTP calls. Features never import from each other: what two of them need
 goes to `shared/`.

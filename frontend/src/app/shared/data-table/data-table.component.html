@@ -2,86 +2,96 @@
 
 <!-- Tells Material which way menus open, also after the language is switched. -->
 <div class="layout" [dir]="direction()">
-  <div class="tools">
-    <mat-form-field appearance="outline" class="search" subscriptSizing="dynamic">
-      <mat-label>{{ t.search }}</mat-label>
-      <input
-        #box
-        matInput
-        type="search"
-        [attr.aria-label]="t.search + ': ' + label()"
-        [attr.dir]="search() ? 'auto' : null"
-        [value]="search()"
-        (input)="table.setGlobalFilter(box.value)"
-      />
-    </mat-form-field>
-
-    @for (filter of filters(); track filter.id) {
-      <mat-form-field appearance="outline" subscriptSizing="dynamic">
-        <mat-label>{{ filter.label }}</mat-label>
-        <mat-select
-          [attr.data-filter]="filter.id"
-          [value]="filter.selected"
-          (selectionChange)="setFilter(filter.id, $event.value)"
-        >
-          <mat-option value="">{{ t.all }}</mat-option>
-          @for (option of filter.options; track option.value) {
-            <mat-option [value]="option.value"
-              ><bdi>{{ option.text }}</bdi></mat-option
-            >
-          }
-        </mat-select>
+  @if (showTools()) {
+    <div class="tools no-print">
+      <mat-form-field appearance="outline" class="search" subscriptSizing="dynamic">
+        <mat-label>{{ t.search }}</mat-label>
+        <input
+          #box
+          matInput
+          type="search"
+          [attr.aria-label]="t.search + ': ' + label()"
+          [attr.dir]="search() ? 'auto' : null"
+          [value]="search()"
+          (input)="table.setGlobalFilter(box.value)"
+        />
       </mat-form-field>
-    }
 
-    @if (showCards()) {
-      <mat-form-field appearance="outline" subscriptSizing="dynamic">
-        <mat-label>{{ t.sortBy }}</mat-label>
-        <mat-select [value]="sort()?.id ?? ''" (selectionChange)="sortBy($event.value)">
-          <mat-option value="">{{ t.noSort }}</mat-option>
-          @for (column of sortColumns(); track column.id) {
-            <mat-option [value]="column.id">{{ column.label }}</mat-option>
-          }
-        </mat-select>
-      </mat-form-field>
-      @if (sort(); as current) {
-        <button type="button" class="secondary" (click)="sortBy(current.id, !current.desc)">
-          {{ current.desc ? t.descending : t.ascending }}
-        </button>
+      @for (filter of filters(); track filter.id) {
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>{{ filter.label }}</mat-label>
+          <mat-select
+            [attr.data-filter]="filter.id"
+            [value]="filter.selected"
+            (selectionChange)="setFilter(filter.id, $event.value)"
+          >
+            <mat-option value="">{{ t.all }}</mat-option>
+            @for (option of filter.options; track option.value) {
+              <mat-option [value]="option.value"
+                ><bdi>{{ option.text }}</bdi></mat-option
+              >
+            }
+          </mat-select>
+        </mat-form-field>
       }
-      <!-- Phones have room for one card in a row. -->
-      @if (!isPhone()) {
-        <label class="size">
-          {{ t.cardSize }}
-          <mat-slider min="160" max="400" step="20">
-            <input matSliderThumb [value]="cardWidth()" (valueChange)="cardWidth.set($event)" />
-          </mat-slider>
-        </label>
-      }
-    }
 
-    <span class="buttons">
-      @if (enableCards()) {
-        <button type="button" class="secondary" (click)="cardsChoice.set(!showCards())">
-          {{ showCards() ? t.showLines : t.showCards }}
-        </button>
-      }
-      @if (server()?.exportUrl; as url) {
-        @if (rows().length) {
-          <a class="button secondary export" [href]="url" download>{{ t.exportCsv }}</a>
+      @if (showCards()) {
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>{{ t.sortBy }}</mat-label>
+          <mat-select [value]="sort()?.id ?? ''" (selectionChange)="sortBy($event.value)">
+            <mat-option value="">{{ t.noSort }}</mat-option>
+            @for (column of sortColumns(); track column.id) {
+              <mat-option [value]="column.id">{{ column.label }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        @if (sort(); as current) {
+          <button type="button" class="secondary" (click)="sortBy(current.id, !current.desc)">
+            {{ current.desc ? t.descending : t.ascending }}
+          </button>
         }
-      } @else if (exportFileName()) {
-        <button
-          type="button"
-          class="secondary export"
-          [disabled]="!rows().length"
-          (click)="exportCsv()"
-        >
-          {{ t.exportCsv }}
-        </button>
+        <!-- Phones have room for one card in a row. -->
+        @if (!isPhone()) {
+          <label class="size">
+            {{ t.cardSize }}
+            <mat-slider min="160" max="400" step="20">
+              <input matSliderThumb [value]="cardWidth()" (valueChange)="cardWidth.set($event)" />
+            </mat-slider>
+          </label>
+        }
       }
-    </span>
-  </div>
+
+      <span class="buttons">
+        @if (enableCards()) {
+          <button type="button" class="secondary" (click)="cardsChoice.set(!showCards())">
+            {{ showCards() ? t.showLines : t.showCards }}
+          </button>
+        }
+        @if (server()?.exportUrl; as url) {
+          @if (rows().length) {
+            <a class="button secondary export" [href]="url" download>{{ t.exportCsv }}</a>
+          }
+        } @else if (exportFileName()) {
+          <button
+            type="button"
+            class="secondary export"
+            [disabled]="!rows().length"
+            (click)="exportCsv()"
+          >
+            {{ t.exportCsv }}
+          </button>
+        }
+      </span>
+    </div>
+    @if (groupChoices().length) {
+      <app-group-bar
+        class="no-print"
+        [columns]="groupChoices()"
+        [grouping]="grouping()"
+        (groupingChange)="table.setGrouping($event)"
+      />
+    }
+  }
 
   @if (isLoading()) {
     <mat-progress-bar mode="indeterminate" [attr.aria-label]="t.loading" />
@@ -94,20 +104,33 @@
   } @else if (showCards()) {
     <ul class="cards" [style.--card-width.px]="cardWidth()" [attr.aria-label]="label()">
       @for (row of rows(); track row.id) {
-        <li class="card">
-          <dl>
+        @if (row.getIsGrouped()) {
+          <li class="group" [style.padding-inline-start.rem]="row.depth * 1.5">
+            <ng-container [ngTemplateOutlet]="toggle" [ngTemplateOutletContext]="{ $implicit: row }" />
             @for (cell of cardCells(row); track cell.id) {
-              <div>
-                <dt>{{ columnLabel(cell.column) }}</dt>
-                <dd [class]="cell.column.columnDef.meta?.class">
-                  <ng-container *flexRenderCell="cell; let content">
-                    <bdi>{{ content }}</bdi>
-                  </ng-container>
-                </dd>
-              </div>
+              <ng-container *flexRenderCell="cell; let content">
+                @if (content) {
+                  <span>{{ columnLabel(cell.column) }}: <bdi>{{ content }}</bdi></span>
+                }
+              </ng-container>
             }
-          </dl>
-        </li>
+          </li>
+        } @else {
+          <li class="card">
+            <dl>
+              @for (cell of cardCells(row); track cell.id) {
+                <div>
+                  <dt>{{ columnLabel(cell.column) }}</dt>
+                  <dd [class]="cell.column.columnDef.meta?.class">
+                    <ng-container *flexRenderCell="cell; let content">
+                      <bdi>{{ content }}</bdi>
+                    </ng-container>
+                  </dd>
+                </div>
+              }
+            </dl>
+          </li>
+        }
       }
     </ul>
     @if (footers().length) {
@@ -124,7 +147,7 @@
       <table [attr.aria-label]="label()" [attr.aria-busy]="isLoading()">
         <thead>
           @for (group of table.getHeaderGroups(); track group.id) {
-            <tr>
+            <tr cdkDropList cdkDropListSortingDisabled [cdkDropListEnterPredicate]="never">
               @for (header of group.headers; track header.id) {
                 <th
                   scope="col"
@@ -133,7 +156,19 @@
                   [attr.aria-sort]="ariaSort(header.column.getIsSorted())"
                 >
                   @if (!header.isPlaceholder) {
-                    @if (header.column.getCanSort()) {
+                    @if (canGroup(header.column.id)) {
+                      <span
+                        class="handle no-print"
+                        cdkDrag
+                        [cdkDragData]="header.column.id"
+                        [title]="t.dragToGroup"
+                        aria-hidden="true"
+                        >⠿<span *cdkDragPreview class="dragged">{{ columnLabel(header.column) }}</span
+                        ><span *cdkDragPlaceholder>{{ columnLabel(header.column) }}</span></span
+                      >
+                    }
+                    <!-- Browsers leave buttons out of the headings that they repeat on each paper page. -->
+                    @if (header.column.getCanSort() && !printing()) {
                       <button
                         class="sort"
                         type="button"
@@ -158,15 +193,38 @@
         </thead>
         <tbody>
           @for (row of rows(); track row.id) {
-            <tr>
-              @for (cell of row.getVisibleCells(); track cell.id) {
-                <td [class]="cell.column.columnDef.meta?.class">
-                  <ng-container *flexRenderCell="cell; let content">
-                    <bdi>{{ content }}</bdi>
-                  </ng-container>
+            @if (row.getIsGrouped()) {
+              @let span = titleSpan(row);
+              <tr class="group">
+                <td [attr.colspan]="span" [style.padding-inline-start.rem]="0.75 + row.depth * 1.5">
+                  <ng-container
+                    [ngTemplateOutlet]="toggle"
+                    [ngTemplateOutletContext]="{ $implicit: row }"
+                  />
                 </td>
-              }
-            </tr>
+                @for (cell of row.getVisibleCells().slice(span); track cell.id) {
+                  <td [class]="cell.column.columnDef.meta?.class">
+                    @if (hasTotal(cell)) {
+                      <ng-container *flexRenderCell="cell; let content">
+                        @if (content) {
+                          <small>{{ i18n.texts().total }}</small>&ngsp;<bdi>{{ content }}</bdi>
+                        }
+                      </ng-container>
+                    }
+                  </td>
+                }
+              </tr>
+            } @else {
+              <tr>
+                @for (cell of row.getVisibleCells(); track cell.id) {
+                  <td [class]="cell.column.columnDef.meta?.class">
+                    <ng-container *flexRenderCell="cell; let content">
+                      <bdi>{{ content }}</bdi>
+                    </ng-container>
+                  </td>
+                }
+              </tr>
+            }
           }
         </tbody>
         @if (footers().length) {
@@ -188,6 +246,7 @@
 
   @if (table.getRowCount() > pageSizes[0]) {
     <mat-paginator
+      class="no-print"
       [length]="table.getRowCount()"
       [pageIndex]="pagination().pageIndex"
       [pageSize]="pagination().pageSize"
@@ -196,3 +255,16 @@
     />
   }
 </div>
+
+<!-- Opens and closes a group. -->
+<ng-template #toggle let-row>
+  <button
+    type="button"
+    class="sort"
+    [attr.aria-expanded]="row.getIsExpanded()"
+    (click)="row.toggleExpanded()"
+  >
+    <span class="arrow" aria-hidden="true">{{ row.getIsExpanded() ? '▾' : '▸' }}</span>
+    {{ groupLabel(row) }}
+  </button>
+</ng-template>

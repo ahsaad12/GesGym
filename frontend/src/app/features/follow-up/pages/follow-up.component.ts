@@ -66,7 +66,8 @@ export class FollowUpComponent {
       }),
       unpaidColumn.accessor('since', {
         header: t.unpaidSince,
-        meta: { class: 'wrap' },
+        meta: { class: 'wrap', groupText: (month) => this.i18n.month(month) },
+        getGroupingValue: ({ since }) => since.slice(0, 7),
         cell: (info) => this.i18n.day(info.getValue()),
         enableGlobalFilter: false,
       }),
@@ -107,6 +108,7 @@ export class FollowUpComponent {
       }),
       endingColumn.accessor('ends_on', {
         header: t.lastDay,
+        meta: { groupText: (day) => this.i18n.day(day) },
         cell: ({ row: { original } }) =>
           `${this.i18n.day(original.ends_on)} (${this.i18n.relativeDay(original.days_left)})`,
         enableGlobalFilter: false,

@@ -1,39 +1,48 @@
-import { Component, effect, inject, input, numberAttribute, signal, untracked } from '@angular/core';
+import { Component, computed, effect, inject, input, numberAttribute, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { flexRenderComponent } from '@tanstack/angular-table';
 
 import { I18nService } from '@core/i18n/i18n.service';
 import { CheerService } from '@shared/cheer/cheer.service';
+import {
+  DataTableColumn,
+  createDataTableColumnHelper,
+} from '@shared/data-table/data-table-features';
+import { DataTableComponent } from '@shared/data-table/data-table.component';
 import { FieldErrorComponent } from '@shared/forms/field-error.component';
-import { PrivateClassesComponent } from '@shared/members/private-classes.component';
-import { SubscriptionStatusComponent } from '@shared/members/subscription-status.component';
-import { conversion } from '@shared/payments/conversion';
+import {
+  subscriptionColumns,
+  subscriptionMoneyColumns,
+} from '@shared/members/subscription-columns';
+import { paymentColumns } from '@shared/payments/payment-columns';
 import { PaymentFormComponent } from '@shared/payments/payment-form.component';
-import { Payment, Subscription, amountDue } from '@shared/payments/payment.types';
-import { ReceiptLinkComponent } from '@shared/payments/receipt-link.component';
+import { Payment, Subscription } from '@shared/payments/payment.types';
 import { ReceiptPromptComponent } from '@shared/payments/receipt-prompt.component';
 import { IsolatePipe, splitPhones } from '@shared/utils/bidi';
 import { dayAfter, today } from '@shared/utils/dates';
 import { BalancePipe, MoneyPipe, formatMoney } from '@shared/utils/money';
 import { MemberStore } from '../member.store';
 import { Member, SubscriptionInput } from '../members.types';
+import { PaymentActionsComponent, SubscriptionActionsComponent } from './member-row-actions.component';
+
+const subscriptionColumn = createDataTableColumnHelper<Subscription>();
+const paymentColumn = createDataTableColumnHelper<Payment>();
 
 /** A member's details, subscriptions and payments. */
 @Component({
   selector: 'app-member-detail',
   imports: [
     BalancePipe,
+    DataTableComponent,
     FieldErrorComponent,
     IsolatePipe,
     MoneyPipe,
     PaymentFormComponent,
-    PrivateClassesComponent,
     ReactiveFormsModule,
-    ReceiptLinkComponent,
     ReceiptPromptComponent,
     RouterLink,
-    SubscriptionStatusComponent,
   ],
   providers: [MemberStore],
   templateUrl: './member-detail.component.html',
@@ -49,9 +58,51 @@ export class MemberDetailComponent {
   readonly paying = signal<Subscription | null>(null);
   /** The payment whose receipt is being offered. */
   readonly justPaid = signal<Payment | null>(null);
-  readonly amountDue = amountDue;
-  readonly conversion = conversion;
   readonly splitPhones = splitPhones;
+
+  readonly rowId = ({ id }: { id: number }) => String(id);
+  readonly subscriptionColumns = computed<DataTableColumn<Subscription>[]>(() => {
+    const t = this.i18n.texts();
+    const busy = this.store.busy();
+    return [
+      ...subscriptionColumns(this.i18n, true),
+      ...subscriptionMoneyColumns(this.i18n, t.owes),
+      subscriptionColumn.display({
+        id: 'actions',
+        header: t.actions,
+        meta: { class: 'row-actions several' },
+        cell: ({ row: { original } }) =>
+          flexRenderComponent(SubscriptionActionsComponent, {
+            inputs: { subscription: original, busy },
+            outputs: {
+              pay: () => this.paying.set(original),
+              delete: () => this.deleteSubscription(original),
+            },
+          }),
+      }),
+    ];
+  });
+  readonly paymentColumns = computed<DataTableColumn<Payment>[]>(() => {
+    const { paidOn, plan, method, recordedBy, convertedAmount } = paymentColumns(this.i18n);
+    const busy = this.store.busy();
+    return [
+      paidOn,
+      plan,
+      method,
+      recordedBy,
+      convertedAmount,
+      paymentColumn.display({
+        id: 'actions',
+        header: this.i18n.texts().actions,
+        meta: { class: 'row-actions' },
+        cell: ({ row: { original } }) =>
+          flexRenderComponent(PaymentActionsComponent, {
+            inputs: { payment: original, busy },
+            outputs: { delete: () => this.deletePayment(original) },
+          }),
+      }),
+    ];
+  });
 
   readonly subscriptionForm = inject(NonNullableFormBuilder).group({
     plan_id: [0, Validators.min(1)],

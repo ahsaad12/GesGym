@@ -1,12 +1,18 @@
 import {
+  aggregationFn_sum,
   columnFilteringFeature,
+  columnGroupingFeature,
   columnVisibilityFeature,
   createColumnHelper,
+  createExpandedRowModel,
   createFilteredRowModel,
+  createGroupedRowModel,
   createPaginatedRowModel,
   createSortedRowModel,
   filterFn_includesString,
   globalFilteringFeature,
+  rowAggregationFeature,
+  rowExpandingFeature,
   rowPaginationFeature,
   rowSortingFeature,
   sortFn_alphanumeric,
@@ -14,6 +20,7 @@ import {
   sortFn_datetime,
   sortFn_text,
   tableFeatures,
+  type ColumnDef,
   type RowData,
 } from '@tanstack/angular-table';
 
@@ -23,6 +30,8 @@ export interface DataTableColumnMeta {
   class?: string;
   /** The words shown for a stored value, such as "Cash" for "cash". */
   text?: (value: string) => string;
+  /** The words for a group of rows with this value, when they differ from `text`. */
+  groupText?: (value: string) => string;
 }
 
 export const features = tableFeatures({
@@ -33,7 +42,12 @@ export const features = tableFeatures({
   rowSortingFeature,
   rowPaginationFeature,
   columnVisibilityFeature,
+  columnGroupingFeature,
+  rowExpandingFeature,
+  rowAggregationFeature,
   filteredRowModel: createFilteredRowModel(),
+  groupedRowModel: createGroupedRowModel(),
+  expandedRowModel: createExpandedRowModel(),
   sortedRowModel: createSortedRowModel(),
   paginatedRowModel: createPaginatedRowModel(),
   filterFns: {
@@ -44,6 +58,7 @@ export const features = tableFeatures({
       selected: string,
     ) => String(row.getValue(columnId) ?? '') === selected,
   },
+  aggregationFns: { sum: aggregationFn_sum },
   sortFns: {
     alphanumeric: sortFn_alphanumeric,
     basic: sortFn_basic,
@@ -53,6 +68,10 @@ export const features = tableFeatures({
 });
 
 export type DataTableFeatures = typeof features;
+
+// Every column has its own type of value.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export type DataTableColumn<TData extends RowData> = ColumnDef<DataTableFeatures, TData, any>;
 
 export const createDataTableColumnHelper = <TData extends RowData>() =>
   createColumnHelper<DataTableFeatures, TData>();

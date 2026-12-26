@@ -136,6 +136,50 @@ mat-paginator {
   background: none;
 }
 
+.handle {
+  margin-inline-end: 0.35rem;
+  color: var(--muted);
+  cursor: grab;
+}
+
+/* Follows the pointer, outside the table. */
+.dragged {
+  padding: 0.4rem 0.9rem;
+  border-radius: 99px;
+  color: var(--ink);
+  background: #b5eef3;
+}
+
+.group {
+  font-weight: 500;
+
+  small {
+    margin-inline-end: 0.35rem;
+    font-weight: 400;
+    color: var(--muted);
+  }
+}
+
+li.group {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: 0.25rem 1rem;
+}
+
+.arrow {
+  display: inline-block;
+
+  [aria-expanded='false'] > & {
+    transform: scaleX(var(--mirror, 1));
+  }
+}
+
+:host-context([dir='rtl']) {
+  --mirror: -1;
+}
+
 /* The buttons stay in view when a wide table is scrolled sideways. */
 table .row-actions {
   position: sticky;
@@ -155,6 +199,10 @@ table .row-actions {
 
 table tr {
   background: #fff;
+}
+
+table .group {
+  background: #f0fbfc;
 }
 
 table thead tr {
@@ -198,4 +246,11 @@ table .wrap {
 
 table .wrap .sort {
   text-align: start;
+}
+
+@media print {
+  .layout {
+    overflow: visible;
+    border: 0;
+  }
 }

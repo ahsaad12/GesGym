@@ -78,69 +78,18 @@
   </form>
 
   @if (member.subscriptions.length) {
-    <div class="table">
-      <table id="subscriptions">
-        <thead>
-          <tr>
-            <th>{{ t.plan }}</th>
-            <th>{{ t.dates }}</th>
-            <th>{{ t.status }}</th>
-            <th class="number">{{ t.price }}</th>
-            <th class="number">{{ t.owes }}</th>
-            <th><span class="hidden">{{ t.actions }}</span></th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (subscription of member.subscriptions; track subscription.id) {
-            <tr>
-              <td>
-                @if (subscription.class_count) {
-                  <a [routerLink]="['/private-classes', subscription.id]">
-                    <bdi>{{ subscription.plan_name }}</bdi>
-                  </a>
-                } @else {
-                  <bdi>{{ subscription.plan_name }}</bdi>
-                }
-                <app-private-classes [subscription]="subscription" />
-              </td>
-              <td class="dates">
-                <span>{{ i18n.day(subscription.starts_on) }} –</span>&ngsp;
-                <span>{{ i18n.day(subscription.ends_on) }}</span>
-              </td>
-              <td>
-                <app-subscription-status [subscription]="subscription" />
-              </td>
-              <td class="number">{{ subscription.price | money: subscription.currency }}</td>
-              <td class="number">{{ amountDue(subscription) | money: subscription.currency }}</td>
-              <td class="row-actions several">
-                <a
-                  class="button secondary"
-                  [routerLink]="['/subscriptions', subscription.id, 'edit']"
-                  [queryParams]="{ from: 'member' }"
-                  [attr.aria-label]="t.edit + ' ' + subscription.plan_name"
-                  >{{ t.edit }}</a
-                >
-                @if (amountDue(subscription) > 0) {
-                  <button type="button" class="secondary" (click)="paying.set(subscription)">
-                    {{ t.recordPayment }}
-                  </button>
-                }
-                @if (subscription.paid === 0 && !subscription.classes_done) {
-                  <button
-                    type="button"
-                    class="danger"
-                    [disabled]="store.busy()"
-                    (click)="deleteSubscription(subscription)"
-                  >
-                    {{ t.delete }}
-                  </button>
-                }
-              </td>
-            </tr>
-          }
-        </tbody>
-      </table>
-    </div>
+    <app-data-table
+      id="subscriptions"
+      [label]="t.subscriptions"
+      [columns]="subscriptionColumns()"
+      [data]="member.subscriptions"
+      [getRowId]="rowId"
+      [filterColumns]="['status']"
+      [groupColumns]="['plan_name', 'status']"
+      [enableCards]="true"
+      [toolsFrom]="6"
+      exportFileName="subscriptions"
+    />
     <p>
       {{ t.totalOwed }} <strong>{{ store.balance() | balance }}</strong>
     </p>
@@ -164,44 +113,18 @@
 
   <h2>{{ t.titles.payments }}</h2>
   @if (store.payments().length) {
-    <div class="table">
-      <table id="payments">
-        <thead>
-          <tr>
-            <th>{{ t.date }}</th>
-            <th>{{ t.plan }}</th>
-            <th>{{ t.method }}</th>
-            <th>{{ t.recordedBy }}</th>
-            <th class="number">{{ t.amount }}</th>
-            <th><span class="hidden">{{ t.actions }}</span></th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (payment of store.payments(); track payment.id) {
-            <tr>
-              <td>{{ i18n.day(payment.paid_on) }}</td>
-              <td><bdi>{{ payment.plan_name }}</bdi></td>
-              <td>{{ t.methods[payment.method] }}</td>
-              <td><bdi>{{ payment.recorded_by }}</bdi></td>
-              <td class="number">
-                {{ payment.paid_amount | money: payment.paid_currency }} {{ conversion(t, payment) }}
-              </td>
-              <td class="row-actions">
-                <app-receipt-link [payment]="payment" [label]="t.receipt.short" />
-                <button
-                  type="button"
-                  class="danger"
-                  [disabled]="store.busy()"
-                  (click)="deletePayment(payment)"
-                >
-                  {{ t.delete }}
-                </button>
-              </td>
-            </tr>
-          }
-        </tbody>
-      </table>
-    </div>
+    <app-data-table
+      id="payments"
+      [label]="t.titles.payments"
+      [columns]="paymentColumns()"
+      [data]="store.payments()"
+      [getRowId]="rowId"
+      [filterColumns]="['plan_name', 'method']"
+      [groupColumns]="['paid_on', 'plan_name', 'method', 'recorded_by']"
+      [enableCards]="true"
+      [toolsFrom]="6"
+      exportFileName="payments"
+    />
   } @else {
     <p>{{ t.noPayments }}</p>
   }

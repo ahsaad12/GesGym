@@ -28,6 +28,11 @@ const dayFormats: Record<Language, Intl.DateTimeFormat> = {
   }),
 };
 
+const monthFormats: Record<Language, Intl.DateTimeFormat> = {
+  en: new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric' }),
+  ar: new Intl.DateTimeFormat('ar-LB-u-nu-latn', { month: 'long', year: 'numeric' }),
+};
+
 // "today", "in 3 days", "yesterday", with the right Arabic word forms.
 const relativeFormats: Record<Language, Intl.RelativeTimeFormat> = {
   en: new Intl.RelativeTimeFormat('en', { numeric: 'auto' }),
@@ -58,6 +63,12 @@ export class I18nService {
   day(isoDate: string): string {
     const [year, month, day] = isoDate.split('-').map(Number);
     return dayFormats[this.language()].format(new Date(year, month - 1, day));
+  }
+
+  /** Formats a YYYY-MM month. */
+  month(isoMonth: string): string {
+    const [year, month] = isoMonth.split('-').map(Number);
+    return monthFormats[this.language()].format(new Date(year, month - 1));
   }
 
   /** Describes a day by its distance from today; negative is in the past. */

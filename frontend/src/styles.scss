@@ -486,15 +486,6 @@ tbody tr:hover {
   }
 }
 
-/* Two dates share a line only where there is room. */
-.dates {
-  white-space: normal;
-
-  span {
-    white-space: nowrap;
-  }
-}
-
 /* Buttons go on a second line instead of out of view. */
 .several {
   min-width: 11rem;
@@ -547,10 +538,6 @@ tbody tr:hover {
   th,
   td {
     white-space: normal;
-  }
-
-  .date {
-    white-space: nowrap;
   }
 
   tr,

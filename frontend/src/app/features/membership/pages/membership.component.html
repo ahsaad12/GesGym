@@ -58,65 +58,34 @@
 
   @if (store.subscriptions().length) {
     <h2>{{ t.subscriptions }}</h2>
-    <div class="table">
-      <table id="subscriptions">
-        <thead>
-          <tr>
-            <th>{{ t.plan }}</th>
-            <th>{{ t.dates }}</th>
-            <th>{{ t.status }}</th>
-            <th class="number">{{ t.price }}</th>
-            <th class="number">{{ t.stillOwed }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (subscription of store.subscriptions(); track subscription.id) {
-            <tr>
-              <td>
-                <bdi>{{ subscription.plan_name }}</bdi>
-                <app-private-classes [subscription]="subscription" />
-              </td>
-              <td>{{ i18n.day(subscription.starts_on) }} – {{ i18n.day(subscription.ends_on) }}</td>
-              <td>
-                <span class="status" [class]="subscription.status">
-                  {{ t.statuses[subscription.status] }}
-                </span>
-              </td>
-              <td class="number">{{ subscription.price | money: subscription.currency }}</td>
-              <td class="number">{{ amountDue(subscription) | money: subscription.currency }}</td>
-            </tr>
-          }
-        </tbody>
-      </table>
-    </div>
+    <app-data-table
+      id="subscriptions"
+      [label]="t.subscriptions"
+      [columns]="subscriptionColumns()"
+      [data]="store.subscriptions()"
+      [getRowId]="rowId"
+      [filterColumns]="['status']"
+      [groupColumns]="['plan_name', 'status']"
+      [enableCards]="true"
+      [toolsFrom]="6"
+      exportFileName="subscriptions"
+    />
   }
 
   <h2>{{ t.titles.payments }}</h2>
   @if (store.payments().length) {
-    <div class="table">
-      <table id="payments">
-        <thead>
-          <tr>
-            <th>{{ t.date }}</th>
-            <th>{{ t.plan }}</th>
-            <th>{{ t.method }}</th>
-            <th class="number">{{ t.amount }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (payment of store.payments(); track payment.id) {
-            <tr>
-              <td>{{ i18n.day(payment.paid_on) }}</td>
-              <td><bdi>{{ payment.plan_name }}</bdi></td>
-              <td>{{ t.methods[payment.method] }}</td>
-              <td class="number">
-                {{ payment.paid_amount | money: payment.paid_currency }} {{ conversion(t, payment) }}
-              </td>
-            </tr>
-          }
-        </tbody>
-      </table>
-    </div>
+    <app-data-table
+      id="payments"
+      [label]="t.titles.payments"
+      [columns]="paymentColumns()"
+      [data]="store.payments()"
+      [getRowId]="rowId"
+      [filterColumns]="['plan_name', 'method']"
+      [groupColumns]="['paid_on', 'plan_name', 'method']"
+      [enableCards]="true"
+      [toolsFrom]="6"
+      exportFileName="payments"
+    />
   } @else {
     <p>{{ t.noPayments }}</p>
   }

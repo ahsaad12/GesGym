@@ -1,6 +1,14 @@
 import { Dir } from '@angular/cdk/bidi';
+import {
+  CdkDrag,
+  CdkDragPlaceholder,
+  CdkDragPreview,
+  CdkDropList,
+  CdkDropListGroup,
+} from '@angular/cdk/drag-drop';
 import { BreakpointObserver } from '@angular/cdk/layout';
-import { Component, WritableSignal, computed, inject, input, signal } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+import { ApplicationRef, Component, WritableSignal, computed, inject, input, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { MatFormField, MatLabel } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
@@ -10,7 +18,6 @@ import { MatOption, MatSelect } from '@angular/material/select';
 import { MatSlider, MatSliderThumb } from '@angular/material/slider';
 import {
   Cell,
-  ColumnDef,
   FlexRender,
   PaginationState,
   Row,
@@ -22,8 +29,15 @@ import {
 import { map } from 'rxjs';
 
 import { I18nService } from '@core/i18n/i18n.service';
+import { isolate } from '@shared/utils/bidi';
 import { downloadCsv, tableToCsv } from './data-table-csv';
-import { DataTableColumnMeta, DataTableFeatures, features } from './data-table-features';
+import {
+  DataTableColumn,
+  DataTableColumnMeta,
+  DataTableFeatures,
+  features,
+} from './data-table-features';
+import { GroupBarComponent } from './group-bar.component';
 import { TablePaginatorIntl } from './table-paginator-intl';
 import { TableState } from './table-state';
 
@@ -52,14 +66,19 @@ interface LabelledColumn {
 const EMPTY: never[] = [];
 
 /**
- * The table shared by all pages: search, sorting, filters, pages, cards and CSV
+ * The table shared by all pages: search, sorting, filters, groups, pages, cards and CSV
  * export. A page only describes its columns.
  */
 @Component({
   selector: 'app-data-table',
   imports: [
+    CdkDrag,
+    CdkDragPlaceholder,
+    CdkDragPreview,
+    CdkDropList,
     Dir,
     FlexRender,
+    GroupBarComponent,
     MatFormField,
     MatInput,
     MatLabel,
@@ -69,18 +88,24 @@ const EMPTY: never[] = [];
     MatSelect,
     MatSlider,
     MatSliderThumb,
+    NgTemplateOutlet,
   ],
   providers: [{ provide: MatPaginatorIntl, useClass: TablePaginatorIntl }],
+  // Headers of one table cannot be dropped on another.
+  hostDirectives: [CdkDropListGroup],
+  host: {
+    '(window:beforeprint)': 'setPrinting(true)',
+    '(window:afterprint)': 'setPrinting(false)',
+  },
   templateUrl: './data-table.component.html',
   styleUrl: './data-table.component.scss',
 })
 export class DataTableComponent<TData extends RowData> {
   readonly i18n = inject(I18nService);
+  private readonly app = inject(ApplicationRef);
 
   readonly label = input.required<string>();
-  // Every column has its own type of value.
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  readonly columns = input.required<ColumnDef<DataTableFeatures, TData, any>[]>();
+  readonly columns = input.required<DataTableColumn<TData>[]>();
   readonly data = input.required<TData[] | undefined>();
   readonly getRowId = input.required<(row: TData) => string>();
   readonly isLoading = input(false);
@@ -88,6 +113,13 @@ export class DataTableComponent<TData extends RowData> {
   readonly enableCards = input(false);
   /** Ids of the columns that get a filter menu. */
   readonly filterColumns = input<string[]>([]);
+  /**
+   * Ids of the columns that rows can be grouped by. Not for a table with a `server`: the
+   * browser holds one page of it, so the groups and their totals would be incomplete.
+   */
+  readonly groupColumns = input<string[]>([]);
+  /** Short lists need no search, filters and groups. They appear from this many rows. */
+  readonly toolsFrom = input(0);
   readonly server = input<ServerControl>();
   /** Without ".csv". No export button when missing. */
   readonly exportFileName = input<string>();
@@ -108,7 +140,12 @@ export class DataTableComponent<TData extends RowData> {
         ),
       // By default a column is skipped when the first row has no value in it.
       getColumnCanGlobalFilter: () => true,
-      defaultColumn: { filterFn: 'equalsText' as const },
+      // Only columns that choose a calculation show a total.
+      defaultColumn: { filterFn: 'equalsText' as const, aggregationFn: undefined },
+      groupedColumnMode: false as const,
+      // Searching keeps groups open, and an open group stays whole on its page.
+      autoResetExpanded: false,
+      paginateExpandedRows: false,
       ...(server && {
         manualPagination: true,
         manualSorting: true,
@@ -134,7 +171,24 @@ export class DataTableComponent<TData extends RowData> {
     };
   });
 
-  readonly rows = computed(() => this.table.getRowModel().rows);
+  /** Paper gets every record, without pages, groups and tools. */
+  readonly printing = signal(false);
+  readonly rows = computed(() =>
+    this.printing()
+      ? this.table.getSortedRowModel().flatRows.filter((row) => !row.getIsGrouped())
+      : this.table.getRowModel().rows,
+  );
+  readonly showTools = computed(() => (this.data()?.length ?? 0) >= this.toolsFrom());
+  readonly grouping = computed(() => this.table.atoms.grouping.get());
+  readonly groupChoices = computed(() => {
+    if (this.server() || !this.showTools()) return [];
+    this.columns();
+    return this.groupColumns().flatMap((id) => {
+      const column = this.table.getColumn(id);
+      return column ? [{ id, label: this.columnLabel(column) }] : [];
+    });
+  });
+  readonly never = () => false;
   readonly pagination = computed(() => this.table.atoms.pagination.get());
   readonly search = computed(() => this.table.atoms.globalFilter.get() ?? '');
   readonly sort = computed(() => this.table.atoms.sorting.get().at(0));
@@ -159,7 +213,7 @@ export class DataTableComponent<TData extends RowData> {
   readonly cardWidth = signal(240);
   readonly cardsChoice = signal<boolean | null>(null);
   readonly showCards = computed(
-    () => this.enableCards() && (this.cardsChoice() ?? this.isPhone()),
+    () => this.enableCards() && !this.printing() && (this.cardsChoice() ?? this.isPhone()),
   );
 
   readonly filters = computed(() => {
@@ -219,11 +273,49 @@ export class DataTableComponent<TData extends RowData> {
     return typeof header === 'string' ? header : column.id;
   }
 
+  canGroup(id: string): boolean {
+    return this.groupChoices().some((choice) => choice.id === id);
+  }
+
+  /** Such as "Method: Cash (3)". */
+  groupLabel(row: Row<DataTableFeatures, TData>): string {
+    const id = row.groupingColumnId!;
+    const column = this.table.getColumn(id)!;
+    const value = row.groupingValue;
+    const text =
+      value == null || value === ''
+        ? this.i18n.texts().table.noValue
+        : (column.columnDef.meta?.groupText?.(String(value)) ?? this.valueText(id, value));
+    const count = row.getLeafRows().filter((leaf) => !leaf.getIsGrouped()).length;
+    return `${this.columnLabel(column)}: ${isolate(text)} (${count})`;
+  }
+
+  /** The title of a group takes the room of all columns before its first total. */
+  titleSpan(row: Row<DataTableFeatures, TData>): number {
+    const cells = row.getVisibleCells();
+    const firstTotal = cells.findIndex((cell) => this.hasTotal(cell));
+    return firstTotal === -1 ? cells.length : Math.max(firstTotal, 1);
+  }
+
+  hasTotal(cell: Cell<DataTableFeatures, TData>): boolean {
+    return !!cell.column.columnDef.aggregationFn && cell.getIsAggregated();
+  }
+
+  setPrinting(printing: boolean): void {
+    this.printing.set(printing);
+    // The browser prints right after this event.
+    this.app.tick();
+  }
+
   /** Cards skip empty values. */
   cardCells(row: Row<DataTableFeatures, TData>): Cell<DataTableFeatures, TData>[] {
     return row
       .getVisibleCells()
-      .filter((cell) => !cell.column.accessorFn || cell.getValue() != null);
+      .filter((cell) =>
+        row.getIsGrouped()
+          ? this.hasTotal(cell)
+          : !cell.column.accessorFn || cell.getValue() != null,
+      );
   }
 
   ariaSort(sorted: false | 'asc' | 'desc'): string | null {
