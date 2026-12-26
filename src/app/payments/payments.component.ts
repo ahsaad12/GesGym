@@ -34,7 +34,7 @@ export class PaymentsComponent {
   readonly from = signal(today().slice(0, 8) + '01');
   readonly to = signal(today());
   readonly result = signal<PaymentList | null>(null);
-  readonly error = signal('');
+  readonly error = signal<unknown>(null);
   readonly adding = signal(false);
   /** The payment whose receipt is being offered. */
   readonly justPaid = signal<Payment | null>(null);
@@ -53,10 +53,10 @@ export class PaymentsComponent {
     // A slow answer for an earlier period must not replace a newer one.
     this.request?.unsubscribe();
     this.result.set(null);
-    this.error.set('');
+    this.error.set(null);
     this.request = this.service.list(this.from(), this.to()).subscribe({
       next: (result) => this.result.set(result),
-      error: (error: unknown) => this.error.set(this.i18n.error(error)),
+      error: (error: unknown) => this.error.set(error),
     });
   }
 }

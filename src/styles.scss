@@ -35,6 +35,7 @@ body {
   color: var(--ink);
   background: var(--chalk);
   accent-color: var(--ink);
+  overflow-wrap: break-word;
 }
 
 input,
@@ -288,8 +289,9 @@ tbody tr:hover {
   }
 }
 
+/* Amounts read left to right in both languages, so their ends line up on the right. */
 .number {
-  text-align: end;
+  text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
@@ -335,6 +337,16 @@ tbody tr:hover {
 
   .table {
     overflow: visible;
+  }
+
+  /* Paper cannot scroll: a long name must not push the amounts off the page. */
+  th,
+  td {
+    white-space: normal;
+  }
+
+  .date {
+    white-space: nowrap;
   }
 
   tr,

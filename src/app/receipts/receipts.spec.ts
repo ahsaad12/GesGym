@@ -31,7 +31,7 @@ describe('WhatsApp receipt', () => {
     fixture.detectChanges();
     const link: HTMLAnchorElement | null = fixture.nativeElement.querySelector('a');
     const url = link && new URL(link.href);
-    const text = url?.searchParams.get('text')?.replace(/[\u2066\u2069]/g, '') ?? '';
+    const text = url?.searchParams.get('text')?.replace(/[\u2066-\u2069]/g, '') ?? '';
     return { fixture, url, text };
   }
 

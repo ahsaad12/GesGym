@@ -47,9 +47,12 @@ describe('LoginComponent', () => {
     const error = { error: { code: 'invalid_credentials' } };
     auth.login.and.returnValue(throwError(() => new HttpErrorResponse({ status: 401, error })));
     submit('admin@example.com', 'wrong');
-    expect(fixture.nativeElement.querySelector('[role=alert]').textContent.trim()).toBe(
-      TestBed.inject(I18nService).texts().errors.invalid_credentials(),
-    );
+    const i18n = TestBed.inject(I18nService);
+    const shown = () => fixture.nativeElement.querySelector('[role=alert]').textContent.trim();
+    expect(shown()).toBe(i18n.texts().errors.invalid_credentials());
+    i18n.language.update((language) => (language === 'ar' ? 'en' : 'ar'));
+    fixture.detectChanges();
+    expect(shown()).toBe(i18n.texts().errors.invalid_credentials());
     expect(fixture.nativeElement.querySelector('[type=submit]').disabled).toBeFalse();
   });
 });

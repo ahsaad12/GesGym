@@ -1,3 +1,4 @@
+import { isolate } from '../bidi';
 import { ErrorParams, Texts } from './en';
 
 const plural = new Intl.PluralRules('ar');
@@ -36,7 +37,7 @@ export const ar: Texts = {
   password: 'كلمة المرور',
   signIn: 'تسجيل الدخول',
   signingIn: 'جارٍ رفع الوزن…',
-  signOut: 'تسجيل الخروج',
+  signOut: 'خروج',
   loginTitle: 'جاهز للتمرين؟',
   loginHint: 'سجّل الدخول لفتح النادي. كل بضعة أحرف تزيد الوزن على كيلو.',
   enterEmail: 'أدخل بريدًا إلكترونيًا صحيحًا.',
@@ -109,9 +110,9 @@ export const ar: Texts = {
   subscription: 'الاشتراك',
   addPaymentHint:
     'تظهر هنا أسماء الأعضاء الذين عليهم مبالغ مستحقة فقط. لغيرهم، أضف اشتراكًا من صفحة العضو أولًا.',
-  offerReceipt: (name) => `تم حفظ الدفعة. هل تريد إرسال الإيصال إلى ${name}؟`,
+  offerReceipt: (name) => `تم حفظ الدفعة. هل تريد إرسال الإيصال إلى ${isolate(name)}؟`,
   noWhatsApp: (name) =>
-    `تم حفظ الدفعة. لا يوجد رقم هاتف صحيح لـ ${name}، لذلك لا يمكن إرسال الإيصال عبر واتساب.`,
+    `تم حفظ الدفعة. لا يوجد رقم هاتف صحيح لـ ${isolate(name)}، لذلك لا يمكن إرسال الإيصال عبر واتساب.`,
   sendOnWhatsApp: 'إرسال عبر واتساب',
   close: 'إغلاق',
   receipt: {
@@ -122,7 +123,7 @@ export const ar: Texts = {
     settled: 'تم الدفع بالكامل. شكرًا لك!',
   },
   recordPayment: 'تسجيل دفعة',
-  paymentFor: (plan) => `دفعة عن ${plan}`,
+  paymentFor: (plan) => `دفعة عن ${isolate(plan)}`,
   savePayment: 'حفظ الدفعة',
   noPayments: 'لا توجد دفعات بعد.',
   noPaymentsInPeriod: 'لا توجد دفعات في هذه الفترة.',
@@ -179,11 +180,11 @@ export const ar: Texts = {
   // Worded to suit both men and women.
   reminders: {
     ending: (name, day) =>
-      `مرحبًا ${name}، آخر يوم في عضويتك في GesGym هو ${day}. يسعدنا تجديدها لمواصلة التمرين دون انقطاع. نراك في النادي!`,
+      `مرحبًا ${isolate(name)}، آخر يوم في عضويتك في GesGym هو ${day}. يسعدنا تجديدها لمواصلة التمرين دون انقطاع. نراك في النادي!`,
     ended: (name, day) =>
-      `مرحبًا ${name}، انتهت عضويتك في GesGym بتاريخ ${day}. اشتقنا إليك! يمكنك تجديدها في أي وقت.`,
+      `مرحبًا ${isolate(name)}، انتهت عضويتك في GesGym بتاريخ ${day}. اشتقنا إليك! يمكنك تجديدها في أي وقت.`,
     unpaid: (name, money) =>
-      `مرحبًا ${name}، تذكير ودّي من GesGym: المبلغ المستحق عليك هو ${money}. يمكنك الدفع في زيارتك القادمة. إذا كان المبلغ مدفوعًا، فنرجو إبلاغنا بذلك.`,
+      `مرحبًا ${isolate(name)}، تذكير ودّي من GesGym: المبلغ المستحق عليك هو ${money}. يمكنك الدفع في زيارتك القادمة. إذا كان المبلغ مدفوعًا، فنرجو إبلاغنا بذلك.`,
   },
 
   cheers: {
@@ -194,7 +195,7 @@ export const ar: Texts = {
     password: 'تم تغيير كلمة المرور. كيلو يحرس الباب!',
   },
 
-  confirmDelete: (what) => `هل تريد حذف ${what}؟`,
+  confirmDelete: (what) => `هل تريد حذف ${isolate(what)}؟`,
 
   unreachable: 'تعذّر الاتصال بالخادم. حاول مرة أخرى.',
   unexpected: 'حدث خطأ ما. حاول مرة أخرى.',

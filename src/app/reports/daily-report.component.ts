@@ -28,7 +28,7 @@ export class DailyReportComponent {
   readonly isToday = computed(() => this.day() >= today());
   readonly methods: PaymentMethod[] = ['cash', 'card', 'transfer'];
   readonly report = signal<DailyReport | null>(null);
-  readonly error = signal('');
+  readonly error = signal<unknown>(null);
   readonly isEmpty = computed(() => {
     const report = this.report();
     return (
@@ -59,10 +59,10 @@ export class DailyReportComponent {
     // A slow answer for an earlier day must not replace a newer one.
     this.request?.unsubscribe();
     this.report.set(null);
-    this.error.set('');
+    this.error.set(null);
     this.request = this.service.daily(day).subscribe({
       next: (report) => this.report.set(report),
-      error: (error: unknown) => this.error.set(this.i18n.error(error)),
+      error: (error: unknown) => this.error.set(error),
     });
   }
 }

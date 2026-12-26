@@ -24,7 +24,7 @@ export class LoginComponent {
     password: ['', Validators.required],
   });
   readonly loading = signal(false);
-  readonly error = signal('');
+  readonly error = signal<unknown>(null);
 
   private readonly typed = toSignal(this.form.valueChanges);
   /** Typing loads Kilo's bar: up to three pairs of plates from each field. */
@@ -45,13 +45,13 @@ export class LoginComponent {
     }
 
     this.loading.set(true);
-    this.error.set('');
+    this.error.set(null);
     const { email, password } = this.form.getRawValue();
     this.auth.login(email, password).subscribe({
       next: () => this.router.navigate(['/']),
       error: (error: unknown) => {
         this.loading.set(false);
-        this.error.set(this.i18n.error(error));
+        this.error.set(error);
       },
     });
   }

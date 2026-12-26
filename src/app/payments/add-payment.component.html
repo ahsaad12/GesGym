@@ -3,7 +3,7 @@
 <h2>{{ t.addPayment }}</h2>
 
 @if (error()) {
-  <p class="error" role="alert">{{ error() }}</p>
+  <p class="error" role="alert">{{ i18n.error(error()) }}</p>
 }
 
 @if (debtors(); as debtors) {
@@ -15,7 +15,7 @@
         <select #member id="debtor" (change)="chooseMember(+member.value)">
           <option value="" disabled selected>{{ t.chooseMember }}</option>
           @for (debtor of debtors; track debtor.id) {
-            <option [value]="debtor.id">{{ debtor.name }} ({{ debtor.balance | balance }})</option>
+            <option [value]="debtor.id">{{ debtor.name | isolate }} ({{ debtor.balance | balance }})</option>
           }
         </select>
       </label>
@@ -25,7 +25,7 @@
           <select #choice id="debt" (change)="chooseSubscription(+choice.value)">
             @for (item of unpaid(); track item.id) {
               <option [value]="item.id" [selected]="item.id === subscription()?.id">
-                {{ item.plan_name }}, {{ i18n.day(item.starts_on) }} ({{
+                {{ item.plan_name | isolate }}, {{ i18n.day(item.starts_on) }} ({{
                   amountDue(item) | money: item.currency
                 }})
               </option>

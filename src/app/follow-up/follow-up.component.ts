@@ -24,7 +24,7 @@ export class FollowUpComponent {
   readonly dayChoices = [7, 14, 30];
   readonly days = signal(7);
   readonly result = signal<FollowUp | null>(null);
-  readonly error = signal('');
+  readonly error = signal<unknown>(null);
   readonly endingLists = computed(() => {
     const result = this.result();
     const t = this.i18n.texts();
@@ -59,12 +59,12 @@ export class FollowUpComponent {
   private load(): void {
     // A slow answer for an earlier choice must not replace a newer one.
     this.request?.unsubscribe();
-    this.error.set('');
+    this.error.set(null);
     this.request = this.service.get(this.days()).subscribe({
       next: (result) => this.result.set(result),
       error: (error: unknown) => {
         this.result.set(null);
-        this.error.set(this.i18n.error(error));
+        this.error.set(error);
       },
     });
   }

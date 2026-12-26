@@ -48,7 +48,7 @@
   <p>{{ t.changePasswordHint }}</p>
 
   @if (error()) {
-    <p class="error" role="alert">{{ error() }}</p>
+    <p class="error" role="alert">{{ i18n.error(error()) }}</p>
   }
   <div class="actions">
     <button type="submit" [disabled]="saving()">{{ t.changePassword }}</button>

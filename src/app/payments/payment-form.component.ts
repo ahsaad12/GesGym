@@ -28,7 +28,7 @@ export class PaymentFormComponent {
   readonly cancelled = output<void>();
 
   readonly busy = signal(false);
-  readonly error = signal('');
+  readonly error = signal<unknown>(null);
   readonly form = this.fb.group({
     currency: this.fb.control<Currency>('USD'),
     exchange_rate: this.fb.control<number | null>(null, [Validators.min(1), Validators.max(1e6)]),
@@ -42,7 +42,7 @@ export class PaymentFormComponent {
     inject(DestroyRef).onDestroy(() => (this.destroyed = true));
     effect(() => {
       const subscription = this.subscription();
-      this.error.set('');
+      this.error.set(null);
       this.form.reset({
         currency: subscription.currency,
         exchange_rate: this.lastRate(),
@@ -78,7 +78,7 @@ export class PaymentFormComponent {
     if (this.busy() || values.amount === null || !this.canPay()) return;
 
     this.busy.set(true);
-    this.error.set('');
+    this.error.set(null);
     const payment = {
       ...values,
       amount: values.amount,
@@ -93,7 +93,7 @@ export class PaymentFormComponent {
       },
       error: (error: unknown) => {
         this.busy.set(false);
-        this.error.set(this.i18n.error(error));
+        this.error.set(error);
       },
     });
   }

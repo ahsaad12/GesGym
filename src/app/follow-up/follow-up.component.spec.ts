@@ -57,7 +57,7 @@ describe('FollowUpComponent', () => {
       const link = page.querySelector<HTMLAnchorElement>(`#${list} .row-actions a.button`)!;
       const url = new URL(link.href);
       expect(url.pathname).toBe('/9613123456');
-      return url.searchParams.get('text')!.replace(/[\u2066\u2069]/g, '');
+      return url.searchParams.get('text')!.replace(/[\u2066-\u2069]/g, '');
     };
 
     expect(reminder('expiring')).toContain('Hello Sara, the last day of your GesGym membership is Dec 29, 2026.');

@@ -22,7 +22,7 @@ export class MemberListComponent {
   readonly search = signal('');
   readonly page = signal(1);
   readonly result = signal<MemberPage | null>(null);
-  readonly error = signal('');
+  readonly error = signal<unknown>(null);
   readonly pageCount = computed(() => {
     const result = this.result();
     return result ? Math.max(1, Math.ceil(result.total / result.page_size)) : 1;
@@ -36,7 +36,7 @@ export class MemberListComponent {
         switchMap(() =>
           this.members.list(this.search(), this.page()).pipe(
             catchError((error: unknown) => {
-              this.error.set(this.i18n.error(error));
+              this.error.set(error);
               return of(null);
             }),
           ),
@@ -45,7 +45,7 @@ export class MemberListComponent {
       )
       .subscribe((result) => {
         if (!result) return;
-        this.error.set('');
+        this.error.set(null);
         this.result.set(result);
       });
     this.requests.next({ delay: 0 });

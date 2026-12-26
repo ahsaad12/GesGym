@@ -1,5 +1,6 @@
 import { Component, computed, inject, input } from '@angular/core';
 
+import { isolate } from '../core/bidi';
 import { I18nService } from '../core/i18n/i18n.service';
 import { Payment } from '../core/models/payment';
 import { formatMoney } from '../core/money';
@@ -30,8 +31,8 @@ export class ReceiptLinkComponent {
       : '';
     return [
       `*${t.receipt.title(p.id)}*`,
-      `${t.name}: ${p.member_name}`,
-      `${t.plan}: ${p.plan_name}`,
+      `${t.name}: ${isolate(p.member_name)}`,
+      `${t.plan}: ${isolate(p.plan_name)}`,
       `${t.dates}: ${this.i18n.day(p.starts_on)} – ${this.i18n.day(p.ends_on)}`,
       `${t.receipt.paid}: ${paid}${converted}`,
       `${t.method}: ${t.methods[p.method]}`,

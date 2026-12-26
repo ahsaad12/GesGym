@@ -12,11 +12,14 @@ header {
   }
 }
 
+app-language-toggle {
+  margin-inline-start: auto;
+}
+
 nav {
   display: flex;
   flex-wrap: wrap;
   gap: 0.25rem;
-  margin-inline-end: auto;
 
   a {
     padding: 0.4rem 0.8rem;
@@ -42,17 +45,15 @@ main {
   padding: 1rem clamp(1rem, 4vw, 2.5rem) 9rem;
 }
 
-/* Phones: brand and buttons on the first row, the menu on the second. */
-@media (max-width: 40rem) {
-  header {
-    strong {
-      margin-inline-end: auto;
-    }
+/* The room at the bottom is for the messages; on paper it can add an empty page. */
+@media print {
+  main {
+    padding-bottom: 0;
   }
+}
 
-  nav {
-    order: 1;
-    width: 100%;
-    margin-inline: -0.5rem;
-  }
+/* Below the brand and the buttons when they do not all fit on one line. */
+nav:last-child {
+  width: 100%;
+  margin-inline: -0.5rem;
 }

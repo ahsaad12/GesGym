@@ -24,7 +24,7 @@ export class PlansComponent {
   /** The plan in the form, or null when the form adds a new one. */
   readonly editing = signal<Plan | null>(null);
   readonly busy = signal(false);
-  readonly error = signal('');
+  readonly error = signal<unknown>(null);
   readonly form = this.fb.group({
     name: ['', [Validators.required, Validators.maxLength(100)]],
     price: [0, [Validators.required, Validators.min(0)]],
@@ -61,7 +61,7 @@ export class PlansComponent {
 
   private run(change: Observable<unknown>, cheer?: CheerKey): void {
     this.busy.set(true);
-    this.error.set('');
+    this.error.set(null);
     change.subscribe({
       next: () => {
         this.busy.set(false);
@@ -71,7 +71,7 @@ export class PlansComponent {
       },
       error: (error: unknown) => {
         this.busy.set(false);
-        this.error.set(this.i18n.error(error));
+        this.error.set(error);
       },
     });
   }
@@ -79,7 +79,7 @@ export class PlansComponent {
   private load(): void {
     this.service.list().subscribe({
       next: (plans) => this.plans.set(plans),
-      error: (error: unknown) => this.error.set(this.i18n.error(error)),
+      error: (error: unknown) => this.error.set(error),
     });
   }
 }

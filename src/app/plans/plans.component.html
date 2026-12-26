@@ -3,14 +3,19 @@
 <h1>{{ t.titles.plans }}</h1>
 
 @if (error()) {
-  <p class="error" role="alert">{{ error() }}</p>
+  <p class="error" role="alert">{{ i18n.error(error()) }}</p>
 }
 
 <h2>{{ editing() ? t.editPlan : t.newPlan }}</h2>
 <form class="inline" [formGroup]="form" (ngSubmit)="save()">
   <label>
     {{ t.name }}
-    <input id="plan-name" formControlName="name" dir="auto" autocomplete="off" />
+    <input
+      id="plan-name"
+      formControlName="name"
+      [attr.dir]="form.value.name ? 'auto' : null"
+      autocomplete="off"
+    />
   </label>
   <label>
     {{ t.price }}

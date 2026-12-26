@@ -3,13 +3,19 @@
 <h1>{{ id() === undefined ? t.titles.newMember : t.titles.editMember }}</h1>
 
 @if (error()) {
-  <p class="error" role="alert">{{ error() }}</p>
+  <p class="error" role="alert">{{ i18n.error(error()) }}</p>
 }
 
 @if (ready()) {
   <form class="stacked" [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <!-- An empty field with dir="auto" is left-to-right, even on an Arabic page. -->
     <label for="name">{{ t.name }}</label>
-    <input id="name" formControlName="name" dir="auto" autocomplete="off" />
+    <input
+      id="name"
+      formControlName="name"
+      [attr.dir]="form.value.name ? 'auto' : null"
+      autocomplete="off"
+    />
     @if (form.controls.name.touched && form.controls.name.invalid) {
       <p class="error">{{ t.enterName }}</p>
     }
@@ -30,7 +36,12 @@
     <input id="birth_date" type="date" formControlName="birth_date" />
 
     <label for="notes">{{ t.notesOptional }}</label>
-    <textarea id="notes" rows="3" formControlName="notes" dir="auto"></textarea>
+    <textarea
+      id="notes"
+      rows="3"
+      formControlName="notes"
+      [attr.dir]="form.value.notes ? 'auto' : null"
+    ></textarea>
     @if (form.controls.notes.invalid) {
       <p class="error">{{ t.notesTooLong }}</p>
     }

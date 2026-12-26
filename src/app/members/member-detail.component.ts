@@ -3,6 +3,7 @@ import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angula
 import { Router, RouterLink } from '@angular/router';
 import { Observable } from 'rxjs';
 
+import { IsolatePipe, splitPhones } from '../core/bidi';
 import { I18nService } from '../core/i18n/i18n.service';
 import { dayAfter, daysBetween, today } from '../core/dates';
 import { Member, Subscription, amountDue } from '../core/models/member';
@@ -21,6 +22,7 @@ import { CheerService } from '../shared/cheer.service';
   selector: 'app-member-detail',
   imports: [
     BalancePipe,
+    IsolatePipe,
     MoneyPipe,
     PaymentFormComponent,
     ReactiveFormsModule,
@@ -47,7 +49,7 @@ export class MemberDetailComponent implements OnInit {
   /** The payment whose receipt is being offered. */
   readonly justPaid = signal<Payment | null>(null);
   readonly busy = signal(false);
-  readonly error = signal('');
+  readonly error = signal<unknown>(null);
   readonly balance = computed(() => {
     const total: Balance = { USD: 0, LBP: 0 };
     for (const s of this.member()?.subscriptions ?? []) total[s.currency] += amountDue(s);
@@ -55,6 +57,7 @@ export class MemberDetailComponent implements OnInit {
   });
   readonly lastRate = signal<number | null>(null);
   readonly amountDue = amountDue;
+  readonly splitPhones = splitPhones;
 
   readonly subscriptionForm = this.fb.group({
     plan_id: [0, Validators.min(1)],
@@ -64,7 +67,7 @@ export class MemberDetailComponent implements OnInit {
     this.load();
     this.plans.list().subscribe({
       next: (plans) => this.plansForSale.set(plans.filter((plan) => plan.is_active)),
-      error: (error: unknown) => this.error.set(this.i18n.error(error)),
+      error: (error: unknown) => this.error.set(error),
     });
   }
 
@@ -122,7 +125,7 @@ export class MemberDetailComponent implements OnInit {
   /** Sends one change at a time, then refreshes the page. */
   private run(change: Observable<unknown>, done: () => void = () => this.load()): void {
     this.busy.set(true);
-    this.error.set('');
+    this.error.set(null);
     this.justPaid.set(null);
     change.subscribe({
       next: () => {
@@ -132,7 +135,7 @@ export class MemberDetailComponent implements OnInit {
       },
       error: (error: unknown) => {
         this.busy.set(false);
-        this.error.set(this.i18n.error(error));
+        this.error.set(error);
       },
     });
   }
@@ -144,7 +147,7 @@ export class MemberDetailComponent implements OnInit {
         this.member.set(member);
         this.subscriptionForm.reset({ plan_id: 0, starts_on: this.nextStart(member) });
       },
-      error: (error: unknown) => this.error.set(this.i18n.error(error)),
+      error: (error: unknown) => this.error.set(error),
     });
   }
 

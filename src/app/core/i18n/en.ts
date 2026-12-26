@@ -1,3 +1,5 @@
+import { isolate } from '../bidi';
+
 /** English texts. The Arabic file must have the same shape, which the compiler checks. */
 export const en = {
   switchLanguage: 'العربية',
@@ -97,9 +99,9 @@ export const en = {
   subscription: 'Subscription',
   addPaymentHint:
     'Only members who owe money are listed. For anyone else, add a subscription on their page first.',
-  offerReceipt: (name: string) => `Payment saved. Send the receipt to ${name}?`,
+  offerReceipt: (name: string) => `Payment saved. Send the receipt to ${isolate(name)}?`,
   noWhatsApp: (name: string) =>
-    `Payment saved. ${name} has no valid phone number, so the receipt cannot be sent on WhatsApp.`,
+    `Payment saved. ${isolate(name)} has no valid phone number, so the receipt cannot be sent on WhatsApp.`,
   sendOnWhatsApp: 'Send on WhatsApp',
   close: 'Close',
   /** The message that is sent to the member. */
@@ -111,7 +113,7 @@ export const en = {
     settled: 'Fully paid. Thank you!',
   },
   recordPayment: 'Record payment',
-  paymentFor: (plan: string) => `Payment for ${plan}`,
+  paymentFor: (plan: string) => `Payment for ${isolate(plan)}`,
   savePayment: 'Save payment',
   noPayments: 'No payments yet.',
   noPaymentsInPeriod: 'No payments in this period.',
@@ -168,11 +170,11 @@ export const en = {
   /** The messages that are sent to the member. */
   reminders: {
     ending: (name: string, day: string) =>
-      `Hello ${name}, the last day of your GesGym membership is ${day}. Renew it to keep training without a break. See you at the gym!`,
+      `Hello ${isolate(name)}, the last day of your GesGym membership is ${day}. Renew it to keep training without a break. See you at the gym!`,
     ended: (name: string, day: string) =>
-      `Hello ${name}, your GesGym membership ended on ${day}. We miss you! You can renew it at any time.`,
+      `Hello ${isolate(name)}, your GesGym membership ended on ${day}. We miss you! You can renew it at any time.`,
     unpaid: (name: string, money: string) =>
-      `Hello ${name}, a friendly reminder from GesGym: your unpaid balance is ${money}. You can pay on your next visit. If you have already paid, please let us know.`,
+      `Hello ${isolate(name)}, a friendly reminder from GesGym: your unpaid balance is ${money}. You can pay on your next visit. If you have already paid, please let us know.`,
   },
 
   /** Shown after a change was saved. */
@@ -184,7 +186,7 @@ export const en = {
     password: 'Password changed. Kilo is guarding the door.',
   },
 
-  confirmDelete: (what: string) => `Delete ${what}?`,
+  confirmDelete: (what: string) => `Delete ${isolate(what)}?`,
 
   unreachable: 'Cannot reach the server. Please try again.',
   unexpected: 'Something went wrong. Please try again.',

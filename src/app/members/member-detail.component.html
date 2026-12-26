@@ -1,12 +1,12 @@
 @let t = i18n.texts();
 
 @if (error()) {
-  <p class="error" role="alert">{{ error() }}</p>
+  <p class="error" role="alert">{{ i18n.error(error()) }}</p>
 }
 
 @if (member(); as member) {
   <div class="toolbar">
-    <h1 dir="auto">{{ member.name }}</h1>
+    <h1><bdi>{{ member.name }}</bdi></h1>
     <a class="button secondary" [routerLink]="['/members', member.id, 'edit']">{{ t.edit }}</a>
     @if (!member.subscriptions.length) {
       <button type="button" class="danger" [disabled]="busy()" (click)="deleteMember(member)">
@@ -25,7 +25,11 @@
     }
   </p>
   @if (member.notes) {
-    <p class="notes" dir="auto">{{ member.notes }}</p>
+    <p class="notes" dir="auto">
+      @for (part of splitPhones(member.notes); track $index) {
+        <span [attr.dir]="$odd ? 'ltr' : null">{{ part }}</span>
+      }
+    </p>
   }
 
   <h2>{{ t.subscriptions }}</h2>
@@ -35,7 +39,7 @@
       <select id="plan" formControlName="plan_id">
         <option [ngValue]="0" disabled>{{ t.choosePlan }}</option>
         @for (plan of plansForSale(); track plan.id) {
-          <option [ngValue]="plan.id">{{ plan.name }} ({{ plan.price | money: plan.currency }})</option>
+          <option [ngValue]="plan.id">{{ plan.name | isolate }} ({{ plan.price | money: plan.currency }})</option>
         }
       </select>
     </label>

@@ -19,7 +19,7 @@ export class DashboardComponent {
   readonly i18n = inject(I18nService);
 
   readonly data = signal<Dashboard | null>(null);
-  readonly error = signal('');
+  readonly error = signal<unknown>(null);
   /** Currencies without any income in the period get no chart. */
   readonly currencies = computed(() =>
     (['USD', 'LBP'] satisfies Currency[]).filter((currency) =>
@@ -32,7 +32,7 @@ export class DashboardComponent {
       .dashboard()
       .subscribe({
         next: (data) => this.data.set(data),
-        error: (error: unknown) => this.error.set(this.i18n.error(error)),
+        error: (error: unknown) => this.error.set(error),
       });
   }
 }

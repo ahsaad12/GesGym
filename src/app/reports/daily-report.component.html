@@ -19,7 +19,7 @@
 </div>
 
 @if (error()) {
-  <p class="error" role="alert">{{ error() }}</p>
+  <p class="error" role="alert">{{ i18n.error(error()) }}</p>
 }
 
 @if (report(); as report) {
@@ -118,7 +118,10 @@
                 <td>
                   <bdi>{{ item.plan_name }}</bdi>
                 </td>
-                <td>{{ i18n.day(item.starts_on) }} – {{ i18n.day(item.ends_on) }}</td>
+                <td>
+                  <span class="date">{{ i18n.day(item.starts_on) }}</span> –
+                  <span class="date">{{ i18n.day(item.ends_on) }}</span>
+                </td>
                 <td class="number">{{ item.price | money: item.currency }}</td>
               </tr>
             }

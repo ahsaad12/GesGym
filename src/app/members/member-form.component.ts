@@ -32,7 +32,7 @@ export class MemberFormComponent implements OnInit {
   /** False while an existing member is loading, so a blank form cannot overwrite them. */
   readonly ready = signal(false);
   readonly saving = signal(false);
-  readonly error = signal('');
+  readonly error = signal<unknown>(null);
 
   ngOnInit(): void {
     const id = this.id();
@@ -51,7 +51,7 @@ export class MemberFormComponent implements OnInit {
         });
         this.ready.set(true);
       },
-      error: (error: unknown) => this.error.set(this.i18n.error(error)),
+      error: (error: unknown) => this.error.set(error),
     });
   }
 
@@ -61,7 +61,7 @@ export class MemberFormComponent implements OnInit {
       return;
     }
     this.saving.set(true);
-    this.error.set('');
+    this.error.set(null);
     this.members.save(this.form.getRawValue(), this.id()).subscribe({
       next: ({ id }) => {
         this.cheer.show('member');
@@ -69,7 +69,7 @@ export class MemberFormComponent implements OnInit {
       },
       error: (error: unknown) => {
         this.saving.set(false);
-        this.error.set(this.i18n.error(error));
+        this.error.set(error);
       },
     });
   }

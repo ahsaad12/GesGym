@@ -32,7 +32,7 @@ export class AccountComponent {
     { validators: repeated },
   );
   readonly saving = signal(false);
-  readonly error = signal('');
+  readonly error = signal<unknown>(null);
 
   save(): void {
     if (this.saving()) return;
@@ -41,7 +41,7 @@ export class AccountComponent {
       return;
     }
     this.saving.set(true);
-    this.error.set('');
+    this.error.set(null);
     const { current, new: password } = this.form.getRawValue();
     this.auth.changePassword(current, password).subscribe({
       next: () => {
@@ -51,7 +51,7 @@ export class AccountComponent {
       },
       error: (error: unknown) => {
         this.saving.set(false);
-        this.error.set(this.i18n.error(error));
+        this.error.set(error);
       },
     });
   }

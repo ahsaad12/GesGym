@@ -2,6 +2,9 @@
 
 <header>
   <strong>GesGym</strong>
+  @if (!wide()) {
+    <ng-container [ngTemplateOutlet]="buttons" />
+  }
   <nav>
     <a routerLink="/dashboard" routerLinkActive="current" ariaCurrentWhenActive="page">{{
       t.titles.dashboard
@@ -19,13 +22,19 @@
       t.titles.account
     }}</a>
   </nav>
+  @if (wide()) {
+    <ng-container [ngTemplateOutlet]="buttons" />
+  }
+</header>
+
+<ng-template #buttons>
   <app-language-toggle />
   <button type="button" class="secondary" (click)="logout()">{{ t.signOut }}</button>
-</header>
+</ng-template>
 
 <main>
   @if (error()) {
-    <p class="error" role="alert">{{ error() }}</p>
+    <p class="error" role="alert">{{ i18n.error(error()) }}</p>
   }
   <router-outlet />
 </main>
