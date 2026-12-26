@@ -14,6 +14,9 @@ import { CheerComponent } from '@shared/cheer/cheer.component';
 /** Room for the menu beside the page. The same width as in layout.component.scss. */
 const wideScreen = matchMedia('(min-width: 64rem)');
 
+const privateClassesIcon =
+  'M8 9.5a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2.5 20v-2a5.5 5.5 0 0 1 11 0v2M14 12.5l2.5 2.5 5-6';
+
 /** The pages in the menu, for admins when no roles are given. Each icon is a 24 by 24 drawing. */
 const links: { path: string; title: TitleKey; icon: string; roles?: Role[] }[] = [
   {
@@ -26,6 +29,17 @@ const links: { path: string; title: TitleKey; icon: string; roles?: Role[] }[] =
     title: 'members',
     roles: ['admin', 'coach'],
     icon: 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20a6.5 6.5 0 0 1 13 0M16 4.3a3.5 3.5 0 0 1 0 6.4M18 14a6.5 6.5 0 0 1 3.5 6',
+  },
+  {
+    path: '/private-classes',
+    title: 'privateClasses',
+    icon: privateClassesIcon,
+  },
+  {
+    path: '/private-classes',
+    title: 'myClients',
+    roles: ['coach'],
+    icon: privateClassesIcon,
   },
   {
     path: '/follow-up',

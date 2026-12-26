@@ -21,6 +21,9 @@ describe('MembershipComponent', () => {
     starts_on: today(),
     ends_on: addDays(today(), 9),
     status: 'active',
+    class_count: null,
+    classes_done: 0,
+    coach: null,
     ...values,
   });
   const text = (selector: string) =>
@@ -79,6 +82,22 @@ describe('MembershipComponent', () => {
   it('tells who has no membership what to do', () => {
     answer({ subscriptions: [subscription({ status: 'expired' })] });
     expect(text('app-empty-state')).toContain('Ask at the gym to renew it.');
+  });
+
+  it('shows private classes apart from the membership', () => {
+    const days = [today(), addDays(today(), -3)];
+    answer({
+      subscriptions: [
+        subscription({ plan_name: 'Private', class_count: 10, classes_done: 2, coach: 'Karim', class_days: days }),
+        subscription({ id: 2, plan_name: 'Used up', class_count: 1, classes_done: 1, coach: 'Karim' }),
+      ],
+    });
+    expect(text('app-empty-state')).toContain('You have no active membership.');
+    expect(text('#current')).toBeUndefined();
+    expect(fixture.nativeElement.querySelectorAll('.private-package').length).toBe(1);
+    expect(text('.private-package')).toContain('Coach: Karim');
+    expect(text('.private-package')).toContain('8 of 10 classes left');
+    expect(fixture.nativeElement.querySelectorAll('.private-package li').length).toBe(2);
   });
 
   it('says when it cannot be loaded', () => {

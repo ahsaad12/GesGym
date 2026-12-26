@@ -1,10 +1,12 @@
 import { Component, effect, inject, input, numberAttribute, signal, untracked } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 
 import { I18nService } from '@core/i18n/i18n.service';
 import { CheerService } from '@shared/cheer/cheer.service';
 import { FieldErrorComponent } from '@shared/forms/field-error.component';
+import { PrivateClassesComponent } from '@shared/members/private-classes.component';
 import { SubscriptionStatusComponent } from '@shared/members/subscription-status.component';
 import { conversion } from '@shared/payments/conversion';
 import { PaymentFormComponent } from '@shared/payments/payment-form.component';
@@ -15,7 +17,7 @@ import { IsolatePipe, splitPhones } from '@shared/utils/bidi';
 import { dayAfter, today } from '@shared/utils/dates';
 import { BalancePipe, MoneyPipe, formatMoney } from '@shared/utils/money';
 import { MemberStore } from '../member.store';
-import { Member } from '../members.types';
+import { Member, SubscriptionInput } from '../members.types';
 
 /** A member's details, subscriptions and payments. */
 @Component({
@@ -26,6 +28,7 @@ import { Member } from '../members.types';
     IsolatePipe,
     MoneyPipe,
     PaymentFormComponent,
+    PrivateClassesComponent,
     ReactiveFormsModule,
     ReceiptLinkComponent,
     ReceiptPromptComponent,
@@ -53,9 +56,13 @@ export class MemberDetailComponent {
   readonly subscriptionForm = inject(NonNullableFormBuilder).group({
     plan_id: [0, Validators.min(1)],
     starts_on: [today(), Validators.required],
+    coach_id: [{ value: 0, disabled: true }, Validators.min(1)],
   });
 
   constructor() {
+    this.subscriptionForm.controls.plan_id.valueChanges
+      .pipe(takeUntilDestroyed())
+      .subscribe((id) => this.planChosen(id));
     this.store.loadPlans();
     effect(() => this.store.open(this.id()));
     effect(() => {
@@ -68,9 +75,22 @@ export class MemberDetailComponent {
     });
   }
 
+  /** Private classes need a coach and start today. A membership continues the last one. */
+  private planChosen(id: number): void {
+    const { coach_id, starts_on } = this.subscriptionForm.controls;
+    const hasClasses = !!this.store.plansForSale().find((plan) => plan.id === id)?.class_count;
+    this.store.needsCoach.set(hasClasses);
+    if (hasClasses) coach_id.enable();
+    else coach_id.disable();
+    const member = this.store.member();
+    if (member && !starts_on.dirty) starts_on.setValue(hasClasses ? today() : nextStart(member));
+  }
+
   subscribe(): void {
     this.closePanels();
-    this.store.subscribe(this.subscriptionForm.getRawValue(), this.subscriptionForm, () =>
+    // Leaves out the coach of a normal membership.
+    const input = this.subscriptionForm.value as SubscriptionInput;
+    this.store.subscribe(input, this.subscriptionForm, () =>
       this.cheer.show('subscription'),
     );
   }
@@ -105,9 +125,10 @@ export class MemberDetailComponent {
   }
 }
 
-/** Renewals continue after the current subscription; otherwise start today. */
+/** Renewals continue after the current membership; otherwise start today. */
 function nextStart(member: Member): string {
   const lastDay = member.subscriptions
+    .filter((subscription) => !subscription.class_count)
     .map((subscription) => subscription.ends_on)
     .sort()
     .at(-1);

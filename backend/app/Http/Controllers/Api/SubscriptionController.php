@@ -27,9 +27,11 @@ class SubscriptionController extends Controller
             'currency' => $plan->currency,
             'starts_on' => $firstDay,
             'ends_on' => $plan->lastDay($firstDay),
+            'class_count' => $plan->class_count,
+            'coach_id' => $plan->class_count ? $request->validated('coach_id') : null,
         ]);
 
-        return new SubscriptionResource($subscription->load('plan')->loadSum('payments', 'amount'));
+        return new SubscriptionResource($subscription->load(['plan', 'coach'])->loadCount('classes')->loadSum('payments', 'amount'));
     }
 
     public function destroy(Subscription $subscription): Response

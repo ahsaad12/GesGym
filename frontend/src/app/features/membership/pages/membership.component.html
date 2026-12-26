@@ -26,6 +26,28 @@
     <app-empty-state [title]="t.noMembership" [hint]="t.noMembershipHint" />
   }
 
+  @for (package of store.packages(); track package.id) {
+    <section class="panel private-package">
+      <h2><bdi>{{ package.plan_name }}</bdi></h2>
+      <p>
+        {{ t.roles.coach }}: <strong><bdi>{{ package.coach }}</bdi></strong><br />
+        <strong>{{ t.classesLeft(package.class_count! - package.classes_done, package.class_count!) }}</strong
+        ><br />
+        {{ t.lastDay }}: {{ i18n.day(package.ends_on) }}
+      </p>
+      @if (package.class_days?.length) {
+        <details>
+          <summary>{{ t.classesDone }}</summary>
+          <ul>
+            @for (day of package.class_days; track $index) {
+              <li>{{ i18n.day(day) }}</li>
+            }
+          </ul>
+        </details>
+      }
+    </section>
+  }
+
   <p id="owed">
     @if (store.owes()) {
       {{ t.youOwe }} <strong>{{ store.balance() | balance }}</strong>
@@ -50,7 +72,10 @@
         <tbody>
           @for (subscription of store.subscriptions(); track subscription.id) {
             <tr>
-              <td><bdi>{{ subscription.plan_name }}</bdi></td>
+              <td>
+                <bdi>{{ subscription.plan_name }}</bdi>
+                <app-private-classes [subscription]="subscription" />
+              </td>
               <td>{{ i18n.day(subscription.starts_on) }} – {{ i18n.day(subscription.ends_on) }}</td>
               <td>
                 <span class="status" [class]="subscription.status">

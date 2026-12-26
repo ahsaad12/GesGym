@@ -31,19 +31,28 @@ class Member extends Model
         return $this->hasMany(Subscription::class);
     }
 
+    /** Without packages of private classes, which do not let anyone train on their own.
+     *
+     * @return HasMany<Subscription, $this>
+     */
+    public function memberships(): HasMany
+    {
+        return $this->subscriptions()->whereNull('class_count');
+    }
+
     /** @return HasOne<User, $this> */
     public function user(): HasOne
     {
         return $this->hasOne(User::class);
     }
 
-    /** Adds the last day of the latest subscription, and whether one is running today. */
+    /** Adds the last day of the latest membership, and whether one is running today. */
     #[Scope]
     protected function withMembership(Builder $query): void
     {
         $query->select('members.*')
-            ->withMax('subscriptions as ends_on', 'ends_on')
-            ->withExists(['subscriptions as is_active' => fn (Builder $q) => $q->current()]);
+            ->withMax('memberships as ends_on', 'ends_on')
+            ->withExists(['memberships as is_active' => fn (Builder $q) => $q->current()]);
     }
 
     /** Finds part of a name, phone or email. */
@@ -60,10 +69,10 @@ class Member extends Model
         $notOver = fn (Builder $q) => $q->where('ends_on', '>=', today()->toDateString());
 
         match ($membership) {
-            'active' => $query->whereHas('subscriptions', $current),
-            'upcoming' => $query->whereDoesntHave('subscriptions', $current)->whereHas('subscriptions', $notOver),
-            'expired' => $query->has('subscriptions')->whereDoesntHave('subscriptions', $notOver),
-            'none' => $query->doesntHave('subscriptions'),
+            'active' => $query->whereHas('memberships', $current),
+            'upcoming' => $query->whereDoesntHave('memberships', $current)->whereHas('memberships', $notOver),
+            'expired' => $query->has('memberships')->whereDoesntHave('memberships', $notOver),
+            'none' => $query->doesntHave('memberships'),
             default => null,
         };
     }

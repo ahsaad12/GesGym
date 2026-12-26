@@ -19,6 +19,8 @@ export const en = {
     newUser: 'New user',
     editUser: 'Edit user',
     membership: 'My membership',
+    privateClasses: 'Private classes',
+    myClients: 'My clients',
   },
 
   save: 'Save',
@@ -58,7 +60,7 @@ export const en = {
   roleHints: {
     admin: 'Sees and changes everything, including users.',
     coach:
-      'Sees members and their membership dates. No prices, payments or debts, and no changes.',
+      'Sees members and their membership dates. Records private classes of their own clients. No prices, payments or debts.',
     client:
       'A member who sees only their own membership, payments and balance.',
   },
@@ -79,6 +81,28 @@ export const en = {
   resetPasswordHint:
     'Only if they forgot theirs. It signs them out everywhere, and they choose their own when they sign in again.',
   suggestPassword: 'Suggest a password',
+
+  privateClassesOptional: 'Private classes (optional)',
+  privateClassesHint:
+    'Fill in the number of private classes to sell a package with a coach. Leave it empty for a normal membership.',
+  chooseCoach: 'Choose a coach',
+  noCoaches: 'Add a coach on the Users page first',
+  leftOf: (left: number, total: number) => `${left} of ${total}`,
+  classesLeft: (left: number, total: number) =>
+    `${left} of ${total} ${total === 1 ? 'class' : 'classes'} left`,
+  classesLeftHeader: 'Classes left',
+  packageStates: { open: 'Classes left', finished: 'Finished or ended' },
+  noPrivateClasses: 'No private classes yet.',
+  noPrivateClassesHint:
+    'Add a plan with private classes, then add it on a member’s page and choose the coach.',
+  noClientsHint: 'You will see your clients here once the gym links them to you.',
+  memberPage: 'Member page',
+  changeCoach: 'Move to another coach',
+  recordClass: 'Record class',
+  classesDone: 'Classes done',
+  noClassesDone: 'No classes recorded yet.',
+  allClassesDone: 'All classes of this package are done.',
+  packageNotStarted: 'This package has not started yet.',
 
   noMembership: 'You have no active membership.',
   noMembershipHint: 'Kilo misses you. Ask at the gym to renew it.',
@@ -239,6 +263,7 @@ export const en = {
     subscription: 'Subscription added. No skipping leg day.',
     payment: 'Payment saved. Your wallet is bulking.',
     password: 'Password changed. Kilo is guarding the door.',
+    class: 'Class recorded. Legs may shake tomorrow.',
     user: 'User saved. The team is growing.',
   },
 
@@ -255,6 +280,7 @@ export const en = {
     not_allowed: () => 'You are not allowed to do this.',
     password_change_required: () =>
       'Choose your own password first, on the account page.',
+    no_classes_left: () => 'All classes of this package are done.',
     own_account: () => 'You cannot delete your own login.',
     not_found: () => 'This record no longer exists.',
     in_use: () => 'This record has history that must be kept, so it cannot be deleted.',

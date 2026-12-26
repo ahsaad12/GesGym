@@ -18,6 +18,7 @@ class PlanResource extends JsonResource
             'currency' => $this->currency,
             'duration_count' => $this->duration_count,
             'duration_unit' => $this->duration_unit,
+            'class_count' => $this->class_count,
             'is_active' => $this->is_active,
         ];
     }

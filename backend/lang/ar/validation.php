@@ -3,11 +3,12 @@
 // The rules this app uses. Anything missing falls back to English.
 return [
     'after' => 'يجب أن يكون :attribute تاريخًا بعد :date.',
+    'after_or_equal' => 'يجب ألا يكون :attribute قبل :date.',
+    'before_or_equal' => 'يجب ألا يكون :attribute بعد :date.',
     'before' => 'يجب أن يكون :attribute تاريخًا قبل :date.',
     'between' => [
         'numeric' => 'يجب أن تكون قيمة :attribute بين :min و :max.',
     ],
-    'boolean' => 'قيمة :attribute غير صالحة.',
     'current_password' => 'كلمة المرور الحالية غير صحيحة.',
     'date_format' => 'أدخل تاريخًا صحيحًا في :attribute.',
     'accepted' => 'لا يمكنك إيقاف :attribute لحسابك.',
@@ -56,6 +57,9 @@ return [
         'duration_unit' => 'المدة',
         'method' => 'طريقة الدفع',
         'starts_on' => 'أول يوم',
+        'coach_id' => 'المدرّب',
+        'class_count' => 'عدد الحصص',
+        'held_on' => 'التاريخ',
         'plan_id' => 'الباقة',
         'paid_on' => 'التاريخ',
         'date' => 'التاريخ',

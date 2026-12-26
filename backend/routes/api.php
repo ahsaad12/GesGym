@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\FollowUpController;
 use App\Http\Controllers\Api\MemberController;
 use App\Http\Controllers\Api\MembershipController;
+use App\Http\Controllers\Api\PackageController;
 use App\Http\Controllers\Api\PaymentController;
 use App\Http\Controllers\Api\PlanController;
 use App\Http\Controllers\Api\ReportController;
@@ -26,6 +27,14 @@ Route::middleware(['auth:sanctum', EnsureAccountIsReady::class])->group(function
 
     Route::post('/members/{member}/subscriptions', [SubscriptionController::class, 'store']);
     Route::delete('/subscriptions/{subscription}', [SubscriptionController::class, 'destroy']);
+
+    // A package is a subscription with private classes. AppServiceProvider finds it.
+    Route::get('/coaches', [PackageController::class, 'coaches']);
+    Route::get('/packages', [PackageController::class, 'index']);
+    Route::get('/packages/{package}', [PackageController::class, 'show']);
+    Route::put('/packages/{package}/coach', [PackageController::class, 'changeCoach']);
+    Route::post('/packages/{package}/classes', [PackageController::class, 'storeClass']);
+    Route::delete('/private-classes/{privateClass}', [PackageController::class, 'destroyClass']);
 
     Route::get('/payments/export', [PaymentController::class, 'export']);
     Route::get('/payments', [PaymentController::class, 'index']);

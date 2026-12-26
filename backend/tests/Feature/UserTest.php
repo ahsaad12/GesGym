@@ -122,6 +122,7 @@ class UserTest extends TestCase
             'subscriptions' => [[
                 'id' => $member->subscriptions[0]->id, 'plan_name' => 'Monthly', 'status' => 'active',
                 'starts_on' => $this->day('-1 day'), 'ends_on' => $this->day(),
+                'class_count' => null, 'classes_done' => 0, 'coach' => null,
             ]],
         ]]);
 
@@ -164,7 +165,7 @@ class UserTest extends TestCase
             ['POST', "/api/subscriptions/$subscription->id/payments", ['amount' => 1, 'currency' => 'USD', 'method' => 'cash', 'paid_on' => '2026-01-01']],
             ['GET', '/api/payments?from=2026-01-01&to=2026-01-31'], ['GET', '/api/payments/export?from=2026-01-01&to=2026-01-31'],
             ['DELETE', "/api/payments/$payment->id"], ['GET', '/api/plans'], ['DELETE', "/api/plans/$subscription->plan_id"],
-            ['GET', '/api/follow-up'], ['GET', '/api/dashboard'], ['GET', '/api/reports/daily?date=2026-01-01'],
+            ['GET', '/api/coaches'], ['GET', '/api/follow-up'], ['GET', '/api/dashboard'], ['GET', '/api/reports/daily?date=2026-01-01'],
             // An empty body is refused before it is checked, so nobody can find out which emails exist.
             ['GET', '/api/users'], ['POST', '/api/users', []], ['GET', "/api/users/$user->id"],
             ['PUT', "/api/users/$user->id", ['role' => 'admin']], ['DELETE', "/api/users/$user->id"],

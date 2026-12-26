@@ -19,6 +19,7 @@ describe('PlansComponent', () => {
     currency: 'USD',
     duration_count: 1,
     duration_unit: 'month',
+    class_count: null,
     is_active: true,
   };
   const items: Plan[] = [

@@ -34,6 +34,7 @@ export class PlansComponent {
     currency: this.fb.control<Currency>('USD'),
     duration_count: [1, [Validators.required, Validators.min(1), Validators.max(1000)]],
     duration_unit: this.fb.control<DurationUnit>('month'),
+    class_count: this.fb.control<number | null>(null, [Validators.min(1), Validators.max(1000)]),
     is_active: true,
   });
   readonly planId = (plan: Plan) => String(plan.id);
@@ -56,6 +57,13 @@ export class PlansComponent {
       }),
       this.priceColumn('USD'),
       this.priceColumn('LBP'),
+      column.accessor((plan) => plan.class_count ?? undefined, {
+        id: 'classes',
+        header: t.titles.privateClasses,
+        meta: { class: 'number' },
+        sortFn: 'basic',
+        sortUndefined: 'last',
+      }),
       column.display({
         id: 'actions',
         header: t.actions,

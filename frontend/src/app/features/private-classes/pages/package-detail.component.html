@@ -1,0 +1,100 @@
+@let t = i18n.texts();
+
+@if (store.error()) {
+  <p class="error" role="alert">{{ i18n.error(store.error()) }}</p>
+}
+@if (store.isLoading() && !store.package()) {
+  <p role="status">{{ t.table.loading }}</p>
+}
+
+@if (store.package(); as package) {
+  <h1><bdi>{{ package.member_name }}</bdi></h1>
+  <p>
+    <app-phone-link [phone]="package.member_phone" /> ·
+    <a [routerLink]="['/members', package.member_id]">{{ t.memberPage }}</a>
+  </p>
+
+  <section class="panel" id="package">
+    <h2><bdi>{{ package.plan_name }}</bdi></h2>
+    <p>
+      {{ t.roles.coach }}: <strong><bdi>{{ package.coach }}</bdi></strong><br />
+      {{ i18n.day(package.starts_on) }} – {{ i18n.day(package.ends_on) }}
+    </p>
+    <p><strong id="left">{{ t.classesLeft(store.left(), package.class_count) }}</strong></p>
+    <app-subscription-status [subscription]="package" />
+
+    @if (store.isAdmin() && store.otherCoaches().length) {
+      <form class="inline actions" id="change-coach" (submit)="$event.preventDefault(); store.changeCoach(+coach.value)">
+        <label>
+          {{ t.changeCoach }}
+          <select #coach>
+            @for (choice of store.otherCoaches(); track choice.id) {
+              <option [value]="choice.id">{{ choice.name | isolate }}</option>
+            }
+          </select>
+        </label>
+        <button type="submit" class="secondary" [disabled]="store.busy()">{{ t.save }}</button>
+      </form>
+    }
+  </section>
+
+  <h2>{{ t.recordClass }}</h2>
+  @if (store.left() === 0) {
+    <p>{{ t.allClassesDone }}</p>
+  } @else if (package.status === 'upcoming') {
+    <p>{{ t.packageNotStarted }}</p>
+  } @else {
+    <form class="inline" id="record" [formGroup]="form" (ngSubmit)="record()">
+      <label>
+        {{ t.date }}
+        <input
+          type="date"
+          formControlName="held_on"
+          [min]="package.starts_on"
+          [max]="lastDay()"
+        />
+        <app-field-error [control]="form.controls.held_on" />
+      </label>
+      <button type="submit" [disabled]="store.busy() || form.invalid">{{ t.recordClass }}</button>
+    </form>
+  }
+
+  <h2>{{ t.classesDone }}</h2>
+  @if (package.classes.length) {
+    <div class="table">
+      <table id="classes">
+        <thead>
+          <tr>
+            <th>{{ t.date }}</th>
+            <th>{{ t.recordedBy }}</th>
+            @if (store.isAdmin()) {
+              <th><span class="hidden">{{ t.actions }}</span></th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of package.classes; track item.id) {
+            <tr>
+              <td>{{ i18n.day(item.held_on) }}</td>
+              <td><bdi>{{ item.recorded_by }}</bdi></td>
+              @if (store.isAdmin()) {
+                <td class="row-actions">
+                  <button
+                    type="button"
+                    class="danger"
+                    [disabled]="store.busy()"
+                    (click)="deleteClass(item.id, item.held_on)"
+                  >
+                    {{ t.delete }}
+                  </button>
+                </td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <p>{{ t.noClassesDone }}</p>
+  }
+}

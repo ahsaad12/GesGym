@@ -1,0 +1,22 @@
+@let t = i18n.texts();
+@let title = isAdmin() ? t.titles.privateClasses : t.titles.myClients;
+
+<h1>{{ title }}</h1>
+
+@if (store.isEmpty()) {
+  <app-empty-state
+    [title]="t.noPrivateClasses"
+    [hint]="isAdmin() ? t.noPrivateClassesHint : t.noClientsHint"
+  />
+} @else {
+  <app-data-table
+    [label]="title"
+    [columns]="columns()"
+    [data]="store.packages()"
+    [getRowId]="packageId"
+    [isLoading]="store.isLoading()"
+    [error]="store.error() ? i18n.error(store.error()) : null"
+    [server]="server()"
+    [enableCards]="true"
+  />
+}

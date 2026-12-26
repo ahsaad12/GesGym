@@ -12,7 +12,7 @@ class FollowUpService
     /**
      * Members whose last membership day is $from to $to days from today. Only the latest one
      * counts, so members who already renewed are left out. Day passes are ignored: they are
-     * not meant to be renewed.
+     * not meant to be renewed. Packages of private classes are no memberships.
      *
      * @param  'asc'|'desc'  $order
      * @return Collection<int, Member> with `ends_on`
@@ -21,6 +21,7 @@ class FollowUpService
     {
         $latest = DB::table('subscriptions')
             ->select('member_id')->selectRaw('MAX(ends_on) AS ends_on')
+            ->whereNull('class_count')
             ->whereColumn('ends_on', '>', 'starts_on')
             ->groupBy('member_id');
 

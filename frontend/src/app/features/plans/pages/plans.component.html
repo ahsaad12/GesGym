@@ -43,6 +43,19 @@
       <option value="month">{{ t.units.month }}</option>
     </select>
   </label>
+  <label>
+    {{ t.privateClassesOptional }}
+    <input
+      id="plan-classes"
+      type="number"
+      step="1"
+      min="1"
+      max="1000"
+      formControlName="class_count"
+      aria-describedby="classes-hint"
+    />
+    <app-field-error [control]="form.controls.class_count" />
+  </label>
   <label class="check">
     <input type="checkbox" formControlName="is_active" />
     {{ t.forSale }}
@@ -54,6 +67,7 @@
     <button type="button" class="secondary" (click)="cancel()">{{ t.cancel }}</button>
   }
 </form>
+<p id="classes-hint">{{ t.privateClassesHint }}</p>
 @if (store.editing()) {
   <p>{{ t.planChangeNote }}</p>
 }

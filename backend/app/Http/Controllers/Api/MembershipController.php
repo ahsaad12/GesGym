@@ -14,7 +14,7 @@ class MembershipController extends Controller
 {
     public function __invoke(Request $request): JsonResource
     {
-        $member = $request->user()->member()->with(['subscriptions' => fn ($query) => $query->forDisplay()])->firstOrFail();
+        $member = $request->user()->member()->with(['subscriptions' => fn ($query) => $query->forDisplay()->with('classes')])->firstOrFail();
 
         return new JsonResource([
             'name' => $member->name,

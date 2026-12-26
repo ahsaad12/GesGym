@@ -7,7 +7,7 @@ import { dayAfter, today } from '@shared/utils/dates';
 import { MemberDetailComponent } from './member-detail.component';
 
 describe('MemberDetailComponent', () => {
-  function open(endsOn: string) {
+  function open(endsOn: string, plans: unknown[] = []) {
     TestBed.configureTestingModule({
       providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
     });
@@ -27,7 +27,7 @@ describe('MemberDetailComponent', () => {
     };
     const data = { id: 7, name: 'Sara', phone: '1', subscriptions: [subscription] };
     http.expectOne('/api/members/7').flush({ data, payments: [], last_exchange_rate: 89500 });
-    http.expectOne('/api/plans').flush({ data: [] });
+    http.expectOne('/api/plans').flush({ data: plans });
     fixture.detectChanges();
     return { fixture, http };
   }
@@ -35,6 +35,31 @@ describe('MemberDetailComponent', () => {
   it('starts a renewal the day after the current subscription', () => {
     const { fixture } = open('2090-05-31');
     expect(fixture.componentInstance.subscriptionForm.value.starts_on).toBe(dayAfter('2090-05-31'));
+  });
+
+  it('sells private classes with a coach, starting today', () => {
+    const { fixture, http } = open('2090-05-31', [
+      { id: 4, name: 'Private', price: 200, currency: 'USD', class_count: 10, is_active: true },
+      { id: 5, name: 'Monthly', price: 30, currency: 'USD', class_count: null, is_active: true },
+    ]);
+    const { subscriptionForm } = fixture.componentInstance;
+    const choose = (id: number) => {
+      subscriptionForm.controls.plan_id.setValue(id);
+      fixture.detectChanges();
+    };
+    choose(5);
+    expect(fixture.nativeElement.querySelector('#coach')).toBeNull();
+    expect(subscriptionForm.valid).toBeTrue();
+    choose(4);
+    http.expectOne('/api/coaches').flush({ data: [{ id: 9, name: 'Karim' }] });
+    expect(subscriptionForm.valid).toBeFalse();
+    subscriptionForm.controls.coach_id.setValue(9);
+    fixture.componentInstance.subscribe();
+    expect(http.expectOne('/api/members/7/subscriptions').request.body).toEqual({
+      plan_id: 4,
+      starts_on: today(),
+      coach_id: 9,
+    });
   });
 
   it('starts today when the last subscription has expired', () => {

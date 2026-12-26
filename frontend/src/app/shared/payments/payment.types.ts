@@ -45,6 +45,12 @@ export interface Subscription {
   starts_on: string;
   ends_on: string;
   status: 'upcoming' | 'active' | 'expired';
+  /** Private classes in the package. Null for a gym membership. */
+  class_count: number | null;
+  classes_done: number;
+  coach: string | null;
+  /** When they were held, newest first. Only for the client. */
+  class_days?: string[];
 }
 
 /** What is still owed for a subscription. */

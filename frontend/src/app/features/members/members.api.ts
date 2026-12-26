@@ -3,7 +3,15 @@ import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 
 import { Data, Page, Params } from '@shared/api/api.types';
-import { Member, MemberDetails, MemberInput, MemberSummary, PlanChoice } from './members.types';
+import {
+  CoachChoice,
+  Member,
+  MemberDetails,
+  MemberInput,
+  MemberSummary,
+  PlanChoice,
+  SubscriptionInput,
+} from './members.types';
 
 @Injectable({ providedIn: 'root' })
 export class MembersApi {
@@ -41,8 +49,13 @@ export class MembersApi {
       .pipe(map(({ data }) => data.filter((plan) => plan.is_active)));
   }
 
-  subscribe(memberId: number, input: { plan_id: number; starts_on: string }): Observable<unknown> {
+  subscribe(memberId: number, input: SubscriptionInput): Observable<unknown> {
     return this.http.post(`/api/members/${memberId}/subscriptions`, input);
+  }
+
+  /** Who can give private classes. */
+  coaches(): Observable<CoachChoice[]> {
+    return this.http.get<Data<CoachChoice[]>>('/api/coaches').pipe(map(({ data }) => data));
   }
 
   deleteSubscription(id: number): Observable<unknown> {

@@ -8,14 +8,17 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-/** One purchase of a plan. The price is copied, so later price changes do not alter debts. */
+/**
+ * One purchase of a plan. The price is copied, so later price changes do not alter debts.
+ * With a `class_count` it is a package of private classes, which is no gym membership.
+ */
 class Subscription extends Model
 {
-    protected $fillable = ['member_id', 'plan_id', 'price', 'currency', 'starts_on', 'ends_on'];
+    protected $fillable = ['member_id', 'plan_id', 'price', 'currency', 'starts_on', 'ends_on', 'class_count', 'coach_id'];
 
     protected function casts(): array
     {
-        return ['price' => 'decimal:2', 'starts_on' => 'date:Y-m-d', 'ends_on' => 'date:Y-m-d'];
+        return ['price' => 'decimal:2', 'class_count' => 'integer', 'starts_on' => 'date:Y-m-d', 'ends_on' => 'date:Y-m-d'];
     }
 
     /** @return BelongsTo<Member, $this> */
@@ -36,11 +39,39 @@ class Subscription extends Model
         return $this->hasMany(Payment::class);
     }
 
+    /** @return BelongsTo<User, $this> */
+    public function coach(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'coach_id');
+    }
+
+    /** @return HasMany<PrivateClass, $this> newest first */
+    public function classes(): HasMany
+    {
+        return $this->hasMany(PrivateClass::class)->latest('held_on')->latest('id');
+    }
+
+    #[Scope]
+    protected function packages(Builder $query): void
+    {
+        $query->whereNotNull('subscriptions.class_count');
+    }
+
+    /** Packages with classes left that can still be used. */
+    #[Scope]
+    protected function open(Builder $query): void
+    {
+        $query->where('subscriptions.ends_on', '>=', today()->toDateString())
+            ->whereRaw('(SELECT COUNT(*) FROM private_classes
+                         WHERE private_classes.subscription_id = subscriptions.id) < subscriptions.class_count');
+    }
+
     /** Newest first, with what SubscriptionResource shows. */
     #[Scope]
     protected function forDisplay(Builder $query): void
     {
-        $query->with('plan')->withSum('payments', 'amount')->latest('starts_on')->latest('id');
+        $query->with(['plan', 'coach'])->withCount('classes')->withSum('payments', 'amount')
+            ->latest('starts_on')->latest('id');
     }
 
     #[Scope]

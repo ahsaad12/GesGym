@@ -14,7 +14,7 @@ class PlanTest extends TestCase
 
     private const PLAN = [
         'name' => 'Monthly', 'price' => 30.10, 'currency' => 'USD',
-        'duration_count' => 1, 'duration_unit' => 'month', 'is_active' => true,
+        'duration_count' => 1, 'duration_unit' => 'month', 'class_count' => null, 'is_active' => true,
     ];
 
     protected function setUp(): void

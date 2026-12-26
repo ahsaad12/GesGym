@@ -39,11 +39,25 @@ export interface MemberDetails {
   last_exchange_rate: number | null;
 }
 
+export interface SubscriptionInput {
+  plan_id: number;
+  starts_on: string;
+  /** Only for private classes. */
+  coach_id?: number;
+}
+
+export interface CoachChoice {
+  id: number;
+  name: string;
+}
+
 /** A plan that can be bought. */
 export interface PlanChoice {
   id: number;
   name: string;
   price: number;
   currency: Currency;
+  /** Private classes, which need a coach. Null for a gym membership. */
+  class_count: number | null;
   is_active: boolean;
 }

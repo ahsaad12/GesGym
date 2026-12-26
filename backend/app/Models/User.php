@@ -9,7 +9,10 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Exists;
 
 /** Someone who can sign in. A client belongs to a member and carries the same name. */
 class User extends Authenticatable
@@ -42,6 +45,24 @@ class User extends Authenticatable
     public function member(): BelongsTo
     {
         return $this->belongsTo(Member::class);
+    }
+
+    /** @return HasMany<Subscription, $this> the private classes this coach gives */
+    public function packages(): HasMany
+    {
+        return $this->hasMany(Subscription::class, 'coach_id');
+    }
+
+    #[Scope]
+    protected function activeCoaches(Builder $query): void
+    {
+        $query->where('role', self::COACH)->where('is_active', true);
+    }
+
+    /** Validates the id of someone who can be given private classes. */
+    public static function existingCoach(): Exists
+    {
+        return Rule::exists('users', 'id')->where('role', self::COACH)->where('is_active', true);
     }
 
     public function isAdmin(): bool

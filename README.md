@@ -52,14 +52,25 @@ relative addresses.
 | Role   | Sees                                                        | Changes          |
 | ------ | ----------------------------------------------------------- | ---------------- |
 | Admin  | everything                                                  | everything       |
-| Coach  | members, their phone, email and membership dates; no money, notes or birth dates | own password |
-| Client | their own membership, payments and balance                  | own password     |
+| Coach  | members, their phone, email and membership dates, and their own private clients; no money, notes or birth dates | records private classes of their own clients, own password |
+| Client | their own membership, private classes, payments and balance | own password     |
 
 - New users get a first password from an admin, and must choose their own before anything else opens. The
   same happens when an admin sets a new password for someone.
 - A client belongs to one member and has the same name. Deleting the member also deletes the login.
-- A blocked user is signed out at once. Users who recorded payments can be blocked but not deleted.
+- A blocked user is signed out at once. Users who recorded payments or gave private classes can
+  be blocked but not deleted.
 - Admins cannot block, demote or delete themselves, so one is always left.
+
+### Private classes
+
+A plan with a number of private classes is a package. When it is added on a member's page, a coach is
+chosen. It has its own price, payments and debt like any other subscription, but it is no gym membership:
+it does not make a member active, and follow-up does not ask to renew it.
+
+The coach finds the member under **My clients** and records each class; an admin does the same under
+**Private classes**. A class must be within the dates of the package and not in the future. Only admins
+delete a class or move the package to another coach.
 
 The API enforces all of this in `app/Policies`, `EnsureAccountIsReady` and `UserRequest`. The app only
 hides what a role cannot use.
@@ -78,7 +89,7 @@ frontend/src/app/
   core/       auth, interceptors, i18n (en.ts, ar.ts) and layout
   shared/     what several features use: data-table, forms, payments, whatsapp, kilo, utils
   features/   account, dashboard, follow-up, members, membership (for clients), payments, plans,
-              reports, users
+              private-classes, reports, users
 backend/
   app/Http/Controllers/Api, Requests, Resources
   app/Models, Policies, Services
@@ -108,9 +119,9 @@ without the right role 403.
 | GET               | `/api/members/export`              | the same without pages, and `lang`                          |
 | POST              | `/api/members`                     | `name, phone, email?, birth_date?, notes?`                  |
 | GET, PUT, DELETE  | `/api/members/{id}`                | PUT: same as POST                                           |
-| POST              | `/api/members/{id}/subscriptions`  | `plan_id, starts_on`                                        |
+| POST              | `/api/members/{id}/subscriptions`  | `plan_id, starts_on`, and `coach_id` for private classes     |
 | DELETE            | `/api/subscriptions/{id}`          |                                                             |
-| GET, POST         | `/api/plans`                       | `name, price, currency, duration_count, duration_unit, is_active` |
+| GET, POST         | `/api/plans`                       | `name, price, currency, duration_count, duration_unit, class_count?, is_active` |
 | PUT, DELETE       | `/api/plans/{id}`                  | PUT: same as POST                                           |
 | GET               | `/api/payments`                    | `from, to, search, plan_id, method, recorded_by, sort, page, per_page` |
 | GET               | `/api/payments/export`             | the same without pages, and `lang`                          |
@@ -119,6 +130,12 @@ without the right role 403.
 | GET, POST         | `/api/users`                       | GET: `search, role, sort, page, per_page`; POST: `role, name, email, password, is_active`, and `member_id` instead of `name` for a client |
 | GET, PUT, DELETE  | `/api/users/{id}`                  | PUT: same as POST, `password?`                              |
 | GET               | `/api/membership`                  | for clients: their own subscriptions and payments           |
+| GET               | `/api/coaches`                     | who can give private classes                                |
+| GET               | `/api/packages`                    | `search, state, coach_id, sort, page, per_page`; coaches get only their own |
+| GET               | `/api/packages/{id}`               |                                                             |
+| PUT               | `/api/packages/{id}/coach`         | `coach_id`                                                  |
+| POST              | `/api/packages/{id}/classes`       | `held_on`                                                   |
+| DELETE            | `/api/private-classes/{id}`        |                                                             |
 | GET               | `/api/follow-up`                   | `days` (1 to 90)                                            |
 | GET               | `/api/dashboard`                   |                                                             |
 | GET               | `/api/reports/daily`               | `date`                                                      |
@@ -128,7 +145,7 @@ without the right role 403.
 - A payment can never be larger than the debt. It may use the other currency: send `exchange_rate` in LBP
   per USD. Totals never mix the two currencies.
 - Records with history cannot be deleted (409): members with subscriptions, plans in use and
-  subscriptions with payments and users who recorded payments.
+  subscriptions with payments or classes, and users who recorded something or have private clients.
 
 ## Backups
 

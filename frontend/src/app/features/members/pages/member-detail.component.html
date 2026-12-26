@@ -55,6 +55,20 @@
       </select>
       <app-field-error [control]="subscriptionForm.controls.plan_id" />
     </label>
+    @if (store.needsCoach()) {
+      <label>
+        {{ t.roles.coach }}
+        <select id="coach" formControlName="coach_id">
+          <option [ngValue]="0" disabled>
+            {{ store.coaches()?.length === 0 ? t.noCoaches : t.chooseCoach }}
+          </option>
+          @for (coach of store.coaches(); track coach.id) {
+            <option [ngValue]="coach.id">{{ coach.name | isolate }}</option>
+          }
+        </select>
+        <app-field-error [control]="subscriptionForm.controls.coach_id" />
+      </label>
+    }
     <label>
       {{ t.firstDay }}
       <input type="date" formControlName="starts_on" />
@@ -79,7 +93,16 @@
         <tbody>
           @for (subscription of member.subscriptions; track subscription.id) {
             <tr>
-              <td><bdi>{{ subscription.plan_name }}</bdi></td>
+              <td>
+                @if (subscription.class_count) {
+                  <a [routerLink]="['/private-classes', subscription.id]">
+                    <bdi>{{ subscription.plan_name }}</bdi>
+                  </a>
+                } @else {
+                  <bdi>{{ subscription.plan_name }}</bdi>
+                }
+                <app-private-classes [subscription]="subscription" />
+              </td>
               <td>
                 {{ i18n.day(subscription.starts_on) }} –
                 {{ i18n.day(subscription.ends_on) }}
@@ -95,7 +118,7 @@
                     {{ t.recordPayment }}
                   </button>
                 }
-                @if (subscription.paid === 0) {
+                @if (subscription.paid === 0 && !subscription.classes_done) {
                   <button
                     type="button"
                     class="danger"

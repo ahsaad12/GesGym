@@ -30,7 +30,10 @@
         <tbody>
           @for (subscription of member.subscriptions; track subscription.id) {
             <tr>
-              <td><bdi>{{ subscription.plan_name }}</bdi></td>
+              <td>
+                <bdi>{{ subscription.plan_name }}</bdi>
+                <app-private-classes [subscription]="subscription" />
+              </td>
               <td>{{ i18n.day(subscription.starts_on) }} – {{ i18n.day(subscription.ends_on) }}</td>
               <td><app-subscription-status [subscription]="subscription" /></td>
             </tr>

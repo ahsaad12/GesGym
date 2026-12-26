@@ -12,11 +12,11 @@ class Plan extends Model
     /** @use HasFactory<PlanFactory> */
     use HasFactory;
 
-    protected $fillable = ['name', 'price', 'currency', 'duration_count', 'duration_unit', 'is_active'];
+    protected $fillable = ['name', 'price', 'currency', 'duration_count', 'duration_unit', 'class_count', 'is_active'];
 
     protected function casts(): array
     {
-        return ['price' => 'decimal:2', 'duration_count' => 'integer', 'is_active' => 'boolean'];
+        return ['price' => 'decimal:2', 'duration_count' => 'integer', 'class_count' => 'integer', 'is_active' => 'boolean'];
     }
 
     /** The last day of a subscription. One month from January 31 ends in February, not in March. */

@@ -7,7 +7,7 @@ import { loader } from '@shared/api/loader';
 import { showServerErrors } from '@shared/forms/server-errors';
 import { totalDue } from '@shared/payments/payment.types';
 import { MembersApi } from './members.api';
-import { MemberInput } from './members.types';
+import { MemberInput, SubscriptionInput } from './members.types';
 
 /** One member with their subscriptions and payments, and the changes to them. */
 @Injectable()
@@ -18,15 +18,28 @@ export class MemberStore {
   private readonly change = new Action();
   private readonly page = loader(this.id, (id) => this.api.get(id));
   private readonly plans = loader(this.sellsPlans, () => this.api.plansForSale());
+  /** Asked for once a plan with private classes is chosen. */
+  readonly needsCoach = signal(false);
+  private readonly coachList = loader(
+    () => this.needsCoach() || undefined,
+    () => this.api.coaches(),
+  );
 
   readonly member = computed(() => this.page.data()?.data);
   readonly payments = computed(() => this.page.data()?.payments ?? []);
   readonly lastRate = computed(() => this.page.data()?.last_exchange_rate ?? null);
   readonly plansForSale = computed(() => this.plans.data() ?? []);
+  readonly coaches = this.coachList.data;
   readonly balance = computed(() => totalDue(this.member()?.subscriptions ?? []));
   readonly isLoading = this.page.isLoading;
   readonly busy = this.change.busy;
-  readonly error = computed(() => this.change.error() ?? this.page.error() ?? this.plans.error());
+  readonly error = computed(
+    () =>
+      this.change.error() ??
+      this.page.error() ??
+      this.plans.error() ??
+      this.coachList.error(),
+  );
 
   /** Loads the member with this id. */
   open(id: number): void {
@@ -50,7 +63,7 @@ export class MemberStore {
     );
   }
 
-  subscribe(input: { plan_id: number; starts_on: string }, form: FormGroup, done: () => void): void {
+  subscribe(input: SubscriptionInput, form: FormGroup, done: () => void): void {
     this.change.run(
       this.api.subscribe(this.id()!, input),
       () => {

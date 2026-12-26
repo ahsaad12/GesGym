@@ -35,7 +35,7 @@ describe('LayoutComponent', () => {
       user.set(values);
       return componentInstance.links().map(({ path }) => path);
     };
-    expect(paths({ role: 'coach' })).toEqual(['/members', '/account']);
+    expect(paths({ role: 'coach' })).toEqual(['/members', '/private-classes', '/account']);
     expect(paths({ role: 'client' })).toEqual(['/membership', '/account']);
     expect(paths({ role: 'admin' })).toContain('/users');
     expect(paths({ role: 'admin' })).not.toContain('/membership');

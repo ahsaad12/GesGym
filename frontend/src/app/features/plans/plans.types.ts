@@ -8,6 +8,8 @@ export interface PlanInput {
   currency: Currency;
   duration_count: number;
   duration_unit: DurationUnit;
+  /** Private classes in the package. Null for a gym membership. */
+  class_count: number | null;
   is_active: boolean;
 }
 
