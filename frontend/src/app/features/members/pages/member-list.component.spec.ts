@@ -4,6 +4,8 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 
+import { AuthStore } from '@core/auth/auth.store';
+import { User } from '@core/auth/auth.types';
 import { I18nService } from '@core/i18n/i18n.service';
 import { DataTableComponent } from '@shared/data-table/data-table.component';
 import { MemberSummary, Membership } from '../members.types';
@@ -43,6 +45,7 @@ describe('MemberListComponent', () => {
       providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
     });
     TestBed.inject(I18nService).language.set('en');
+    TestBed.inject(AuthStore).userChanged({ role: 'admin' } as User);
     http = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(MemberListComponent);
     page = fixture.nativeElement;
@@ -106,6 +109,15 @@ describe('MemberListComponent', () => {
     answer([]);
     expect(page.querySelector('app-empty-state')).not.toBeNull();
     expect(page.querySelector('app-data-table')).toBeNull();
+  });
+
+  it('offers coaches no changes and no export', () => {
+    TestBed.inject(AuthStore).userChanged({ role: 'coach' } as User);
+    answer([member(1, 'Sara', 'active')]);
+    expect(texts('tbody td:first-child')).toEqual(['Sara']);
+    expect(
+      page.querySelector('.row-actions, .export, [href="/members/new"]'),
+    ).toBeNull();
   });
 
   it('says when the members cannot be loaded', () => {

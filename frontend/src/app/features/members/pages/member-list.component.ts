@@ -2,6 +2,7 @@ import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { flexRenderComponent } from '@tanstack/angular-table';
 
+import { AuthStore } from '@core/auth/auth.store';
 import { I18nService } from '@core/i18n/i18n.service';
 import { createDataTableColumnHelper } from '@shared/data-table/data-table-features';
 import { DataTableComponent, ServerControl } from '@shared/data-table/data-table.component';
@@ -25,6 +26,8 @@ const column = createDataTableColumnHelper<MemberSummary>();
 export class MemberListComponent {
   readonly i18n = inject(I18nService);
   readonly store = inject(MembersStore);
+  /** Coaches only look. */
+  readonly isAdmin = inject(AuthStore).isAdmin;
 
   readonly memberId = (member: MemberSummary) => String(member.id);
   readonly server = computed<ServerControl>(() => {
@@ -39,7 +42,7 @@ export class MemberListComponent {
           options: MEMBERSHIPS.map((value) => ({ value, text: t.memberships[value] })),
         },
       ],
-      exportUrl: this.store.exportUrl(),
+      exportUrl: this.isAdmin() ? this.store.exportUrl() : undefined,
     };
   });
   readonly columns = computed(() => {
@@ -73,15 +76,19 @@ export class MemberListComponent {
           return day ? this.i18n.day(day) : '';
         },
       }),
-      column.display({
-        id: 'actions',
-        header: t.actions,
-        meta: { class: 'row-actions' },
-        cell: ({ row: { original } }) =>
-          flexRenderComponent(EditMemberLinkComponent, {
-            inputs: { id: original.id, name: original.name },
-          }),
-      }),
+      ...(this.isAdmin()
+        ? [
+            column.display({
+              id: 'actions',
+              header: t.actions,
+              meta: { class: 'row-actions' },
+              cell: ({ row: { original } }) =>
+                flexRenderComponent(EditMemberLinkComponent, {
+                  inputs: { id: original.id, name: original.name },
+                }),
+            }),
+          ]
+        : []),
     ]);
   });
 }

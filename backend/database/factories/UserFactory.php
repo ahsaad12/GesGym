@@ -14,6 +14,7 @@ class UserFactory extends Factory
             'name' => fake()->name(),
             'email' => fake()->unique()->safeEmail(),
             'password' => 'correct horse',
+            'role' => User::ADMIN,
         ];
     }
 }

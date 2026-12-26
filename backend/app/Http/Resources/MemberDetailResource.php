@@ -18,6 +18,8 @@ class MemberDetailResource extends JsonResource
             'email' => $this->email,
             'birth_date' => $this->birth_date?->toDateString(),
             'notes' => $this->notes,
+            // Their login, if they have one.
+            'user_id' => $this->whenLoaded('user', fn () => $this->user?->id),
             'subscriptions' => SubscriptionResource::collection($this->whenLoaded('subscriptions')),
         ];
     }

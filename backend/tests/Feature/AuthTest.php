@@ -29,6 +29,8 @@ class AuthTest extends TestCase
     #[TestWith(['GET', '/api/follow-up'])]
     #[TestWith(['GET', '/api/dashboard'])]
     #[TestWith(['GET', '/api/reports/daily'])]
+    #[TestWith(['GET', '/api/users'])]
+    #[TestWith(['GET', '/api/membership'])]
     public function test_everything_needs_a_login(string $method, string $path): void
     {
         $this->call($method, $path, server: ['HTTP_ORIGIN' => 'http://localhost'])->assertUnauthorized();
@@ -42,6 +44,7 @@ class AuthTest extends TestCase
             ->assertOk()
             ->assertExactJson(['data' => [
                 'id' => $user->id, 'name' => $user->name, 'email' => 'admin@example.com', 'role' => 'admin',
+                'member_id' => null, 'is_active' => true, 'must_change_password' => false,
             ]])
             ->assertCookie('gesgym_session');
         $this->assertAuthenticatedAs($user, 'web');

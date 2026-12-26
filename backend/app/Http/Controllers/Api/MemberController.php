@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\MemberListRequest;
 use App\Http\Requests\MemberRequest;
+use App\Http\Resources\MemberContactResource;
 use App\Http\Resources\MemberDetailResource;
 use App\Http\Resources\MemberResource;
 use App\Http\Resources\PaymentResource;
@@ -29,7 +30,7 @@ class MemberController extends Controller
     /** All members that match the search and filter, on all pages. */
     public function export(MemberListRequest $request): StreamedResponse
     {
-        Gate::authorize('viewAny', Member::class);
+        Gate::authorize('export', Member::class);
 
         return Csv::download('members', [
             __('csv.name'), __('csv.phone'), __('csv.email'), __('csv.membership'), __('csv.last_day'),
@@ -49,20 +50,18 @@ class MemberController extends Controller
         return new MemberDetailResource(Member::create($request->validated()));
     }
 
-    /** One member with their subscriptions and payments, newest first. */
-    public function show(Member $member): MemberDetailResource
+    /** One member with their subscriptions and, for admins, payments. */
+    public function show(Member $member): MemberDetailResource|MemberContactResource
     {
         Gate::authorize('view', $member);
 
-        $member->load(['subscriptions' => fn ($query) => $query
-            ->with('plan')->withSum('payments', 'amount')->latest('starts_on')->latest('id')]);
-        $payments = Payment::detailed()
-            ->where('subscriptions.member_id', $member->id)
-            ->latest('payments.paid_on')->latest('payments.id')
-            ->get();
+        $member->load(['subscriptions' => fn ($query) => $query->forDisplay()]);
+        if (Gate::denies('viewPrivate', $member)) {
+            return new MemberContactResource($member);
+        }
 
-        return (new MemberDetailResource($member))->additional([
-            'payments' => PaymentResource::collection($payments),
+        return (new MemberDetailResource($member->load('user')))->additional([
+            'payments' => PaymentResource::collection(Payment::ofMember($member)->get()),
             // Suggested when the next payment needs a rate.
             'last_exchange_rate' => Payment::whereNotNull('exchange_rate')->latest('id')->value('exchange_rate'),
         ]);
@@ -72,6 +71,7 @@ class MemberController extends Controller
     {
         Gate::authorize('update', $member);
         $member->update($request->validated());
+        $member->user?->update(['name' => $member->name]);
 
         return new MemberDetailResource($member);
     }
@@ -90,6 +90,9 @@ class MemberController extends Controller
         $query = Member::withMembership()
             ->search($request->search())
             ->membership($request->validated('membership'));
+        if ($request->boolean('without_login')) {
+            $query->doesntHave('user');
+        }
 
         if ([$column, $direction] = $request->sort()) {
             // Members without an email or a subscription come last in both directions.

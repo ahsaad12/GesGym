@@ -25,8 +25,9 @@ cd ..\frontend
 npm install
 ```
 
-`php artisan migrate --seed` also adds sample data to an empty database, with the login
-`demo@example.com` / `demo12345`. Never do that on the live site.
+`php artisan migrate --seed` also adds sample data to an empty database, with the logins
+`demo@example.com` (admin), `coach@example.com` and `client@example.com`, all with the password
+`demo12345`. Never do that on the live site.
 
 Passwords and keys belong in `backend/.env` only. Git ignores that file.
 
@@ -43,6 +44,26 @@ cd frontend; npm start
 Angular forwards `/api` and `/sanctum` to Laravel (`frontend/proxy.conf.json`), so the app only uses
 relative addresses.
 
+## Users and roles
+
+`gym:create-user` adds the first admin. Admins add everyone else on the **Users** page, or with
+**Create login** on a member's page.
+
+| Role   | Sees                                                        | Changes          |
+| ------ | ----------------------------------------------------------- | ---------------- |
+| Admin  | everything                                                  | everything       |
+| Coach  | members, their phone, email and membership dates; no money, notes or birth dates | own password |
+| Client | their own membership, payments and balance                  | own password     |
+
+- New users get a first password from an admin, and must choose their own before anything else opens. The
+  same happens when an admin sets a new password for someone.
+- A client belongs to one member and has the same name. Deleting the member also deletes the login.
+- A blocked user is signed out at once. Users who recorded payments can be blocked but not deleted.
+- Admins cannot block, demote or delete themselves, so one is always left.
+
+The API enforces all of this in `app/Policies`, `EnsureAccountIsReady` and `UserRequest`. The app only
+hides what a role cannot use.
+
 ## Tests
 
 ```powershell
@@ -56,7 +77,8 @@ cd backend;  C:\php85\php.exe artisan test          # needs an empty database na
 frontend/src/app/
   core/       auth, interceptors, i18n (en.ts, ar.ts) and layout
   shared/     what several features use: data-table, forms, payments, whatsapp, kilo, utils
-  features/   account, dashboard, follow-up, members, payments, plans, reports
+  features/   account, dashboard, follow-up, members, membership (for clients), payments, plans,
+              reports, users
 backend/
   app/Http/Controllers/Api, Requests, Resources
   app/Models, Policies, Services
@@ -73,7 +95,8 @@ goes to `shared/`.
 
 Answers look like `{ "data": ... }`, and lists add `meta.total`. Errors look like
 `{ "message": "...", "code"?, "params"?, "errors"? }`, where `errors` (status 422) holds the messages for
-each form field. Without a login the status is 401.
+each form field. Without a login the status is 401, and
+without the right role 403.
 
 | Method            | Path                               | Body or query                                               |
 | ----------------- | ---------------------------------- | ----------------------------------------------------------- |
@@ -81,7 +104,7 @@ each form field. Without a login the status is 401.
 | POST              | `/api/login`, `/api/logout`        | `email, password`                                           |
 | GET               | `/api/user`                        |                                                             |
 | PUT               | `/api/user/password`               | `current_password, new_password`                            |
-| GET               | `/api/members`                     | `search, membership, sort, page, per_page`                  |
+| GET               | `/api/members`                     | `search, membership, without_login, sort, page, per_page`   |
 | GET               | `/api/members/export`              | the same without pages, and `lang`                          |
 | POST              | `/api/members`                     | `name, phone, email?, birth_date?, notes?`                  |
 | GET, PUT, DELETE  | `/api/members/{id}`                | PUT: same as POST                                           |
@@ -93,6 +116,9 @@ each form field. Without a login the status is 401.
 | GET               | `/api/payments/export`             | the same without pages, and `lang`                          |
 | POST              | `/api/subscriptions/{id}/payments` | `amount, currency, exchange_rate?, method, paid_on`         |
 | DELETE            | `/api/payments/{id}`               |                                                             |
+| GET, POST         | `/api/users`                       | GET: `search, role, sort, page, per_page`; POST: `role, name, email, password, is_active`, and `member_id` instead of `name` for a client |
+| GET, PUT, DELETE  | `/api/users/{id}`                  | PUT: same as POST, `password?`                              |
+| GET               | `/api/membership`                  | for clients: their own subscriptions and payments           |
 | GET               | `/api/follow-up`                   | `days` (1 to 90)                                            |
 | GET               | `/api/dashboard`                   |                                                             |
 | GET               | `/api/reports/daily`               | `date`                                                      |
@@ -102,7 +128,7 @@ each form field. Without a login the status is 401.
 - A payment can never be larger than the debt. It may use the other currency: send `exchange_rate` in LBP
   per USD. Totals never mix the two currencies.
 - Records with history cannot be deleted (409): members with subscriptions, plans in use and
-  subscriptions with payments.
+  subscriptions with payments and users who recorded payments.
 
 ## Backups
 
@@ -124,7 +150,8 @@ C:\php85\php.exe artisan gym:restore D:/GesGym-backups/gesgym-2026-12-31.sql.gz
 ```
 
 Restoring asks first, and saves the current data to a file ending in `-before-restore-<time>`. Everyone
-has to sign in again afterwards.
+has to sign in again afterwards. After restoring a file from an older version of the app, run
+`C:\php85\php.exe artisan migrate`.
 
 ## The live site
 

@@ -5,12 +5,14 @@ import { Router, RouterLink } from '@angular/router';
 import { I18nService } from '@core/i18n/i18n.service';
 import { CheerService } from '@shared/cheer/cheer.service';
 import { FieldErrorComponent } from '@shared/forms/field-error.component';
+import { SubscriptionStatusComponent } from '@shared/members/subscription-status.component';
+import { conversion } from '@shared/payments/conversion';
 import { PaymentFormComponent } from '@shared/payments/payment-form.component';
 import { Payment, Subscription, amountDue } from '@shared/payments/payment.types';
 import { ReceiptLinkComponent } from '@shared/payments/receipt-link.component';
 import { ReceiptPromptComponent } from '@shared/payments/receipt-prompt.component';
 import { IsolatePipe, splitPhones } from '@shared/utils/bidi';
-import { dayAfter, daysBetween, today } from '@shared/utils/dates';
+import { dayAfter, today } from '@shared/utils/dates';
 import { BalancePipe, MoneyPipe, formatMoney } from '@shared/utils/money';
 import { MemberStore } from '../member.store';
 import { Member } from '../members.types';
@@ -28,6 +30,7 @@ import { Member } from '../members.types';
     ReceiptLinkComponent,
     ReceiptPromptComponent,
     RouterLink,
+    SubscriptionStatusComponent,
   ],
   providers: [MemberStore],
   templateUrl: './member-detail.component.html',
@@ -44,6 +47,7 @@ export class MemberDetailComponent {
   /** The payment whose receipt is being offered. */
   readonly justPaid = signal<Payment | null>(null);
   readonly amountDue = amountDue;
+  readonly conversion = conversion;
   readonly splitPhones = splitPhones;
 
   readonly subscriptionForm = inject(NonNullableFormBuilder).group({
@@ -64,28 +68,11 @@ export class MemberDetailComponent {
     });
   }
 
-  /** Days left including today, and the share of the subscription they make up. */
-  timeLeft({ starts_on, ends_on }: Subscription): { days: number; percent: number } {
-    const days = daysBetween(today(), ends_on) + 1;
-    return { days, percent: (days / (daysBetween(starts_on, ends_on) + 1)) * 100 };
-  }
-
   subscribe(): void {
     this.closePanels();
     this.store.subscribe(this.subscriptionForm.getRawValue(), this.subscriptionForm, () =>
       this.cheer.show('subscription'),
     );
-  }
-
-  /** What a converted payment was worth, or nothing when no conversion was needed. */
-  conversion(payment: Payment): string {
-    if (!payment.exchange_rate) return '';
-    return this.i18n
-      .texts()
-      .convertedAt(
-        formatMoney(payment.amount, payment.currency),
-        formatMoney(payment.exchange_rate, 'LBP'),
-      );
   }
 
   paid(payment: Payment): void {

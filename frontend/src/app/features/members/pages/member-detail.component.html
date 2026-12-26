@@ -12,6 +12,13 @@
   <div class="toolbar">
     <h1><bdi>{{ member.name }}</bdi></h1>
     <a class="button secondary" [routerLink]="['/members', member.id, 'edit']">{{ t.edit }}</a>
+    @if (member.user_id) {
+      <a class="button secondary" [routerLink]="['/users', member.user_id, 'edit']">{{ t.editLogin }}</a>
+    } @else {
+      <a class="button secondary" routerLink="/users/new" [queryParams]="{ member: member.id }">
+        {{ t.createLogin }}
+      </a>
+    }
     @if (!member.subscriptions.length) {
       <button type="button" class="danger" [disabled]="store.busy()" (click)="deleteMember(member)">
         {{ t.delete }}
@@ -78,18 +85,7 @@
                 {{ i18n.day(subscription.ends_on) }}
               </td>
               <td>
-                <span class="status" [class]="subscription.status">
-                  {{ t.statuses[subscription.status] }}
-                </span>
-                @if (subscription.status === 'active') {
-                  @let left = timeLeft(subscription);
-                  <div class="time-left">
-                    <span class="fuel">
-                      <span [style.--left]="left.percent"></span>
-                    </span>
-                    {{ t.timeLeft(left.days) }}
-                  </div>
-                }
+                <app-subscription-status [subscription]="subscription" />
               </td>
               <td class="number">{{ subscription.price | money: subscription.currency }}</td>
               <td class="number">{{ amountDue(subscription) | money: subscription.currency }}</td>
@@ -158,7 +154,7 @@
               <td>{{ t.methods[payment.method] }}</td>
               <td><bdi>{{ payment.recorded_by }}</bdi></td>
               <td class="number">
-                {{ payment.paid_amount | money: payment.paid_currency }} {{ conversion(payment) }}
+                {{ payment.paid_amount | money: payment.paid_currency }} {{ conversion(t, payment) }}
               </td>
               <td class="row-actions">
                 <app-receipt-link [payment]="payment" [label]="t.receipt.short" />

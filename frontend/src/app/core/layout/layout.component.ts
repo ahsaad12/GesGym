@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { fromEvent, map } from 'rxjs';
@@ -8,17 +8,23 @@ import { I18nService } from '@core/i18n/i18n.service';
 import { LanguageToggleComponent } from '@core/i18n/language-toggle.component';
 import { TitleKey } from '@core/i18n/translated-title.strategy';
 import { AuthStore } from '@core/auth/auth.store';
+import { Role } from '@core/auth/auth.types';
 import { CheerComponent } from '@shared/cheer/cheer.component';
 
 /** Room for the menu beside the page. The same width as in layout.component.scss. */
 const wideScreen = matchMedia('(min-width: 64rem)');
 
-/** The pages in the menu. Each icon is the path of a 24 by 24 drawing. */
-const links: { path: string; title: TitleKey; icon: string }[] = [
-  { path: '/dashboard', title: 'dashboard', icon: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z' },
+/** The pages in the menu, for admins when no roles are given. Each icon is a 24 by 24 drawing. */
+const links: { path: string; title: TitleKey; icon: string; roles?: Role[] }[] = [
+  {
+    path: '/dashboard',
+    title: 'dashboard',
+    icon: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z',
+  },
   {
     path: '/members',
     title: 'members',
+    roles: ['admin', 'coach'],
     icon: 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20a6.5 6.5 0 0 1 13 0M16 4.3a3.5 3.5 0 0 1 0 6.4M18 14a6.5 6.5 0 0 1 3.5 6',
   },
   {
@@ -26,12 +32,36 @@ const links: { path: string; title: TitleKey; icon: string }[] = [
     title: 'followUp',
     icon: 'M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4',
   },
-  { path: '/plans', title: 'plans', icon: 'M3 9v6M6.5 6v12M17.5 6v12M21 9v6M6.5 12h11' },
-  { path: '/payments', title: 'payments', icon: 'M3 6h18v12H3zM3 10h18M7 14.5h3' },
-  { path: '/reports/daily', title: 'dailyReport', icon: 'M5 3h14v18H5zM9 8h6M9 12h6M9 16h6' },
+  {
+    path: '/plans',
+    title: 'plans',
+    icon: 'M3 9v6M6.5 6v12M17.5 6v12M21 9v6M6.5 12h11',
+  },
+  {
+    path: '/payments',
+    title: 'payments',
+    icon: 'M3 6h18v12H3zM3 10h18M7 14.5h3',
+  },
+  {
+    path: '/reports/daily',
+    title: 'dailyReport',
+    icon: 'M5 3h14v18H5zM9 8h6M9 12h6M9 16h6',
+  },
+  {
+    path: '/users',
+    title: 'users',
+    icon: 'M14.5 10a5 5 0 1 0-4.6 4.6L12 17h2.5v2.5H17V22h5v-4zM8 8h.01',
+  },
+  {
+    path: '/membership',
+    title: 'membership',
+    roles: ['client'],
+    icon: 'M3 5h18v14H3zM8.5 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM5.5 16a3 3 0 0 1 6 0M15 10h3M15 14h3',
+  },
   {
     path: '/account',
     title: 'account',
+    roles: ['admin', 'coach', 'client'],
     icon: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 21a7.5 7.5 0 0 1 15 0',
   },
 ];
@@ -55,7 +85,13 @@ export class LayoutComponent {
   private readonly auth = inject(AuthStore);
   private readonly router = inject(Router);
 
-  readonly links = links;
+  readonly links = computed(() => {
+    const user = this.auth.user();
+    if (!user) return [];
+    // Nothing else opens before they have chosen their own password.
+    if (user.must_change_password) return links.filter(({ path }) => path === '/account');
+    return links.filter(({ roles = ['admin'] }) => roles.includes(user.role));
+  });
   readonly error = signal<unknown>(null);
   /** Beside the page, or in a drawer behind a button. */
   readonly wide = toSignal(fromEvent(wideScreen, 'change').pipe(map(() => wideScreen.matches)), {

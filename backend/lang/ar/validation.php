@@ -10,6 +10,9 @@ return [
     'boolean' => 'قيمة :attribute غير صالحة.',
     'current_password' => 'كلمة المرور الحالية غير صحيحة.',
     'date_format' => 'أدخل تاريخًا صحيحًا في :attribute.',
+    'accepted' => 'لا يمكنك إيقاف :attribute لحسابك.',
+    'boolean' => 'قيمة :attribute غير صالحة.',
+    'different' => 'اختر :attribute مختلفة.',
     'email' => 'أدخل بريدًا إلكترونيًا صحيحًا.',
     'in' => 'قيمة :attribute غير صالحة.',
     'integer' => 'يجب أن تكون قيمة :attribute عددًا صحيحًا.',
@@ -25,6 +28,8 @@ return [
     'string' => 'قيمة :attribute غير صالحة.',
     'unique' => 'قيمة :attribute مستخدمة من قبل.',
 
+    'exists' => 'قيمة :attribute غير موجودة.',
+
     'fits_bcrypt' => ':attribute طويلة جدًا.',
     'amount' => 'يجب أن يكون :attribute رقمًا لا يقل عن صفر.',
     'amount_above_zero' => 'يجب أن يكون :attribute رقمًا أكبر من صفر.',
@@ -33,6 +38,9 @@ return [
 
     'attributes' => [
         'name' => 'الاسم',
+        'role' => 'الدور',
+        'member_id' => 'العضو',
+        'is_active' => 'الدخول',
         'phone' => 'الهاتف',
         'email' => 'البريد الإلكتروني',
         'password' => 'كلمة المرور',

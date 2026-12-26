@@ -19,7 +19,7 @@ class AuthController extends Controller
         $attempts = new PasswordAttempts($request->validated('email'), $request->ip());
         $attempts->ensureAllowed();
 
-        if (! Auth::guard('web')->attempt($request->validated())) {
+        if (! Auth::guard('web')->attempt([...$request->validated(), 'is_active' => true])) {
             $attempts->failed();
             throw new ApiException(401, 'invalid_credentials', 'Incorrect email or password.');
         }
@@ -47,7 +47,10 @@ class AuthController extends Controller
     /** Sanctum signs out every other browser, because their sessions hold the old password's hash. */
     public function changePassword(ChangePasswordRequest $request): UserResource
     {
-        $request->user()->update(['password' => $request->validated('new_password')]);
+        $request->user()->update([
+            'password' => $request->validated('new_password'),
+            'must_change_password' => false,
+        ]);
         $request->session()->regenerate();
 
         return new UserResource($request->user());

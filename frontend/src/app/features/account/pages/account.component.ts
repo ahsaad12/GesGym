@@ -6,10 +6,12 @@ import {
   ValidationErrors,
   Validators,
 } from '@angular/forms';
+import { Router } from '@angular/router';
 
 import { I18nService } from '@core/i18n/i18n.service';
 import { CheerService } from '@shared/cheer/cheer.service';
 import { FieldErrorComponent } from '@shared/forms/field-error.component';
+import { fitsBcrypt } from '@shared/forms/password';
 import { AccountStore } from '../account.store';
 
 /** The signed-in user, and the form that changes their password. */
@@ -23,6 +25,7 @@ export class AccountComponent {
   readonly i18n = inject(I18nService);
   readonly store = inject(AccountStore);
   private readonly cheer = inject(CheerService);
+  private readonly router = inject(Router);
 
   readonly form = inject(NonNullableFormBuilder).group(
     {
@@ -39,18 +42,19 @@ export class AccountComponent {
       return;
     }
     const { repeat: _, ...change } = this.form.getRawValue();
+    const isFirst = this.store.user()?.must_change_password;
     this.store.changePassword(change, this.form, () => {
       this.form.reset();
       this.cheer.show('password');
+      if (isFirst) this.router.navigate(['/']);
     });
   }
 }
 
-/** The server accepts 72 bytes. An Arabic letter takes two. */
-function fitsBcrypt(control: AbstractControl<string>): ValidationErrors | null {
-  return new TextEncoder().encode(control.value).length > 72 ? { tooLong: true } : null;
-}
-
-function repeated(form: AbstractControl<{ new_password: string; repeat: string }>): ValidationErrors | null {
-  return form.value.new_password === form.value.repeat ? null : { notRepeated: true };
+function repeated(
+  form: AbstractControl<{ new_password: string; repeat: string }>,
+): ValidationErrors | null {
+  return form.value.new_password === form.value.repeat
+    ? null
+    : { notRepeated: true };
 }

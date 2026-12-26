@@ -25,10 +25,13 @@ export interface MemberInput {
 
 export interface Member extends MemberInput {
   id: number;
+  /** Their login, if they have one. */
+  user_id: number | null;
   /** Newest first. */
   subscriptions: Subscription[];
 }
 
+/** A coach gets `data` only, without notes, birth date, login and prices. */
 export interface MemberDetails {
   data: Member;
   payments: Payment[];

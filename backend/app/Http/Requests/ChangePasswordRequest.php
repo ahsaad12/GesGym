@@ -14,7 +14,7 @@ class ChangePasswordRequest extends FormRequest
     {
         return [
             'current_password' => ['required', 'string', 'max:1000'],
-            'new_password' => ['required', 'string', 'min:8', new FitsBcrypt],
+            'new_password' => ['required', 'string', 'min:8', new FitsBcrypt, 'different:current_password'],
         ];
     }
 

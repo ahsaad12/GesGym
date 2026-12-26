@@ -9,7 +9,10 @@ class MemberListRequest extends ListRequest
 {
     public function rules(): array
     {
-        return parent::rules() + ['membership' => ['nullable', Rule::in(Member::MEMBERSHIPS)]];
+        return parent::rules() + [
+            'membership' => ['nullable', Rule::in(Member::MEMBERSHIPS)],
+            'without_login' => ['nullable', 'boolean'],
+        ];
     }
 
     protected function sortColumns(): array

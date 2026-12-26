@@ -36,6 +36,13 @@ class Subscription extends Model
         return $this->hasMany(Payment::class);
     }
 
+    /** Newest first, with what SubscriptionResource shows. */
+    #[Scope]
+    protected function forDisplay(Builder $query): void
+    {
+        $query->with('plan')->withSum('payments', 'amount')->latest('starts_on')->latest('id');
+    }
+
     #[Scope]
     protected function current(Builder $query): void
     {

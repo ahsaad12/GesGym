@@ -205,6 +205,9 @@ return [
 
     'attributes' => [
         'name' => 'name',
+        'role' => 'role',
+        'member_id' => 'member',
+        'is_active' => 'access',
         'phone' => 'phone',
         'email' => 'email',
         'password' => 'password',

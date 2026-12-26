@@ -18,6 +18,12 @@ class DatabaseSeeder extends Seeder
             'email' => 'demo@example.com',
             'password' => 'demo12345',
         ]);
+        User::factory()->create([
+            'name' => 'Demo Coach',
+            'email' => 'coach@example.com',
+            'password' => 'demo12345',
+            'role' => User::COACH,
+        ]);
         $plans = [
             Plan::factory()->create(),
             Plan::factory()->create(['name' => 'شهري', 'price' => 2_700_000, 'currency' => 'LBP']),
@@ -35,6 +41,15 @@ class DatabaseSeeder extends Seeder
                 'starts_on' => $firstDay,
                 'ends_on' => $plan->lastDay($firstDay),
             ]);
+            if ($i === 1) {
+                User::factory()->create([
+                    'name' => $name,
+                    'email' => 'client@example.com',
+                    'password' => 'demo12345',
+                    'role' => User::CLIENT,
+                    'member_id' => $member->id,
+                ]);
+            }
             // Every other member still owes half.
             $payments->record($subscription, [
                 'amount' => (float) $plan->price / ($i % 2 + 1),

@@ -9,6 +9,9 @@
 }
 
 <h2>{{ t.changePassword }}</h2>
+@if (store.user()?.must_change_password) {
+  <p id="first-password"><strong>{{ t.chooseOwnPassword }}</strong></p>
+}
 <form class="stacked" [formGroup]="form" (ngSubmit)="save()" novalidate>
   <!-- Tells password managers whose password this is. -->
   <input type="text" autocomplete="username" [value]="store.user()?.email" readonly hidden />

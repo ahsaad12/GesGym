@@ -1,0 +1,17 @@
+@let t = i18n.texts();
+
+<div class="toolbar">
+  <h1>{{ t.titles.users }}</h1>
+  <a class="button" routerLink="/users/new">{{ t.addUser }}</a>
+</div>
+
+<app-data-table
+  [label]="t.titles.users"
+  [columns]="columns()"
+  [data]="store.users()"
+  [getRowId]="userId"
+  [isLoading]="store.isLoading()"
+  [error]="store.error() ? i18n.error(store.error()) : null"
+  [server]="server()"
+  [enableCards]="true"
+/>

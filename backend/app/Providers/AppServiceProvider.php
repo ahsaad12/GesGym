@@ -16,5 +16,6 @@ class AppServiceProvider extends ServiceProvider
 
         // The dashboard, the daily report and the follow-up lists have no model of their own.
         Gate::define('view-reports', fn (User $user) => $user->isAdmin());
+        Gate::define('view-own-membership', fn (User $user) => $user->role === User::CLIENT && $user->member_id !== null);
     }
 }

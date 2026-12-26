@@ -30,7 +30,7 @@ class CreateUser extends Command
             return self::FAILURE;
         }
 
-        $user = User::create($validator->validated());
+        $user = User::create($validator->validated() + ['role' => User::ADMIN]);
         $this->info("Created $user->email.");
 
         return self::SUCCESS;

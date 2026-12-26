@@ -13,13 +13,20 @@ export class AccountStore {
   private readonly api = inject(AccountApi);
   private readonly change = new Action();
 
-  readonly user = inject(AuthStore).user;
+  private readonly auth = inject(AuthStore);
+
+  readonly user = this.auth.user;
   readonly busy = this.change.busy;
   readonly error = this.change.error;
 
   changePassword(change: PasswordChange, form: FormGroup, done: () => void): void {
-    this.change.run(this.api.changePassword(change), done, (error) =>
-      showServerErrors(form, error),
+    this.change.run(
+      this.api.changePassword(change),
+      (user) => {
+        this.auth.userChanged(user);
+        done();
+      },
+      (error) => showServerErrors(form, error),
     );
   }
 }

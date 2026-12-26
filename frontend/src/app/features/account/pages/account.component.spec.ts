@@ -1,7 +1,10 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
 
+import { AuthStore } from '@core/auth/auth.store';
+import { User } from '@core/auth/auth.types';
 import { I18nService } from '@core/i18n/i18n.service';
 import { AccountComponent } from './account.component';
 
@@ -57,14 +60,30 @@ describe('AccountComponent', () => {
     expect(errors()).toEqual([]);
   });
 
+  it('opens the app once the first password is replaced', () => {
+    const auth = TestBed.inject(AuthStore);
+    const navigate = spyOn(TestBed.inject(Router), 'navigate');
+    auth.userChanged({ role: 'client', must_change_password: true } as User);
+    fixture.detectChanges();
+    expect(
+      fixture.nativeElement.querySelector('#first-password'),
+    ).not.toBeNull();
+    submit('from the gym', 'new secret', 'new secret');
+    const data = { role: 'client', must_change_password: false };
+    http.expectOne('/api/user/password').flush({ data });
+    expect(auth.user()?.must_change_password).toBeFalse();
+    expect(navigate).toHaveBeenCalledOnceWith(['/']);
+  });
+
   it('says when the current password is wrong', () => {
     submit('wrong', 'new secret', 'new secret');
-    http
-      .expectOne('/api/user/password')
-      .flush(
-        { message: 'x', errors: { current_password: ['Your current password is incorrect.'] } },
-        { status: 422, statusText: 'Unprocessable' },
-      );
+    http.expectOne('/api/user/password').flush(
+      {
+        message: 'x',
+        errors: { current_password: ['Your current password is incorrect.'] },
+      },
+      { status: 422, statusText: 'Unprocessable' },
+    );
     fixture.detectChanges();
     expect(errors()).toEqual(['Your current password is incorrect.']);
   });

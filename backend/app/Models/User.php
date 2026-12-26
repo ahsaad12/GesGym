@@ -2,11 +2,16 @@
 
 namespace App\Models;
 
+use App\Support\TextSearch;
 use Database\Factories\UserFactory;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 
+/** Someone who can sign in. A client belongs to a member and carries the same name. */
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
@@ -14,20 +19,46 @@ class User extends Authenticatable
 
     public const ADMIN = 'admin';
 
-    protected $fillable = ['name', 'email', 'password'];
+    public const COACH = 'coach';
+
+    public const CLIENT = 'client';
+
+    public const STAFF = [self::ADMIN, self::COACH];
+
+    public const ROLES = [self::ADMIN, self::COACH, self::CLIENT];
+
+    protected $fillable = ['name', 'email', 'password', 'role', 'member_id', 'is_active', 'must_change_password'];
 
     protected $hidden = ['password'];
 
-    protected $attributes = ['role' => self::ADMIN];
+    protected $attributes = ['role' => self::CLIENT, 'member_id' => null, 'is_active' => true, 'must_change_password' => false];
 
     protected function casts(): array
     {
-        return ['password' => 'hashed'];
+        return ['password' => 'hashed', 'is_active' => 'boolean', 'must_change_password' => 'boolean'];
+    }
+
+    /** @return BelongsTo<Member, $this> */
+    public function member(): BelongsTo
+    {
+        return $this->belongsTo(Member::class);
     }
 
     public function isAdmin(): bool
     {
         return $this->role === self::ADMIN;
+    }
+
+    public function isStaff(): bool
+    {
+        return in_array($this->role, self::STAFF, true);
+    }
+
+    /** Finds part of a name or email. */
+    #[Scope]
+    protected function search(Builder $query, ?string $text): void
+    {
+        TextSearch::apply($query, ['users.name', 'users.email'], $text);
     }
 
     /** "Remember me" is not offered, so there is no token to keep. */

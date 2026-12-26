@@ -19,9 +19,9 @@ abstract class TestCase extends BaseTestCase
         $this->withHeader('Origin', 'http://localhost');
     }
 
-    protected function signIn(): User
+    protected function signIn(string $role = User::ADMIN, array $values = []): User
     {
-        $user = User::factory()->create(['name' => 'Test Admin']);
+        $user = User::factory()->create($values + ['name' => 'Test '.ucfirst($role), 'role' => $role]);
         $this->actingAs($user);
 
         return $user;

@@ -1,0 +1,107 @@
+@let t = i18n.texts();
+
+<div class="toolbar">
+  <h1>{{ isNew() ? t.titles.newUser : t.titles.editUser }}</h1>
+  @if (store.user(); as user) {
+    @if (!store.isSelf()) {
+      <button type="button" class="danger" [disabled]="store.busy()" (click)="delete(user)">
+        {{ t.delete }}
+      </button>
+    }
+  }
+</div>
+
+@if (store.error()) {
+  <p class="error" role="alert">{{ i18n.error(store.error()) }}</p>
+}
+
+@if (!ready() && !store.error()) {
+  <p role="status">{{ t.table.loading }}</p>
+}
+@if (ready()) {
+  <form class="stacked" [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <label for="role">{{ t.role }}</label>
+    <select id="role" formControlName="role" aria-describedby="role-hint">
+      @for (role of roles(); track role) {
+        <option [value]="role">{{ t.roles[role] }}</option>
+      }
+    </select>
+    <p id="role-hint">{{ t.roleHints[form.controls.role.value] }}</p>
+    <app-field-error [control]="form.controls.role" />
+
+    @if (isClient() && isNew()) {
+      @if (!store.isMemberGiven()) {
+        <label for="find">{{ t.findMember }}</label>
+        <input
+          #find
+          id="find"
+          type="search"
+          [attr.dir]="store.memberSearch() ? 'auto' : null"
+          [value]="store.memberSearch()"
+          (input)="store.memberSearch.set(find.value)"
+        />
+      }
+      <label for="member">{{ t.titles.member }}</label>
+      <select #choice id="member" (change)="choose(+choice.value)">
+        <option [value]="0" [selected]="!form.controls.member_id.value" disabled>
+          {{ store.members()?.length === 0 ? t.noMemberFound : t.chooseMember }}
+        </option>
+        @for (member of store.members(); track member.id) {
+          <option [value]="member.id" [selected]="member.id === form.controls.member_id.value">
+            {{ member.name | isolate }} ({{ member.phone | isolate }})
+          </option>
+        }
+      </select>
+      <app-field-error [control]="form.controls.member_id" [message]="t.chooseMember" />
+    } @else if (isClient()) {
+      <p>
+        <a [routerLink]="['/members', store.user()?.member_id]"><bdi>{{ store.user()?.name }}</bdi></a>
+      </p>
+    } @else {
+      <label for="name">{{ t.name }}</label>
+      <input
+        id="name"
+        formControlName="name"
+        [attr.dir]="form.value.name ? 'auto' : null"
+        autocomplete="off"
+      />
+      <app-field-error [control]="form.controls.name" [message]="t.enterName" />
+    }
+
+    <label for="email">{{ t.email }}</label>
+    <input dir="ltr" id="email" type="email" formControlName="email" autocomplete="off" />
+    <app-field-error [control]="form.controls.email" [message]="t.enterEmail" />
+
+    @if (!store.isSelf()) {
+      <!-- Shown as text: the admin has to pass it on. -->
+      <label for="password">{{ isNew() ? t.firstPassword : t.resetPassword }}</label>
+      <input
+        dir="ltr"
+        id="password"
+        type="text"
+        formControlName="password"
+        autocomplete="off"
+        spellcheck="false"
+        aria-describedby="password-hint"
+      />
+      <app-field-error
+        [control]="form.controls.password"
+        [message]="form.controls.password.hasError('tooLong') ? t.passwordTooLong : t.passwordTooShort"
+      />
+      <p id="password-hint">{{ isNew() ? t.firstPasswordHint : t.resetPasswordHint }}</p>
+      <div>
+        <button type="button" class="secondary" (click)="suggest()">{{ t.suggestPassword }}</button>
+      </div>
+
+      <label class="check">
+        <input id="access" type="checkbox" formControlName="is_active" />
+        {{ t.access.allowed }}
+      </label>
+    }
+
+    <div class="actions">
+      <button type="submit" [disabled]="store.busy()">{{ t.save }}</button>
+      <a routerLink="/users">{{ t.cancel }}</a>
+    </div>
+  </form>
+}

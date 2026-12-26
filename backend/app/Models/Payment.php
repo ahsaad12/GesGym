@@ -55,4 +55,12 @@ class Payment extends Model
             ->selectRaw('subscriptions.price - (SELECT SUM(others.amount) FROM payments others
                          WHERE others.subscription_id = subscriptions.id) AS subscription_due');
     }
+
+    /** One member's payments, newest first. */
+    #[Scope]
+    protected function ofMember(Builder $query, Member $member): void
+    {
+        $query->detailed()->where('subscriptions.member_id', $member->id)
+            ->latest('payments.paid_on')->latest('payments.id');
+    }
 }

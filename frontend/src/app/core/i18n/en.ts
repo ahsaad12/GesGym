@@ -15,6 +15,10 @@ export const en = {
     dashboard: 'Dashboard',
     dailyReport: 'Daily report',
     account: 'Account',
+    users: 'Users',
+    newUser: 'New user',
+    editUser: 'Edit user',
+    membership: 'My membership',
   },
 
   save: 'Save',
@@ -44,6 +48,43 @@ export const en = {
   passwordTooLong: 'This password is too long.',
   passwordsDiffer: 'The two passwords are not the same.',
   changePasswordHint: 'You stay signed in here. Other devices will need the new password.',
+
+  chooseOwnPassword:
+    'You signed in with a password from the gym. Choose your own to continue.',
+
+  addUser: 'Add user',
+  role: 'Role',
+  roles: { admin: 'Admin', coach: 'Coach', client: 'Client' },
+  roleHints: {
+    admin: 'Sees and changes everything, including users.',
+    coach:
+      'Sees members and their membership dates. No prices, payments or debts, and no changes.',
+    client:
+      'A member who sees only their own membership, payments and balance.',
+  },
+  access: {
+    title: 'Access',
+    allowed: 'Can sign in',
+    blocked: 'Blocked',
+    firstPassword: 'Has not chosen a password yet',
+  },
+  findMember: 'Find a member without a login',
+  noMemberFound: 'No member found',
+  createLogin: 'Create login',
+  editLogin: 'Edit login',
+  firstPassword: 'First password',
+  firstPasswordHint:
+    'Write it down now and give it to this person. It is not shown again. They choose their own when they first sign in.',
+  resetPassword: 'New password (optional)',
+  resetPasswordHint:
+    'Only if they forgot theirs. It signs them out everywhere, and they choose their own when they sign in again.',
+  suggestPassword: 'Suggest a password',
+
+  noMembership: 'You have no active membership.',
+  noMembershipHint: 'Kilo misses you. Ask at the gym to renew it.',
+  youOwe: 'You still owe:',
+  nothingOwed: 'Everything is paid. Thank you!',
+  stillOwed: 'Still owed',
 
   name: 'Name',
   phone: 'Phone',
@@ -198,6 +239,7 @@ export const en = {
     subscription: 'Subscription added. No skipping leg day.',
     payment: 'Payment saved. Your wallet is bulking.',
     password: 'Password changed. Kilo is guarding the door.',
+    user: 'User saved. The team is growing.',
   },
 
   confirmDelete: (what: string) => `Delete ${isolate(what)}?`,
@@ -211,6 +253,9 @@ export const en = {
     too_many_attempts: (p: ErrorParams) =>
       `Too many failed attempts. Try again in ${p['minutes']} minutes.`,
     not_allowed: () => 'You are not allowed to do this.',
+    password_change_required: () =>
+      'Choose your own password first, on the account page.',
+    own_account: () => 'You cannot delete your own login.',
     not_found: () => 'This record no longer exists.',
     in_use: () => 'This record has history that must be kept, so it cannot be deleted.',
     plan_not_for_sale: () => 'This plan is not for sale.',

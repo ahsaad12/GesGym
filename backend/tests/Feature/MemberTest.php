@@ -29,7 +29,7 @@ class MemberTest extends TestCase
         $this->getJson("/api/members/$id")->assertOk()->assertExactJson([
             'data' => [
                 'id' => $id, 'name' => 'سارة Haddad', 'phone' => '0911', 'email' => 'sara@example.com',
-                'birth_date' => '2000-02-29', 'notes' => null, 'subscriptions' => [],
+                'birth_date' => '2000-02-29', 'notes' => null, 'user_id' => null, 'subscriptions' => [],
             ],
             'payments' => [],
             'last_exchange_rate' => null,

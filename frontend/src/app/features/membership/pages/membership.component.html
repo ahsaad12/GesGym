@@ -1,0 +1,98 @@
+@let t = i18n.texts();
+
+<h1>{{ t.titles.membership }}</h1>
+
+@if (store.error()) {
+  <p class="error" role="alert">{{ i18n.error(store.error()) }}</p>
+}
+@if (store.isLoading() && !store.membership()) {
+  <p role="status">{{ t.table.loading }}</p>
+}
+
+@if (store.membership(); as membership) {
+  @if (store.current() || store.next(); as shown) {
+    <section class="panel" id="current">
+      <h2><bdi>{{ shown.plan_name }}</bdi></h2>
+      <p>
+        @if (shown.status === 'active') {
+          {{ t.lastDay }}: <strong>{{ i18n.day(shown.ends_on) }}</strong>
+        } @else {
+          {{ t.firstDay }}: <strong>{{ i18n.day(shown.starts_on) }}</strong>
+        }
+      </p>
+      <app-subscription-status [subscription]="shown" />
+    </section>
+  } @else {
+    <app-empty-state [title]="t.noMembership" [hint]="t.noMembershipHint" />
+  }
+
+  <p id="owed">
+    @if (store.owes()) {
+      {{ t.youOwe }} <strong>{{ store.balance() | balance }}</strong>
+    } @else {
+      {{ t.nothingOwed }}
+    }
+  </p>
+
+  @if (store.subscriptions().length) {
+    <h2>{{ t.subscriptions }}</h2>
+    <div class="table">
+      <table id="subscriptions">
+        <thead>
+          <tr>
+            <th>{{ t.plan }}</th>
+            <th>{{ t.dates }}</th>
+            <th>{{ t.status }}</th>
+            <th class="number">{{ t.price }}</th>
+            <th class="number">{{ t.stillOwed }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (subscription of store.subscriptions(); track subscription.id) {
+            <tr>
+              <td><bdi>{{ subscription.plan_name }}</bdi></td>
+              <td>{{ i18n.day(subscription.starts_on) }} – {{ i18n.day(subscription.ends_on) }}</td>
+              <td>
+                <span class="status" [class]="subscription.status">
+                  {{ t.statuses[subscription.status] }}
+                </span>
+              </td>
+              <td class="number">{{ subscription.price | money: subscription.currency }}</td>
+              <td class="number">{{ amountDue(subscription) | money: subscription.currency }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  <h2>{{ t.titles.payments }}</h2>
+  @if (store.payments().length) {
+    <div class="table">
+      <table id="payments">
+        <thead>
+          <tr>
+            <th>{{ t.date }}</th>
+            <th>{{ t.plan }}</th>
+            <th>{{ t.method }}</th>
+            <th class="number">{{ t.amount }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (payment of store.payments(); track payment.id) {
+            <tr>
+              <td>{{ i18n.day(payment.paid_on) }}</td>
+              <td><bdi>{{ payment.plan_name }}</bdi></td>
+              <td>{{ t.methods[payment.method] }}</td>
+              <td class="number">
+                {{ payment.paid_amount | money: payment.paid_currency }} {{ conversion(t, payment) }}
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <p>{{ t.noPayments }}</p>
+  }
+}
