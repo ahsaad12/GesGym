@@ -1,0 +1,85 @@
+@let t = i18n.texts();
+
+<div class="toolbar">
+  <h1>{{ t.titles.followUp }}</h1>
+  <label>
+    {{ t.endingWithin }}
+    <select #choice id="days" (change)="setDays(+choice.value)">
+      @for (count of dayChoices; track count) {
+        <option [value]="count" [selected]="count === days()">
+          {{ t.duration(count, 'day') }}
+        </option>
+      }
+    </select>
+  </label>
+</div>
+
+@if (error()) {
+  <p class="error" role="alert">{{ error() }}</p>
+}
+
+@for (list of endingLists(); track list.id) {
+  <h2>{{ list.title }} ({{ list.members.length }})</h2>
+  @if (list.members.length) {
+    <div class="table">
+      <table [id]="list.id">
+        <thead>
+          <tr>
+            <th>{{ t.name }}</th>
+            <th>{{ t.phone }}</th>
+            <th>{{ t.lastDay }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (member of list.members; track member.id) {
+            <tr>
+              <td>
+                <a [routerLink]="['/members', member.id]" dir="auto">{{ member.name }}</a>
+              </td>
+              <td>
+                <a [href]="'tel:' + member.phone" dir="ltr">{{ member.phone }}</a>
+              </td>
+              <td>{{ i18n.day(member.ends_on) }} ({{ i18n.relativeDay(member.days_left) }})</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <p>{{ list.empty }}</p>
+  }
+}
+
+@if (result(); as result) {
+  <h2>{{ t.unpaidBalances }} ({{ result.unpaid.length }})</h2>
+  @if (result.unpaid.length) {
+    <div class="table">
+      <table id="unpaid">
+        <thead>
+          <tr>
+            <th>{{ t.name }}</th>
+            <th>{{ t.phone }}</th>
+            <th>{{ t.unpaidSince }}</th>
+            <th class="number">{{ t.owes }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (member of result.unpaid; track member.id) {
+            <tr>
+              <td>
+                <a [routerLink]="['/members', member.id]" dir="auto">{{ member.name }}</a>
+              </td>
+              <td>
+                <a [href]="'tel:' + member.phone" dir="ltr">{{ member.phone }}</a>
+              </td>
+              <td>{{ i18n.day(member.since) }}</td>
+              <td class="number">{{ member.balance | balance }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <p>{{ t.noneUnpaid }}</p>
+  }
+}

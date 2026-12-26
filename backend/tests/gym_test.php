@@ -28,7 +28,7 @@ testApi(static function (): void {
     check('search finds by name', array_column(call('GET', '/api/members?search=haddad')['body']['items'], 'id') === [$id]);
     check('search treats % literally', array_column(call('GET', '/api/members?search=%25')['body']['items'], 'id') === [$other]);
     check('page 2 is empty', call('GET', '/api/members?page=2')['body'] === ['items' => [], 'total' => 2, 'page_size' => 25]);
-    check('odd query values are handled', call('GET', '/api/members?page[]=x')['status'] === 200 && call('GET', '/api/members?search[]=x')['status'] === 422);
+    check('odd query values are handled', count(call('GET', '/api/members?page[]=x')['body']['items']) === 2 && call('GET', '/api/members?search[]=x')['status'] === 422);
 
     // Plans
     $plan = ['name' => 'Monthly', 'price' => 30.10, 'currency' => 'USD', 'duration_count' => 1, 'duration_unit' => 'month', 'is_active' => true];

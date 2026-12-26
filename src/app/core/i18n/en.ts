@@ -9,6 +9,7 @@ export const en = {
     editMember: 'Edit member',
     plans: 'Plans',
     payments: 'Payments',
+    followUp: 'Follow-up',
   },
 
   save: 'Save',
@@ -89,6 +90,16 @@ export const en = {
   from: 'From',
   to: 'To',
   total: 'Total',
+
+  endingWithin: 'Ending within',
+  endingSoon: 'Memberships ending soon',
+  noneEnding: 'No memberships end in this period.',
+  endedRecently: 'Ended in the last 30 days, not renewed',
+  noneEnded: 'Everyone has renewed.',
+  lastDay: 'Last day',
+  unpaidBalances: 'Unpaid balances',
+  noneUnpaid: 'Nobody owes money.',
+  unpaidSince: 'Unpaid since',
 
   confirmDelete: (what: string) => `Delete ${what}?`,
 

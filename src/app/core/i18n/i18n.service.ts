@@ -20,6 +20,12 @@ const dayFormats: Record<Language, Intl.DateTimeFormat> = {
   }),
 };
 
+// "today", "in 3 days", "yesterday", with the right Arabic word forms.
+const relativeFormats: Record<Language, Intl.RelativeTimeFormat> = {
+  en: new Intl.RelativeTimeFormat('en', { numeric: 'auto' }),
+  ar: new Intl.RelativeTimeFormat('ar-LB-u-nu-latn', { numeric: 'auto' }),
+};
+
 /** The chosen language: texts, dates, API errors and page direction. */
 @Injectable({ providedIn: 'root' })
 export class I18nService {
@@ -44,6 +50,11 @@ export class I18nService {
   day(isoDate: string): string {
     const [year, month, day] = isoDate.split('-').map(Number);
     return dayFormats[this.language()].format(new Date(year, month - 1, day));
+  }
+
+  /** Describes a day by its distance from today; negative is in the past. */
+  relativeDay(days: number): string {
+    return relativeFormats[this.language()].format(days, 'day');
   }
 
   /** Explains a failed request. */

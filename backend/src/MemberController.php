@@ -22,8 +22,8 @@ final class MemberController
         $search = $input->optionalText('search', 100) ?? '';
         $input->validate();
         $page = filter_var($request->query['page'] ?? 1, FILTER_VALIDATE_INT, [
-            'options' => ['min_range' => 1, 'max_range' => 1_000_000, 'default' => 1],
-        ]);
+            'options' => ['min_range' => 1, 'max_range' => 1_000_000],
+        ]) ?: 1;
 
         $like = '%' . addcslashes($search, '%_\\') . '%';
         $where = 'm.name LIKE ? OR m.phone LIKE ? OR m.email LIKE ?';

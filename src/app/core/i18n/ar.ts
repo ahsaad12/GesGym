@@ -18,6 +18,7 @@ export const ar: Texts = {
     editMember: 'تعديل العضو',
     plans: 'الباقات',
     payments: 'الدفعات',
+    followUp: 'المتابعة',
   },
 
   save: 'حفظ',
@@ -101,6 +102,16 @@ export const ar: Texts = {
   from: 'من',
   to: 'إلى',
   total: 'المجموع',
+
+  endingWithin: 'تنتهي خلال',
+  endingSoon: 'عضويات تنتهي قريبًا',
+  noneEnding: 'لا توجد عضويات تنتهي في هذه الفترة.',
+  endedRecently: 'انتهت في آخر 30 يومًا ولم تُجدَّد',
+  noneEnded: 'جميع الأعضاء جدّدوا عضوياتهم.',
+  lastDay: 'آخر يوم',
+  unpaidBalances: 'المبالغ غير المدفوعة',
+  noneUnpaid: 'لا توجد مبالغ مستحقة.',
+  unpaidSince: 'غير مدفوع منذ',
 
   confirmDelete: (what) => `هل تريد حذف ${what}؟`,
 

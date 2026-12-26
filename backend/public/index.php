@@ -5,6 +5,7 @@ declare(strict_types=1);
 use GesGym\AuthController;
 use GesGym\Config;
 use GesGym\Database;
+use GesGym\FollowUpController;
 use GesGym\HttpException;
 use GesGym\MemberController;
 use GesGym\PaymentController;
@@ -35,6 +36,7 @@ try {
     $plans = new PlanController($connect);
     $subscriptions = new SubscriptionController($connect);
     $payments = new PaymentController($connect, $session);
+    $followUp = new FollowUpController($connect);
 
     $router = new Router($auth->requireUser(...));
     $router->add('GET', '/api/auth/session', $auth->session(...), public: true);
@@ -58,6 +60,8 @@ try {
     $router->add('GET', '/api/payments', $payments->list(...));
     $router->add('POST', '/api/subscriptions/{id}/payments', $payments->create(...));
     $router->add('DELETE', '/api/payments/{id}', $payments->delete(...));
+
+    $router->add('GET', '/api/follow-up', $followUp->show(...));
 
     $response = $router->dispatch($request);
 } catch (HttpException $e) {

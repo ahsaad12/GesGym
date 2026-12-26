@@ -30,6 +30,17 @@ describe('I18nService', () => {
     expect(localStorage.getItem('gesgym_language')).toBe('ar');
   });
 
+  it('describes days relative to today', () => {
+    expect([-1, 0, 3].map((days) => i18n.relativeDay(days))).toEqual([
+      'yesterday',
+      'today',
+      'in 3 days',
+    ]);
+    i18n.toggle();
+    expect(i18n.relativeDay(0)).toBe('اليوم');
+    expect(i18n.relativeDay(3)).toContain('3 أيام');
+  });
+
   it('translates API errors', () => {
     const overpaid = { code: 'overpaid', params: { amount: 20.05, currency: 'USD' } };
     expect(i18n.error(failure(overpaid))).toContain('20.05 USD');

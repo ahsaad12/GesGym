@@ -41,6 +41,12 @@ export const routes: Routes = [
           import('./members/member-form.component').then((m) => m.MemberFormComponent),
       },
       {
+        path: 'follow-up',
+        title: 'followUp' satisfies TitleKey,
+        loadComponent: () =>
+          import('./follow-up/follow-up.component').then((m) => m.FollowUpComponent),
+      },
+      {
         path: 'plans',
         title: 'plans' satisfies TitleKey,
         loadComponent: () => import('./plans/plans.component').then((m) => m.PlansComponent),
