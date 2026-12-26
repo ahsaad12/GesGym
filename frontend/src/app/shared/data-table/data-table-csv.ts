@@ -14,11 +14,9 @@ export function tableToCsv<TData extends RowData>(
   const header = columns.map(({ id, columnDef }) =>
     toCell(typeof columnDef.header === 'string' ? columnDef.header : id),
   );
-  // When grouped, export the records, not the group headers.
   const rows = table
     .getSortedRowModel()
-    .flatRows.filter((row) => !row.getIsGrouped())
-    .map((row) =>
+    .rows.map((row) =>
       columns.map(({ id, columnDef }) => {
         const value = row.getValue(id);
         const text = columnDef.meta?.text;

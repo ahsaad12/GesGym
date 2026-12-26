@@ -1,78 +1,51 @@
 import { Routes } from '@angular/router';
 
-import { authGuard, guestGuard } from './core/guards/auth.guard';
-import { TitleKey } from './core/i18n/translated-title.strategy';
+import { authGuard, guestGuard } from '@core/auth/auth.guard';
+import { TitleKey } from '@core/i18n/translated-title.strategy';
 
 export const routes: Routes = [
   {
     path: 'login',
     title: 'signIn' satisfies TitleKey,
     canActivate: [guestGuard],
-    loadComponent: () => import('./auth/login/login.component').then((m) => m.LoginComponent),
+    loadComponent: () => import('@core/auth/pages/login.component').then((m) => m.LoginComponent),
   },
   {
     path: '',
     canActivate: [authGuard],
-    loadComponent: () => import('./layout/layout.component').then((m) => m.LayoutComponent),
+    loadComponent: () => import('@core/layout/layout.component').then((m) => m.LayoutComponent),
     children: [
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
       {
         path: 'dashboard',
-        title: 'dashboard' satisfies TitleKey,
-        loadComponent: () =>
-          import('./dashboard/dashboard.component').then((m) => m.DashboardComponent),
-      },
-      {
-        path: 'reports/daily',
-        title: 'dailyReport' satisfies TitleKey,
-        loadComponent: () =>
-          import('./reports/daily-report.component').then((m) => m.DailyReportComponent),
+        loadChildren: () =>
+          import('./features/dashboard/dashboard.routes').then((m) => m.dashboardRoutes),
       },
       {
         path: 'members',
-        title: 'members' satisfies TitleKey,
-        loadComponent: () =>
-          import('./members/member-list.component').then((m) => m.MemberListComponent),
-      },
-      {
-        path: 'members/new',
-        title: 'newMember' satisfies TitleKey,
-        loadComponent: () =>
-          import('./members/member-form.component').then((m) => m.MemberFormComponent),
-      },
-      {
-        path: 'members/:id',
-        title: 'member' satisfies TitleKey,
-        loadComponent: () =>
-          import('./members/member-detail.component').then((m) => m.MemberDetailComponent),
-      },
-      {
-        path: 'members/:id/edit',
-        title: 'editMember' satisfies TitleKey,
-        loadComponent: () =>
-          import('./members/member-form.component').then((m) => m.MemberFormComponent),
+        loadChildren: () => import('./features/members/members.routes').then((m) => m.membersRoutes),
       },
       {
         path: 'follow-up',
-        title: 'followUp' satisfies TitleKey,
-        loadComponent: () =>
-          import('./follow-up/follow-up.component').then((m) => m.FollowUpComponent),
+        loadChildren: () =>
+          import('./features/follow-up/follow-up.routes').then((m) => m.followUpRoutes),
       },
       {
         path: 'plans',
-        title: 'plans' satisfies TitleKey,
-        loadComponent: () => import('./plans/plans.component').then((m) => m.PlansComponent),
-      },
-      {
-        path: 'account',
-        title: 'account' satisfies TitleKey,
-        loadComponent: () => import('./account/account.component').then((m) => m.AccountComponent),
+        loadChildren: () => import('./features/plans/plans.routes').then((m) => m.plansRoutes),
       },
       {
         path: 'payments',
-        title: 'payments' satisfies TitleKey,
-        loadComponent: () =>
-          import('./payments/payments.component').then((m) => m.PaymentsComponent),
+        loadChildren: () =>
+          import('./features/payments/payments.routes').then((m) => m.paymentsRoutes),
+      },
+      {
+        path: 'reports',
+        loadChildren: () => import('./features/reports/reports.routes').then((m) => m.reportsRoutes),
+      },
+      {
+        path: 'account',
+        loadChildren: () => import('./features/account/account.routes').then((m) => m.accountRoutes),
       },
     ],
   },

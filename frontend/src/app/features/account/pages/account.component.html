@@ -1,0 +1,53 @@
+@let t = i18n.texts();
+
+<h1>{{ t.titles.account }}</h1>
+
+@if (store.user(); as user) {
+  <p>
+    <bdi>{{ user.name }}</bdi> (<bdi dir="ltr">{{ user.email }}</bdi>)
+  </p>
+}
+
+<h2>{{ t.changePassword }}</h2>
+<form class="stacked" [formGroup]="form" (ngSubmit)="save()" novalidate>
+  <!-- Tells password managers whose password this is. -->
+  <input type="text" autocomplete="username" [value]="store.user()?.email" readonly hidden />
+
+  <label for="current">{{ t.currentPassword }}</label>
+  <input
+    dir="ltr"
+    id="current"
+    type="password"
+    formControlName="current_password"
+    autocomplete="current-password"
+  />
+  <app-field-error [control]="form.controls.current_password" [message]="t.enterPassword" />
+
+  <label for="new">{{ t.newPassword }}</label>
+  <input dir="ltr" id="new" type="password" formControlName="new_password" autocomplete="new-password" />
+  <app-field-error
+    [control]="form.controls.new_password"
+    [message]="form.controls.new_password.hasError('tooLong') ? t.passwordTooLong : t.passwordTooShort"
+  />
+
+  <label for="repeat">{{ t.repeatPassword }}</label>
+  <input
+    dir="ltr"
+    id="repeat"
+    type="password"
+    formControlName="repeat"
+    autocomplete="new-password"
+  />
+  @if (form.controls.repeat.touched && form.hasError('notRepeated')) {
+    <p class="error">{{ t.passwordsDiffer }}</p>
+  }
+
+  <p>{{ t.changePasswordHint }}</p>
+
+  @if (store.error()) {
+    <p class="error" role="alert">{{ i18n.error(store.error()) }}</p>
+  }
+  <div class="actions">
+    <button type="submit" [disabled]="store.busy()">{{ t.changePassword }}</button>
+  </div>
+</form>

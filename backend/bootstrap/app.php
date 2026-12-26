@@ -6,6 +6,11 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Illuminate\Support\Env;
+
+// Apache on Windows answers requests in threads, which share what putenv() sets. Without this,
+// two requests at once can lose their settings.
+Env::disablePutenv();
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -22,9 +27,11 @@ return Application::configure(basePath: dirname(__DIR__))
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(fn (Request $request) => $request->is('api/*'));
-        $exceptions->render(function (QueryException $e) {
-            // MySQL refuses to delete a row that other rows refer to.
-            if (($e->errorInfo[1] ?? null) === 1451) {
+        // MySQL refuses to delete a row that other rows refer to.
+        $isInUse = fn (Throwable $e) => $e instanceof QueryException && ($e->errorInfo[1] ?? null) === 1451;
+        $exceptions->dontReportWhen($isInUse);
+        $exceptions->render(function (QueryException $e) use ($isInUse) {
+            if ($isInUse($e)) {
                 return response()->json([
                     'message' => 'This record has history that must be kept.',
                     'code' => 'in_use',

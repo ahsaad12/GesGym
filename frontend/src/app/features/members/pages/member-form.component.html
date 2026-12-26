@@ -1,0 +1,58 @@
+@let t = i18n.texts();
+
+<h1>{{ id() === undefined ? t.titles.newMember : t.titles.editMember }}</h1>
+
+@if (store.error()) {
+  <p class="error" role="alert">{{ i18n.error(store.error()) }}</p>
+}
+
+@if (!ready() && !store.error()) {
+  <p role="status">{{ t.table.loading }}</p>
+}
+@if (ready()) {
+  <form class="stacked" [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <!-- An empty field with dir="auto" is left-to-right, even on an Arabic page. -->
+    <label for="name">{{ t.name }}</label>
+    <input
+      id="name"
+      formControlName="name"
+      [attr.dir]="form.value.name ? 'auto' : null"
+      autocomplete="off"
+    />
+    <app-field-error [control]="form.controls.name" [message]="t.enterName" />
+
+    <label for="phone">{{ t.phone }}</label>
+    <input
+      dir="ltr"
+      id="phone"
+      type="tel"
+      formControlName="phone"
+      autocomplete="off"
+      aria-describedby="phone-hint"
+    />
+    <p id="phone-hint">{{ t.phoneHint }}</p>
+    <app-field-error [control]="form.controls.phone" [message]="t.enterPhone" />
+
+    <label for="email">{{ t.emailOptional }}</label>
+    <input dir="ltr" id="email" type="email" formControlName="email" autocomplete="off" />
+    <app-field-error [control]="form.controls.email" [message]="t.enterEmail" />
+
+    <label for="birth_date">{{ t.birthDateOptional }}</label>
+    <input id="birth_date" type="date" formControlName="birth_date" />
+    <app-field-error [control]="form.controls.birth_date" />
+
+    <label for="notes">{{ t.notesOptional }}</label>
+    <textarea
+      id="notes"
+      rows="3"
+      formControlName="notes"
+      [attr.dir]="form.value.notes ? 'auto' : null"
+    ></textarea>
+    <app-field-error [control]="form.controls.notes" [message]="t.notesTooLong" />
+
+    <div class="actions">
+      <button type="submit" [disabled]="store.busy()">{{ t.save }}</button>
+      <a [routerLink]="id() === undefined ? '/members' : ['/members', id()]">{{ t.cancel }}</a>
+    </div>
+  </form>
+}

@@ -1,0 +1,50 @@
+@let t = i18n.texts();
+
+<form id="payment" class="inline" [formGroup]="form" (ngSubmit)="save()">
+  <label>
+    {{ t.currency }}
+    <select formControlName="currency" (change)="suggestAmount()">
+      <option value="USD">USD</option>
+      <option value="LBP">LBP</option>
+    </select>
+  </label>
+  @if (needsRate()) {
+    <label>
+      {{ t.exchangeRate }}
+      <input
+        id="rate"
+        type="number"
+        step="1"
+        min="1"
+        formControlName="exchange_rate"
+        (input)="suggestAmount()"
+      />
+      <app-field-error [control]="form.controls.exchange_rate" />
+    </label>
+  }
+  <label>
+    {{ t.amount }}
+    <input id="amount" type="number" step="any" min="0.01" formControlName="amount" />
+    <app-field-error [control]="form.controls.amount" />
+  </label>
+  <label>
+    {{ t.method }}
+    <select formControlName="method">
+      <option value="cash">{{ t.methods.cash }}</option>
+      <option value="card">{{ t.methods.card }}</option>
+      <option value="transfer">{{ t.methods.transfer }}</option>
+    </select>
+  </label>
+  <label>
+    {{ t.date }}
+    <input type="date" formControlName="paid_on" />
+    <app-field-error [control]="form.controls.paid_on" />
+  </label>
+  <button type="submit" [disabled]="busy() || !canPay()">{{ t.savePayment }}</button>
+  <button type="button" class="secondary" [disabled]="busy()" (click)="cancelled.emit()">
+    {{ t.cancel }}
+  </button>
+</form>
+@if (error()) {
+  <p class="error" role="alert">{{ i18n.error(error()) }}</p>
+}

@@ -1,4 +1,4 @@
-import { isolate } from '../bidi';
+import { isolate } from '@shared/utils/bidi';
 
 /** English texts. The Arabic file must have the same shape, which the compiler checks. */
 export const en = {
@@ -150,12 +150,6 @@ export const en = {
     noSort: 'Not sorted',
     ascending: 'Ascending ↑',
     descending: 'Descending ↓',
-    groupBy: 'Group by',
-    groupHint: 'Drag a column here or use the menu',
-    addGroup: 'Add group',
-    dragToGroup: 'Drag to group',
-    removeGroup: (column: string) => `Stop grouping by ${column}`,
-    empty: '(empty)',
     loading: 'Loading…',
     noMatches: 'Nothing matches your search and filters.',
     rowsPerPage: 'Rows per page:',
@@ -209,41 +203,18 @@ export const en = {
 
   unreachable: 'Cannot reach the server. Please try again.',
   unexpected: 'Something went wrong. Please try again.',
-  invalidFields: (fields: string) => `Check these fields: ${fields}.`,
   /** Keyed by the error codes of the API. */
   errors: {
     sign_in_required: () => 'Please sign in.',
     invalid_credentials: () => 'Incorrect email or password.',
-    wrong_password: () => 'Your current password is incorrect.',
     too_many_attempts: (p: ErrorParams) =>
       `Too many failed attempts. Try again in ${p['minutes']} minutes.`,
+    not_allowed: () => 'You are not allowed to do this.',
     not_found: () => 'This record no longer exists.',
     in_use: () => 'This record has history that must be kept, so it cannot be deleted.',
     plan_not_for_sale: () => 'This plan is not for sale.',
     overpaid: (p: ErrorParams) => `Only ${p['money']} is still due.`,
     payment_too_small: () => 'This payment is worth less than one cent.',
-  },
-  /** Names of the API's input fields. */
-  fields: {
-    name: 'name',
-    phone: 'phone',
-    email: 'email',
-    password: 'password',
-    current_password: 'current password',
-    new_password: 'new password',
-    birth_date: 'birth date',
-    notes: 'notes',
-    price: 'price',
-    amount: 'amount',
-    currency: 'currency',
-    exchange_rate: 'exchange rate',
-    duration_count: 'duration',
-    starts_on: 'first day',
-    plan_id: 'plan',
-    date: 'date',
-    paid_on: 'date',
-    from: 'from',
-    to: 'to',
   },
 };
 

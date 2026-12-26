@@ -1,0 +1,46 @@
+import { Payment, Subscription } from '@shared/payments/payment.types';
+import { Currency } from '@shared/utils/money';
+
+export type Membership = 'active' | 'upcoming' | 'expired' | 'none';
+
+export const MEMBERSHIPS: Membership[] = ['active', 'upcoming', 'expired', 'none'];
+
+export interface MemberSummary {
+  id: number;
+  name: string;
+  phone: string;
+  email: string | null;
+  membership: Membership;
+  /** Last day of their latest subscription, or null if they never had one. */
+  ends_on: string | null;
+}
+
+export interface MemberInput {
+  name: string;
+  phone: string;
+  email: string | null;
+  birth_date: string | null;
+  notes: string | null;
+}
+
+export interface Member extends MemberInput {
+  id: number;
+  /** Newest first. */
+  subscriptions: Subscription[];
+}
+
+export interface MemberDetails {
+  data: Member;
+  payments: Payment[];
+  /** Rate of the most recent converted payment, to suggest for the next one. */
+  last_exchange_rate: number | null;
+}
+
+/** A plan that can be bought. */
+export interface PlanChoice {
+  id: number;
+  name: string;
+  price: number;
+  currency: Currency;
+  is_active: boolean;
+}

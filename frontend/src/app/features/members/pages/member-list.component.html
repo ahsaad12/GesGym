@@ -1,0 +1,21 @@
+@let t = i18n.texts();
+
+<div class="toolbar">
+  <h1>{{ t.titles.members }}</h1>
+  <a class="button" routerLink="/members/new">{{ t.addMember }}</a>
+</div>
+
+@if (store.isEmpty()) {
+  <app-empty-state [title]="t.noMembers" [hint]="t.napping" />
+} @else {
+  <app-data-table
+    [label]="t.titles.members"
+    [columns]="columns()"
+    [data]="store.members()"
+    [getRowId]="memberId"
+    [isLoading]="store.isLoading()"
+    [error]="store.error() ? i18n.error(store.error()) : null"
+    [server]="server()"
+    [enableCards]="true"
+  />
+}

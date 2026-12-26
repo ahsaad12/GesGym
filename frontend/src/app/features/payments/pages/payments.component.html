@@ -1,0 +1,43 @@
+@let t = i18n.texts();
+
+<div class="toolbar">
+  <h1>{{ t.titles.payments }}</h1>
+  @if (!adding()) {
+    <button type="button" (click)="adding.set(true); justPaid.set(null)">{{ t.addPayment }}</button>
+  }
+</div>
+
+@if (adding()) {
+  <section class="panel">
+    <app-add-payment (saved)="paymentAdded($event)" (cancelled)="adding.set(false)" />
+  </section>
+}
+@if (justPaid(); as payment) {
+  <app-receipt-prompt [payment]="payment" (closed)="justPaid.set(null)" />
+}
+
+<div class="inline">
+  <label>
+    {{ t.from }}
+    <input #start type="date" [value]="store.from()" (change)="store.setPeriod(start.value, store.to())" />
+  </label>
+  <label>
+    {{ t.to }}
+    <input #end type="date" [value]="store.to()" (change)="store.setPeriod(store.from(), end.value)" />
+  </label>
+</div>
+
+@if (store.isEmpty()) {
+  <app-empty-state [title]="t.noPaymentsInPeriod" [hint]="t.tryOtherDates" />
+} @else {
+  <app-data-table
+    [label]="t.titles.payments"
+    [columns]="columns()"
+    [data]="store.payments()"
+    [getRowId]="paymentId"
+    [isLoading]="store.isLoading()"
+    [error]="store.error() ? i18n.error(store.error()) : null"
+    [server]="server()"
+    [enableCards]="true"
+  />
+}

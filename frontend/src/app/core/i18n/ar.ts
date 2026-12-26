@@ -1,4 +1,4 @@
-import { isolate } from '../bidi';
+import { isolate } from '@shared/utils/bidi';
 import { ErrorParams, Texts } from './en';
 
 const plural = new Intl.PluralRules('ar');
@@ -160,12 +160,6 @@ export const ar: Texts = {
     noSort: 'بدون ترتيب',
     ascending: 'تصاعدي ↑',
     descending: 'تنازلي ↓',
-    groupBy: 'تجميع حسب',
-    groupHint: 'اسحب عمودًا إلى هنا أو استخدم القائمة',
-    addGroup: 'إضافة تجميع',
-    dragToGroup: 'اسحب للتجميع',
-    removeGroup: (column) => `إلغاء التجميع حسب ${column}`,
-    empty: '(فارغ)',
     loading: 'جارٍ التحميل…',
     noMatches: 'لا توجد نتائج تطابق البحث والتصفية.',
     rowsPerPage: 'عدد الصفوف في الصفحة:',
@@ -218,38 +212,16 @@ export const ar: Texts = {
 
   unreachable: 'تعذّر الاتصال بالخادم. حاول مرة أخرى.',
   unexpected: 'حدث خطأ ما. حاول مرة أخرى.',
-  invalidFields: (fields) => `تحقق من هذه الحقول: ${fields}.`,
   errors: {
     sign_in_required: () => 'يرجى تسجيل الدخول.',
     invalid_credentials: () => 'البريد الإلكتروني أو كلمة المرور غير صحيحة.',
-    wrong_password: () => 'كلمة المرور الحالية غير صحيحة.',
     too_many_attempts: (p: ErrorParams) =>
       `محاولات فاشلة كثيرة. حاول مرة أخرى بعد ${p['minutes']} دقيقة.`,
+    not_allowed: () => 'ليست لديك صلاحية لهذا الإجراء.',
     not_found: () => 'هذا السجل لم يعد موجودًا.',
     in_use: () => 'لا يمكن حذف هذا السجل لأن له سجلات مرتبطة يجب الاحتفاظ بها.',
     plan_not_for_sale: () => 'هذه الباقة غير معروضة للبيع.',
     overpaid: (p: ErrorParams) => `المبلغ المتبقي هو ${p['money']} فقط.`,
     payment_too_small: () => 'قيمة هذه الدفعة أقل من سنت واحد.',
-  },
-  fields: {
-    name: 'الاسم',
-    phone: 'الهاتف',
-    email: 'البريد الإلكتروني',
-    password: 'كلمة المرور',
-    current_password: 'كلمة المرور الحالية',
-    new_password: 'كلمة المرور الجديدة',
-    birth_date: 'تاريخ الميلاد',
-    notes: 'الملاحظات',
-    price: 'السعر',
-    amount: 'المبلغ',
-    currency: 'العملة',
-    exchange_rate: 'سعر الصرف',
-    duration_count: 'المدة',
-    starts_on: 'أول يوم',
-    plan_id: 'الباقة',
-    date: 'التاريخ',
-    paid_on: 'التاريخ',
-    from: 'من',
-    to: 'إلى',
   },
 };

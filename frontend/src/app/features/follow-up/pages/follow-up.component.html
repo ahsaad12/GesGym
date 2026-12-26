@@ -1,0 +1,57 @@
+@let t = i18n.texts();
+
+<div class="toolbar">
+  <h1>{{ t.titles.followUp }}</h1>
+  <label>
+    {{ t.endingWithin }}
+    <select #choice id="days" (change)="store.days.set(+choice.value)">
+      @for (count of dayChoices; track count) {
+        <option [value]="count" [selected]="count === store.days()">
+          {{ t.duration(count, 'day') }}
+        </option>
+      }
+    </select>
+  </label>
+</div>
+
+@if (store.error()) {
+  <p class="error" role="alert">{{ i18n.error(store.error()) }}</p>
+}
+
+@if (store.isLoading() && !store.result()) {
+  <p role="status">{{ t.table.loading }}</p>
+}
+
+@for (list of endingLists(); track list.id) {
+  <h2>{{ list.title }} ({{ list.members.length }})</h2>
+  @if (list.members.length) {
+    <app-data-table
+      [id]="list.id"
+      [label]="list.title"
+      [columns]="list.columns"
+      [data]="list.members"
+      [getRowId]="memberId"
+      [enableCards]="true"
+      [exportFileName]="list.fileName"
+    />
+  } @else {
+    <p>{{ list.empty }}</p>
+  }
+}
+
+@if (store.result(); as result) {
+  <h2>{{ t.unpaidBalances }} ({{ result.unpaid.length }})</h2>
+  @if (result.unpaid.length) {
+    <app-data-table
+      id="unpaid"
+      [label]="t.unpaidBalances"
+      [columns]="unpaidColumns()"
+      [data]="result.unpaid"
+      [getRowId]="memberId"
+      [enableCards]="true"
+      exportFileName="unpaid"
+    />
+  } @else {
+    <app-empty-state mood="proud" [title]="t.noneUnpaid" [hint]="t.noneUnpaidHint" />
+  }
+}

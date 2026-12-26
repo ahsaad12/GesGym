@@ -21,7 +21,7 @@ class CreateUser extends Command
             'password' => $this->secret('Password (at least 8 characters)'),
         ], [
             'name' => ['required', 'string', 'max:100'],
-            'email' => ['required', 'email', 'max:190', 'unique:users'],
+            'email' => ['required', 'email:filter', 'max:190', 'unique:users'],
             'password' => ['required', 'string', 'min:8', new FitsBcrypt],
         ]);
         if ($validator->fails()) {

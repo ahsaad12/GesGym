@@ -19,7 +19,6 @@
 
 .tools,
 .buttons,
-li.group,
 .totals {
   display: flex;
   flex-wrap: wrap;
@@ -64,31 +63,12 @@ li.group,
   margin-top: 0;
 }
 
-.sort,
-.toggle {
+.sort {
   padding: 0;
   border: 0;
   border-radius: 0.25rem;
   color: inherit;
   background: none;
-}
-
-tr.group,
-li.group {
-  font-weight: 600;
-}
-
-.handle {
-  margin-inline-end: 0.25rem;
-  cursor: grab;
-  touch-action: none;
-}
-
-.dragged {
-  padding: 0.4rem 0.8rem;
-  border-radius: 99px;
-  color: #fff;
-  background: var(--ink);
 }
 
 .cards {
@@ -98,10 +78,6 @@ li.group {
   margin: 0;
   padding: 0;
   list-style: none;
-}
-
-li.group {
-  grid-column: 1 / -1;
 }
 
 .card {

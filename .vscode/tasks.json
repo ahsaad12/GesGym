@@ -1,28 +1,34 @@
 {
-  // For more information, visit: https://go.microsoft.com/fwlink/?LinkId=733558
   "version": "2.0.0",
   "tasks": [
     {
-      "type": "npm",
-      "script": "start",
-      "isBackground": true,
-      "problemMatcher": {
-        "owner": "typescript",
-        "pattern": "$tsc",
-        "background": {
-          "activeOnStart": true,
-          "beginsPattern": {
-            "regexp": "(.*?)"
-          },
-          "endsPattern": {
-            "regexp": "bundle generation complete"
-          }
-        }
-      }
+      "label": "Start GesGym",
+      "dependsOn": [
+        "API",
+        "App"
+      ],
+      "problemMatcher": []
     },
     {
+      "label": "API",
+      "type": "process",
+      "command": "C:/php85/php.exe",
+      "args": [
+        "artisan",
+        "serve",
+        "--port=8090"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}/backend"
+      },
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "App",
       "type": "npm",
-      "script": "test",
+      "script": "start",
+      "path": "frontend",
       "isBackground": true,
       "problemMatcher": {
         "owner": "typescript",

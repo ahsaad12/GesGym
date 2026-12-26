@@ -1,140 +1,171 @@
 # GesGym
 
-Angular 19 frontend with a plain PHP 8.2 / MySQL backend. The backend has no
-Composer dependencies and runs on a stock XAMPP install.
+A gym management app in English and Arabic, with amounts in USD and LBP.
+
+- `frontend/` is the Angular 22 app.
+- `backend/` is the Laravel 13 API. It signs users in with Sanctum cookies.
 
 ## Setup
 
-`php` below means `C:\xampp\php\php.exe` if PHP is not on your PATH. MySQL must be running.
+You need Node.js 22.22.3 or newer, MySQL (the one in XAMPP is fine) and PHP 8.3 or newer. XAMPP comes
+with PHP 8.2, so on this computer PHP 8.5 and Composer are in `C:\php85`, next to XAMPP. The commands
+below are for PowerShell, from the project folder.
 
-```bash
+```powershell
+Set-Alias php C:\php85\php.exe      # for this window only
+
+cd backend
+php C:\php85\composer.phar install
+copy .env.example .env              # then set the database and BACKUP_DIR in it
+php artisan key:generate
+php artisan migrate
+php artisan gym:create-user "Your Name" you@example.com
+
+cd ..\frontend
 npm install
-php backend/bin/setup-database.php
-php backend/bin/create-user.php "Your Name" you@example.com
 ```
 
-Run `setup-database.php` again after updating the code: it applies new
-migrations and keeps your data.
+`php artisan migrate --seed` also adds sample data to an empty database, with the login
+`demo@example.com` / `demo12345`. Never do that on the live site.
 
-The defaults are XAMPP's (`root`, no password, database `gesgym`). To change them, copy
-`backend/config/config.local.example.php` to `backend/config/config.local.php`.
+Passwords and keys belong in `backend/.env` only. Git ignores that file.
 
 ## Development
 
-Run each in its own terminal, then open http://localhost:4201:
+Run each in its own terminal, or start the task **Start GesGym** in VS Code. Then open
+http://localhost:4201.
 
-```bash
-php -S 127.0.0.1:8090 -t backend/public backend/public/index.php
-npm start
+```powershell
+cd backend;  C:\php85\php.exe artisan serve --port=8090
+cd frontend; npm start
 ```
 
-The Angular dev server forwards `/api` to PHP (`proxy.conf.json`).
-
-## Backups
-
-```bash
-powershell -ExecutionPolicy Bypass -File backend\bin\schedule-backup.ps1
-```
-
-This saves the database every hour while you are signed in to Windows and MySQL is running. There
-is one file per day, updated by each run, and the newest 90 are kept. The dashboard shows the day
-of the last backup and warns when it is more than 3 days old. `php backend/bin/backup.php` makes a
-backup right away and explains what is wrong if it cannot.
-
-Set the folder with `backup_dir` in `backend/config/config.local.php`. Choose a USB drive or a
-synced folder: a copy on the same disk is lost with it. The files hold members' names and phone
-numbers, so keep them private.
-
-To go back to a backup:
-
-```bash
-php backend/bin/restore-backup.php D:/GesGym-backups/gesgym-2026-12-31.sql.gz
-```
-
-It asks before replacing anything and first saves the current data to a file ending in
-`-before-restore-<time>`. It also works on a new computer where the database does not exist yet.
+Angular forwards `/api` and `/sanctum` to Laravel (`frontend/proxy.conf.json`), so the app only uses
+relative addresses.
 
 ## Tests
 
-```bash
-npm test
-php backend/tests/auth_test.php
-php backend/tests/gym_test.php
-php backend/tests/follow_up_test.php
-php backend/tests/report_test.php
-php backend/tests/backup_test.php
+```powershell
+cd frontend; npm test                               # add: -- --watch=false --browsers=ChromeHeadless
+cd backend;  C:\php85\php.exe artisan test          # needs an empty database named gesgym_test
 ```
-
-Each API test file creates its own temporary database and drops it afterwards, so they can
-run at the same time.
 
 ## Structure
 
 ```
-src/app/core/        services, guards and models shared by all pages
-src/app/core/i18n/   English and Arabic texts (en.ts, ar.ts), dates and API errors
-src/app/shared/      Kilo the mascot, empty states, success messages and WhatsApp buttons
-src/app/shared/data-table/  table with search, filters, groups, cards and CSV export (see payments/)
-src/app/auth/        login page
-src/app/account/     change password
-src/app/dashboard/   figures and income charts, the first page after signing in
-src/app/reports/     daily report, made for printing
-src/app/layout/      header and menu around the signed-in pages
-src/app/members/     member list, form and details (subscriptions, payments)
-src/app/follow-up/   memberships to renew and unpaid balances, with WhatsApp reminders
-src/app/plans/       subscription plans
-src/app/payments/    payments of a period, and the form that records one
-src/app/receipts/    receipts that open in WhatsApp (names and texts are in core/i18n)
-backend/public/      web root: index.php declares the routes
-backend/src/         application code
-backend/database/    migrations, applied in order by setup-database.php
-backend/bin/         command-line scripts
-backend/storage/     sessions, and backups unless another folder is set
+frontend/src/app/
+  core/       auth, interceptors, i18n (en.ts, ar.ts) and layout
+  shared/     what several features use: data-table, forms, payments, whatsapp, kilo, utils
+  features/   account, dashboard, follow-up, members, payments, plans, reports
+backend/
+  app/Http/Controllers/Api, Requests, Resources
+  app/Models, Policies, Services
+  app/Console/Commands   gym:create-user, gym:backup, gym:restore
+  lang/                  English and Arabic validation messages
+deploy/apache.conf       the live site
 ```
 
-Only `backend/public` may be reachable from the web.
+Each feature has its routes, pages, API file, store and types. Components display, stores hold the
+state, and API files make the HTTP calls. Features never import from each other: what two of them need
+goes to `shared/`.
 
 ## API
 
-All bodies are JSON. Errors look like `{ "error": { "code": "...", "message": "...", "fields": { }, "params": { } } }`.
+Answers look like `{ "data": ... }`, and lists add `meta.total`. Errors look like
+`{ "message": "...", "code"?, "params"?, "errors"? }`, where `errors` (status 422) holds the messages for
+each form field. Without a login the status is 401.
 
-| Method | Path                | Body                  | Result                          |
-| ------ | ------------------- | --------------------- | ------------------------------- |
-| GET    | `/api/auth/session` |                       | `{ "user": User or null }`      |
-| POST   | `/api/auth/login`   | `{ email, password }` | `{ "user": User }`, 401 or 429  |
-| POST   | `/api/auth/logout`  | `{}`                  | `{ "user": null }`              |
-| POST   | `/api/auth/password`| `{ current_password, new_password }` | `{ "user": User }`, 403 or 429. Signs out the user's other browsers |
+| Method            | Path                               | Body or query                                               |
+| ----------------- | ---------------------------------- | ----------------------------------------------------------- |
+| GET               | `/sanctum/csrf-cookie`             | before the login                                            |
+| POST              | `/api/login`, `/api/logout`        | `email, password`                                           |
+| GET               | `/api/user`                        |                                                             |
+| PUT               | `/api/user/password`               | `current_password, new_password`                            |
+| GET               | `/api/members`                     | `search, membership, sort, page, per_page`                  |
+| GET               | `/api/members/export`              | the same without pages, and `lang`                          |
+| POST              | `/api/members`                     | `name, phone, email?, birth_date?, notes?`                  |
+| GET, PUT, DELETE  | `/api/members/{id}`                | PUT: same as POST                                           |
+| POST              | `/api/members/{id}/subscriptions`  | `plan_id, starts_on`                                        |
+| DELETE            | `/api/subscriptions/{id}`          |                                                             |
+| GET, POST         | `/api/plans`                       | `name, price, currency, duration_count, duration_unit, is_active` |
+| PUT, DELETE       | `/api/plans/{id}`                  | PUT: same as POST                                           |
+| GET               | `/api/payments`                    | `from, to, search, plan_id, method, recorded_by, sort, page, per_page` |
+| GET               | `/api/payments/export`             | the same without pages, and `lang`                          |
+| POST              | `/api/subscriptions/{id}/payments` | `amount, currency, exchange_rate?, method, paid_on`         |
+| DELETE            | `/api/payments/{id}`               |                                                             |
+| GET               | `/api/follow-up`                   | `days` (1 to 90)                                            |
+| GET               | `/api/dashboard`                   |                                                             |
+| GET               | `/api/reports/daily`               | `date`                                                      |
 
-Everything below needs a signed-in user (401 otherwise). Writes, including DELETE, must be
-sent as `application/json`. They return `{ "id": number }`. Dates are `YYYY-MM-DD`.
+`sort=name` sorts upwards and `sort=-name` downwards. Dates are `YYYY-MM-DD`.
 
-| Method      | Path                              | Body or query                                                 |
-| ----------- | --------------------------------- | ------------------------------------------------------------- |
-| GET         | `/api/members`                    | all members, with their membership                            |
-| POST        | `/api/members`                    | `name, phone, email?, birth_date?, notes?`                    |
-| GET         | `/api/members/{id}`               | includes subscriptions and payments                           |
-| PUT, DELETE | `/api/members/{id}`               | PUT: same as POST                                             |
-| POST        | `/api/members/{id}/subscriptions` | `plan_id, starts_on`                                          |
-| DELETE      | `/api/subscriptions/{id}`         |                                                               |
-| GET, POST   | `/api/plans`                      | `name, price, currency, duration_count, duration_unit, is_active`       |
-| PUT, DELETE | `/api/plans/{id}`                 | PUT: same as POST                                             |
-| GET         | `/api/payments`                   | `?from=&to=`                                                  |
-| POST        | `/api/subscriptions/{id}/payments`| `amount, currency, exchange_rate?, method, paid_on`           |
-| DELETE      | `/api/payments/{id}`              |                                                               |
+- A payment can never be larger than the debt. It may use the other currency: send `exchange_rate` in LBP
+  per USD. Totals never mix the two currencies.
+- Records with history cannot be deleted (409): members with subscriptions, plans in use and
+  subscriptions with payments.
 
-Amounts are in `USD` or `LBP` (whole pounds). A payment may use the other currency: send
-`exchange_rate` in LBP per USD, and the converted value is taken off the debt.
+## Backups
 
-`GET /api/follow-up?days=7` lists memberships ending within `days` (1 to 90), those that ended
-in the last 30 days without a renewal, and members with unpaid balances. Day passes are left
-out of the first two.
+Set `BACKUP_DIR` in `backend/.env` to a USB drive or a synced folder: a copy on the same disk is lost with
+it. Then run this once, from the project folder:
 
-`GET /api/dashboard` returns the figures of the first page. `GET /api/reports/daily?date=` returns
-one day: payments with totals per method, new subscriptions and new members.
+```powershell
+powershell -ExecutionPolicy Bypass -File backend\bin\schedule-backup.ps1
+```
 
-Records with history cannot be deleted (409): members with subscriptions, plans in use and
-subscriptions with payments.
+It saves the database every hour while you are signed in to Windows and MySQL is running. There is one
+file per day, and the newest 90 are kept. The dashboard warns when the last one is more than 3 days old.
+The files hold members' names and phone numbers, so keep them private.
 
-## Hosting on Apache
+```powershell
+cd backend
+C:\php85\php.exe artisan gym:backup                                             # right away
+C:\php85\php.exe artisan gym:restore D:/GesGym-backups/gesgym-2026-12-31.sql.gz
+```
 
-Run `npm run build`, then use `backend/apache-vhost.example.conf`. Use HTTPS on a public server.
+Restoring asks first, and saves the current data to a file ending in `-before-restore-<time>`. Everyone
+has to sign in again afterwards.
+
+## The live site
+
+`deploy/apache.conf` serves both apps at https://localhost:8443 on this computer, with the Apache of XAMPP
+and PHP 8.5. The Apache you start in the XAMPP window is not affected.
+
+1. Update Microsoft's runtime, once. Windows asks for an administrator. Without it, Apache says that
+   `VCRUNTIME140.dll` is not compatible.
+
+   ```powershell
+   winget install Microsoft.VCRedist.2015+.x64
+   ```
+
+2. In `backend/.env` set:
+
+   ```
+   APP_ENV=production
+   APP_DEBUG=false
+   APP_URL=https://localhost:8443
+   SESSION_SECURE_COOKIE=true
+   SANCTUM_STATEFUL_DOMAINS=localhost:8443
+   ```
+
+3. Make the certificate, once. Browsers warn about it, because nobody else vouches for it.
+
+   ```powershell
+   C:\xampp\apache\bin\openssl.exe req -x509 -newkey rsa:2048 -nodes -days 825 -config C:\xampp\apache\conf\openssl.cnf -subj "/CN=localhost" -addext "subjectAltName=DNS:localhost" -keyout deploy\run\server.key -out deploy\run\server.crt
+   ```
+
+4. Build and start, also after every update of the code:
+
+   ```powershell
+   cd backend
+   C:\php85\php.exe C:\php85\composer.phar install --no-dev --optimize-autoloader
+   C:\php85\php.exe artisan migrate --force
+   C:\php85\php.exe artisan optimize        # run it again after changing .env
+   cd ..\frontend; npm ci; npm run build; cd ..
+   C:\xampp\apache\bin\httpd.exe -f D:/ali/Old/angular/GesGym/deploy/apache.conf
+   ```
+
+For development afterwards, set `.env` back, then run `composer install` and `artisan optimize:clear`.
+
+To let other devices in, use a real domain with a certificate they trust, and change `ADDRESS` and the
+certificate in `deploy/apache.conf` and the addresses in `backend/.env`.

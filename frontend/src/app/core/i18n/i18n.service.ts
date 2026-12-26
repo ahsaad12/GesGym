@@ -2,13 +2,21 @@ import { DOCUMENT } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Injectable, computed, effect, inject, signal } from '@angular/core';
 
-import { Currency, formatMoney } from '../money';
+import { ApiError } from '@shared/api/api.types';
+import { Currency, formatMoney } from '@shared/utils/money';
 import { ar } from './ar';
 import { ErrorParams, en } from './en';
 
 export type Language = 'en' | 'ar';
 
 const STORAGE_KEY = 'gesgym_language';
+
+/** For answers without a code of their own. */
+const CODES: Record<number, string> = {
+  401: 'sign_in_required',
+  403: 'not_allowed',
+  404: 'not_found',
+};
 
 const dayFormats: Record<Language, Intl.DateTimeFormat> = {
   en: new Intl.DateTimeFormat('en-US', { day: 'numeric', month: 'short', year: 'numeric' }),
@@ -60,18 +68,14 @@ export class I18nService {
   /** Explains a failed request. */
   error(error: unknown): string {
     const texts = this.texts();
-    if (!(error instanceof HttpErrorResponse) || !error.error?.error) return texts.unreachable;
-
-    const { code, fields, params } = error.error.error as {
-      code: string;
-      fields?: Record<string, string>;
-      params?: ErrorParams;
-    };
-    if (fields) {
-      const names: Record<string, string> = texts.fields;
-      const list = Object.keys(fields).map((field) => names[field] ?? field);
-      return texts.invalidFields(list.join(this.language() === 'ar' ? '، ' : ', '));
+    // 502 and 504 come from the web server when it cannot reach the API.
+    if (!(error instanceof HttpErrorResponse) || [0, 502, 503, 504].includes(error.status)) {
+      return texts.unreachable;
     }
+
+    const { code = CODES[error.status], params, errors } = (error.error ?? {}) as Partial<ApiError>;
+    // Laravel wrote these in the language of the page.
+    if (errors) return Object.values(errors).flat().join(' ');
     const messages: Record<string, (params: ErrorParams) => string> = texts.errors;
     if (!messages[code]) return texts.unexpected;
     const money =

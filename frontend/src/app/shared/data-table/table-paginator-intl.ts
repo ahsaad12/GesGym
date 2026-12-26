@@ -1,7 +1,7 @@
 import { Injectable, effect, inject } from '@angular/core';
 import { MatPaginatorIntl } from '@angular/material/paginator';
 
-import { I18nService } from '../../core/i18n/i18n.service';
+import { I18nService } from '@core/i18n/i18n.service';
 
 /** The paginator's texts, which follow the language of the app. */
 @Injectable()
