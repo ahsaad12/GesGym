@@ -71,7 +71,7 @@ class Subscription extends Model
     protected function forDisplay(Builder $query): void
     {
         $query->with(['plan', 'coach'])->withCount('classes')->withSum('payments', 'amount')
-            ->latest('starts_on')->latest('id');
+            ->latest('subscriptions.starts_on')->latest('subscriptions.id');
     }
 
     /** Running today or later. */
@@ -86,6 +86,18 @@ class Subscription extends Model
     {
         $today = today()->toDateString();
         $query->where('starts_on', '<=', $today)->where('ends_on', '>=', $today);
+    }
+
+    /** Follows status(). */
+    #[Scope]
+    protected function withStatus(Builder $query, string $status): void
+    {
+        $today = today()->toDateString();
+        match ($status) {
+            'upcoming' => $query->where('subscriptions.starts_on', '>', $today),
+            'expired' => $query->where('subscriptions.ends_on', '<', $today),
+            'active' => $query->current(),
+        };
     }
 
     public function status(): string

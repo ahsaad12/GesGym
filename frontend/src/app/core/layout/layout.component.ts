@@ -31,6 +31,11 @@ const links: { path: string; title: TitleKey; icon: string; roles?: Role[] }[] =
     icon: 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20a6.5 6.5 0 0 1 13 0M16 4.3a3.5 3.5 0 0 1 0 6.4M18 14a6.5 6.5 0 0 1 3.5 6',
   },
   {
+    path: '/subscriptions',
+    title: 'subscriptions',
+    icon: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M8 15l2.5 2 5-4',
+  },
+  {
     path: '/private-classes',
     title: 'privateClasses',
     icon: privateClassesIcon,

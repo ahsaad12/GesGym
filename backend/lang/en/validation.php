@@ -170,6 +170,7 @@ return [
     'uuid' => 'The :attribute field must be a valid UUID.',
 
     'fits_bcrypt' => 'The :attribute is too long.',
+    'price_below_paid' => 'The price cannot be less than what was already paid.',
     'amount' => 'The :attribute must be a number that is not below zero.',
     'amount_above_zero' => 'The :attribute must be a number above zero.',
     'amount_decimals' => 'The :attribute can have two decimals at most.',
@@ -223,6 +224,7 @@ return [
         'duration_unit' => 'duration',
         'method' => 'method',
         'starts_on' => 'first day',
+        'ends_on' => 'last day',
         'coach_id' => 'coach',
         'class_count' => 'number of classes',
         'held_on' => 'date',

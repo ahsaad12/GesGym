@@ -1,0 +1,46 @@
+@let t = i18n.texts();
+
+<h1>{{ t.titles.editSubscription }}</h1>
+
+@if (store.error()) {
+  <p class="error" role="alert">{{ i18n.error(store.error()) }}</p>
+}
+@if (store.isLoading() && !store.subscription()) {
+  <p role="status">{{ t.table.loading }}</p>
+}
+
+@if (store.subscription(); as subscription) {
+  <p>
+    <a [routerLink]="['/members', subscription.member_id]"><bdi>{{ subscription.member_name }}</bdi></a><br />
+    {{ t.plan }}: <strong><bdi>{{ subscription.plan_name }}</bdi></strong><br />
+    {{ t.alreadyPaid }}: <strong>{{ subscription.paid | money: subscription.currency }}</strong>
+  </p>
+  <app-private-classes [subscription]="subscription" />
+
+  <form class="stacked" [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <label for="starts">{{ t.firstDay }}</label>
+    <input id="starts" type="date" formControlName="starts_on" />
+    <app-field-error [control]="form.controls.starts_on" [message]="t.enterDate" />
+
+    <label for="ends">{{ t.lastDay }}</label>
+    <input id="ends" type="date" formControlName="ends_on" />
+    <app-field-error [control]="form.controls.ends_on" [message]="t.enterDate" />
+
+    <label for="price">{{ t.price }} ({{ subscription.currency }})</label>
+    <input
+      id="price"
+      type="number"
+      min="0"
+      [step]="subscription.currency === 'LBP' ? 1 : 0.01"
+      formControlName="price"
+      aria-describedby="price-hint"
+    />
+    <app-field-error [control]="form.controls.price" [message]="priceMessage()" />
+    <p id="price-hint">{{ t.subscriptionPriceHint }}</p>
+
+    <div class="actions">
+      <button type="submit" [disabled]="store.busy()">{{ t.save }}</button>
+      <a [routerLink]="back()">{{ t.cancel }}</a>
+    </div>
+  </form>
+}

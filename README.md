@@ -89,7 +89,7 @@ frontend/src/app/
   core/       auth, interceptors, i18n (en.ts, ar.ts) and layout
   shared/     what several features use: data-table, forms, payments, whatsapp, kilo, utils
   features/   account, dashboard, follow-up, members, membership (for clients), payments, plans,
-              private-classes, reports, users
+              private-classes, reports, subscriptions, users
 backend/
   app/Http/Controllers/Api, Requests, Resources
   app/Models, Policies, Services
@@ -120,7 +120,8 @@ without the right role 403.
 | POST              | `/api/members`                     | `name, phone, email?, birth_date?, notes?`                  |
 | GET, PUT, DELETE  | `/api/members/{id}`                | PUT: same as POST                                           |
 | POST              | `/api/members/{id}/subscriptions`  | `plan_id, starts_on`, and `coach_id` for private classes     |
-| DELETE            | `/api/subscriptions/{id}`          |                                                             |
+| GET               | `/api/subscriptions`               | `search, status, plan_id, payment, sort, page, per_page`    |
+| GET, PUT, DELETE  | `/api/subscriptions/{id}`          | PUT: `starts_on, ends_on, price`                            |
 | GET, POST         | `/api/plans`                       | `name, price, currency, duration_count, duration_unit, class_count?, is_active` |
 | PUT, DELETE       | `/api/plans/{id}`                  | PUT: same as POST                                           |
 | GET               | `/api/payments`                    | `from, to, search, plan_id, method, recorded_by, sort, page, per_page` |
@@ -144,6 +145,8 @@ without the right role 403.
 
 - A payment can never be larger than the debt. It may use the other currency: send `exchange_rate` in LBP
   per USD. Totals never mix the two currencies.
+- The price of a subscription can change, but never below what was paid. The dates of a package always
+  include the classes already given.
 - Records with history cannot be deleted (409): members with subscriptions, plans in use and
   subscriptions with payments or classes, and users who recorded something or have private clients.
 

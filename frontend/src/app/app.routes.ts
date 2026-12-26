@@ -59,6 +59,14 @@ export const routes: Routes = [
           import('./features/reports/reports.routes').then((m) => m.reportsRoutes),
       },
       {
+        path: 'subscriptions',
+        canActivate: [roleGuard('admin')],
+        loadChildren: () =>
+          import('./features/subscriptions/subscriptions.routes').then(
+            (m) => m.subscriptionsRoutes,
+          ),
+      },
+      {
         path: 'private-classes',
         canActivate: [roleGuard('admin', 'coach')],
         loadChildren: () =>

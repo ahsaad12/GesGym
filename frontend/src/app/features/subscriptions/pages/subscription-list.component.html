@@ -1,0 +1,18 @@
+@let t = i18n.texts();
+
+<h1>{{ t.titles.subscriptions }}</h1>
+
+@if (store.isEmpty()) {
+  <app-empty-state [title]="t.noSubscriptions" [hint]="t.noSubscriptionsHint" />
+} @else {
+  <app-data-table
+    [label]="t.titles.subscriptions"
+    [columns]="columns()"
+    [data]="store.subscriptions()"
+    [getRowId]="subscriptionId"
+    [isLoading]="store.isLoading()"
+    [error]="store.error() ? i18n.error(store.error()) : null"
+    [server]="server()"
+    [enableCards]="true"
+  />
+}

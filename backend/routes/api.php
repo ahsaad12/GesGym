@@ -26,7 +26,7 @@ Route::middleware(['auth:sanctum', EnsureAccountIsReady::class])->group(function
     Route::apiResource('plans', PlanController::class)->except('show');
 
     Route::post('/members/{member}/subscriptions', [SubscriptionController::class, 'store']);
-    Route::delete('/subscriptions/{subscription}', [SubscriptionController::class, 'destroy']);
+    Route::apiResource('subscriptions', SubscriptionController::class)->except('store');
 
     // A package is a subscription with private classes. AppServiceProvider finds it.
     Route::get('/coaches', [PackageController::class, 'coaches']);

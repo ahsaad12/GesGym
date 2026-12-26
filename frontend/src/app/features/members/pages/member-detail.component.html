@@ -103,16 +103,23 @@
                 }
                 <app-private-classes [subscription]="subscription" />
               </td>
-              <td>
-                {{ i18n.day(subscription.starts_on) }} –
-                {{ i18n.day(subscription.ends_on) }}
+              <td class="dates">
+                <span>{{ i18n.day(subscription.starts_on) }} –</span>&ngsp;
+                <span>{{ i18n.day(subscription.ends_on) }}</span>
               </td>
               <td>
                 <app-subscription-status [subscription]="subscription" />
               </td>
               <td class="number">{{ subscription.price | money: subscription.currency }}</td>
               <td class="number">{{ amountDue(subscription) | money: subscription.currency }}</td>
-              <td class="row-actions">
+              <td class="row-actions several">
+                <a
+                  class="button secondary"
+                  [routerLink]="['/subscriptions', subscription.id, 'edit']"
+                  [queryParams]="{ from: 'member' }"
+                  [attr.aria-label]="t.edit + ' ' + subscription.plan_name"
+                  >{{ t.edit }}</a
+                >
                 @if (amountDue(subscription) > 0) {
                   <button type="button" class="secondary" (click)="paying.set(subscription)">
                     {{ t.recordPayment }}

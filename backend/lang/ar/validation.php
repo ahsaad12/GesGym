@@ -32,6 +32,7 @@ return [
     'exists' => 'قيمة :attribute غير موجودة.',
 
     'fits_bcrypt' => ':attribute طويلة جدًا.',
+    'price_below_paid' => 'لا يمكن أن يقل السعر عن المبلغ المدفوع.',
     'amount' => 'يجب أن يكون :attribute رقمًا لا يقل عن صفر.',
     'amount_above_zero' => 'يجب أن يكون :attribute رقمًا أكبر من صفر.',
     'amount_decimals' => 'يجب ألا يزيد :attribute عن منزلتين عشريتين.',
@@ -57,6 +58,7 @@ return [
         'duration_unit' => 'المدة',
         'method' => 'طريقة الدفع',
         'starts_on' => 'أول يوم',
+        'ends_on' => 'آخر يوم',
         'coach_id' => 'المدرّب',
         'class_count' => 'عدد الحصص',
         'held_on' => 'التاريخ',

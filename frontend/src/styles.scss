@@ -347,6 +347,28 @@ tbody tr:hover {
   }
 }
 
+/* Two dates share a line only where there is room. */
+.dates {
+  white-space: normal;
+
+  span {
+    white-space: nowrap;
+  }
+}
+
+/* Buttons go on a second line instead of out of view. */
+.several {
+  min-width: 11rem;
+  white-space: normal;
+
+  button,
+  .button {
+    display: inline-block;
+    margin-block: 0.15rem;
+    white-space: nowrap;
+  }
+}
+
 /* Read by screen readers only. */
 .hidden {
   position: absolute;
