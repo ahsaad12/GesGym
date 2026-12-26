@@ -1,6 +1,17 @@
 @let t = i18n.texts();
 
-<h1>{{ t.titles.payments }}</h1>
+<div class="toolbar">
+  <h1>{{ t.titles.payments }}</h1>
+  @if (!adding()) {
+    <button type="button" (click)="adding.set(true)">{{ t.addPayment }}</button>
+  }
+</div>
+
+@if (adding()) {
+  <section class="panel">
+    <app-add-payment (saved)="paymentAdded()" (cancelled)="adding.set(false)" />
+  </section>
+}
 
 <div class="inline">
   <label>

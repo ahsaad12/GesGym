@@ -92,6 +92,11 @@ export const ar: Texts = {
   },
   forSale: 'معروضة للبيع',
 
+  addPayment: 'إضافة دفعة',
+  chooseMember: 'اختر عضوًا',
+  subscription: 'الاشتراك',
+  addPaymentHint:
+    'تظهر هنا أسماء الأعضاء الذين عليهم مبالغ مستحقة فقط. لغيرهم، أضف اشتراكًا من صفحة العضو أولًا.',
   recordPayment: 'تسجيل دفعة',
   paymentFor: (plan) => `دفعة عن ${plan}`,
   savePayment: 'حفظ الدفعة',

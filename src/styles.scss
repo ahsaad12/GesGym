@@ -188,6 +188,30 @@ select {
   }
 }
 
+/* A form that opens on top of a page's own content. */
+.panel {
+  margin-bottom: 1.5rem;
+  padding: 1.25rem;
+  background: #fff;
+  border: 2px solid var(--ink);
+  border-radius: 1rem;
+
+  h2 {
+    margin-top: 0;
+  }
+
+  /* Long names in a list must not widen the panel. */
+  label,
+  select {
+    max-width: 100%;
+  }
+
+  app-payment-form {
+    display: block;
+    margin-top: 1rem;
+  }
+}
+
 /* Wide tables scroll inside their own box on phones. */
 .table {
   position: relative; /* keeps .hidden headings inside the scroll box */

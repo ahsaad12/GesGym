@@ -1,0 +1,53 @@
+@let t = i18n.texts();
+
+<h2>{{ t.addPayment }}</h2>
+
+@if (error()) {
+  <p class="error" role="alert">{{ error() }}</p>
+}
+
+@if (debtors(); as debtors) {
+  @if (debtors.length) {
+    <p>{{ t.addPaymentHint }}</p>
+    <div class="inline">
+      <label>
+        {{ t.titles.member }}
+        <select #member id="debtor" (change)="chooseMember(+member.value)">
+          <option value="" disabled selected>{{ t.chooseMember }}</option>
+          @for (debtor of debtors; track debtor.id) {
+            <option [value]="debtor.id">{{ debtor.name }} ({{ debtor.balance | balance }})</option>
+          }
+        </select>
+      </label>
+      @if (unpaid().length > 1) {
+        <label>
+          {{ t.subscription }}
+          <select #choice id="debt" (change)="chooseSubscription(+choice.value)">
+            @for (item of unpaid(); track item.id) {
+              <option [value]="item.id" [selected]="item.id === subscription()?.id">
+                {{ item.plan_name }}, {{ i18n.day(item.starts_on) }} ({{
+                  amountDue(item) | money: item.currency
+                }})
+              </option>
+            }
+          </select>
+        </label>
+      }
+      @if (!subscription()) {
+        <button type="button" class="secondary" (click)="cancelled.emit()">{{ t.cancel }}</button>
+      }
+    </div>
+  } @else {
+    <p>{{ t.noneUnpaid }} {{ t.addPaymentHint }}</p>
+    <button type="button" class="secondary" (click)="cancelled.emit()">{{ t.cancel }}</button>
+  }
+}
+
+@if (subscription(); as subscription) {
+  <app-payment-form
+    [subscription]="subscription"
+    [lastRate]="details()?.last_exchange_rate ?? null"
+    (saved)="saved.emit()"
+    (cancelled)="cancelled.emit()"
+  />
+}

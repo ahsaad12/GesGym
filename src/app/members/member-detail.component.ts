@@ -5,18 +5,19 @@ import { Observable } from 'rxjs';
 
 import { I18nService } from '../core/i18n/i18n.service';
 import { dayAfter, daysBetween, today } from '../core/dates';
-import { Member, Subscription } from '../core/models/member';
-import { Payment, PaymentMethod } from '../core/models/payment';
+import { Member, Subscription, amountDue } from '../core/models/member';
+import { Payment } from '../core/models/payment';
 import { Plan } from '../core/models/plan';
-import { Balance, BalancePipe, Currency, MoneyPipe, coverAmount, formatMoney } from '../core/money';
+import { Balance, BalancePipe, MoneyPipe, formatMoney } from '../core/money';
 import { MemberService } from '../core/services/member.service';
 import { PaymentService } from '../core/services/payment.service';
 import { PlanService } from '../core/services/plan.service';
+import { PaymentFormComponent } from '../payments/payment-form.component';
 import { CheerService } from '../shared/cheer.service';
 
 @Component({
   selector: 'app-member-detail',
-  imports: [BalancePipe, MoneyPipe, ReactiveFormsModule, RouterLink],
+  imports: [BalancePipe, MoneyPipe, PaymentFormComponent, ReactiveFormsModule, RouterLink],
   templateUrl: './member-detail.component.html',
 })
 export class MemberDetailComponent implements OnInit {
@@ -37,34 +38,22 @@ export class MemberDetailComponent implements OnInit {
   readonly error = signal('');
   readonly balance = computed(() => {
     const total: Balance = { USD: 0, LBP: 0 };
-    for (const s of this.member()?.subscriptions ?? []) total[s.currency] += this.due(s);
+    for (const s of this.member()?.subscriptions ?? []) total[s.currency] += amountDue(s);
     return total;
   });
-  private lastRate: number | null = null;
+  readonly lastRate = signal<number | null>(null);
+  readonly amountDue = amountDue;
 
   readonly subscriptionForm = this.fb.group({
     plan_id: [0, Validators.min(1)],
     starts_on: [today(), Validators.required],
   });
-  readonly paymentForm = this.fb.group({
-    currency: this.fb.control<Currency>('USD'),
-    exchange_rate: this.fb.control<number | null>(null, [Validators.min(1), Validators.max(1e6)]),
-    amount: this.fb.control<number | null>(null, [Validators.required, Validators.min(0.01)]),
-    method: this.fb.control<PaymentMethod>('cash'),
-    paid_on: [today(), Validators.required],
-  });
-
   ngOnInit(): void {
     this.load();
     this.plans.list().subscribe({
       next: (plans) => this.plansForSale.set(plans.filter((plan) => plan.is_active)),
       error: (error: unknown) => this.error.set(this.i18n.error(error)),
     });
-  }
-
-  due(subscription: Subscription): number {
-    // Rounding removes floating point noise such as 20.049999999999997.
-    return Math.round((subscription.price - subscription.paid) * 100) / 100;
   }
 
   /** Days left including today, and the share of the subscription they make up. */
@@ -81,36 +70,6 @@ export class MemberDetailComponent implements OnInit {
     });
   }
 
-  openPayment(subscription: Subscription): void {
-    this.paying.set(subscription);
-    this.paymentForm.reset({
-      currency: subscription.currency,
-      exchange_rate: this.lastRate,
-      amount: this.due(subscription),
-      method: 'cash',
-      paid_on: today(),
-    });
-  }
-
-  needsRate(subscription: Subscription): boolean {
-    return this.paymentForm.getRawValue().currency !== subscription.currency;
-  }
-
-  canPay(subscription: Subscription): boolean {
-    const hasRate = !!this.paymentForm.getRawValue().exchange_rate;
-    return this.paymentForm.valid && (hasRate || !this.needsRate(subscription));
-  }
-
-  /** Suggests the full debt again after the currency or the rate changed. */
-  suggestAmount(subscription: Subscription): void {
-    const { currency, exchange_rate } = this.paymentForm.getRawValue();
-    const amount =
-      this.needsRate(subscription) && !exchange_rate
-        ? null
-        : coverAmount(this.due(subscription), subscription.currency, currency, exchange_rate ?? 0);
-    this.paymentForm.controls.amount.setValue(amount);
-  }
-
   /** What a converted payment was worth, or nothing when no conversion was needed. */
   conversion(payment: Payment): string {
     if (!payment.exchange_rate) return '';
@@ -122,20 +81,9 @@ export class MemberDetailComponent implements OnInit {
       );
   }
 
-  pay(subscription: Subscription): void {
-    const values = this.paymentForm.getRawValue();
-    if (values.amount === null || !this.canPay(subscription)) return;
-    this.run(
-      this.payments.create(subscription.id, {
-        ...values,
-        amount: values.amount,
-        exchange_rate: this.needsRate(subscription) ? values.exchange_rate : null,
-      }),
-      () => {
-        this.cheer.show('payment');
-        this.load();
-      },
-    );
+  paid(): void {
+    this.paying.set(null);
+    this.load();
   }
 
   deleteSubscription(subscription: Subscription): void {
@@ -178,7 +126,7 @@ export class MemberDetailComponent implements OnInit {
   private load(): void {
     this.members.get(this.id()).subscribe({
       next: ({ member, last_exchange_rate }) => {
-        this.lastRate = last_exchange_rate;
+        this.lastRate.set(last_exchange_rate);
         this.member.set(member);
         this.subscriptionForm.reset({ plan_id: 0, starts_on: this.nextStart(member) });
       },

@@ -8,11 +8,12 @@ import { PaymentList } from '../core/models/payment';
 import { BalancePipe, MoneyPipe } from '../core/money';
 import { PaymentService } from '../core/services/payment.service';
 import { EmptyStateComponent } from '../shared/empty-state.component';
+import { AddPaymentComponent } from './add-payment.component';
 
 /** Payments of a period, by default this month so far. */
 @Component({
   selector: 'app-payments',
-  imports: [BalancePipe, EmptyStateComponent, MoneyPipe, RouterLink],
+  imports: [AddPaymentComponent, BalancePipe, EmptyStateComponent, MoneyPipe, RouterLink],
   templateUrl: './payments.component.html',
 })
 export class PaymentsComponent {
@@ -24,8 +25,14 @@ export class PaymentsComponent {
   readonly to = signal(today());
   readonly result = signal<PaymentList | null>(null);
   readonly error = signal('');
+  readonly adding = signal(false);
 
   constructor() {
+    this.load();
+  }
+
+  paymentAdded(): void {
+    this.adding.set(false);
     this.load();
   }
 

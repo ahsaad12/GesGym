@@ -80,6 +80,11 @@ export const en = {
   duration: (count: number, unit: 'day' | 'month') => `${count} ${unit}${count === 1 ? '' : 's'}`,
   forSale: 'For sale',
 
+  addPayment: 'Add payment',
+  chooseMember: 'Choose a member',
+  subscription: 'Subscription',
+  addPaymentHint:
+    'Only members who owe money are listed. For anyone else, add a subscription on their page first.',
   recordPayment: 'Record payment',
   paymentFor: (plan: string) => `Payment for ${plan}`,
   savePayment: 'Save payment',

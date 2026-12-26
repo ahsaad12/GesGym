@@ -31,6 +31,12 @@ export interface Subscription {
   status: 'upcoming' | 'active' | 'expired';
 }
 
+/** What is still owed for a subscription. */
+export function amountDue(subscription: Subscription): number {
+  // Rounding removes floating point noise such as 20.049999999999997.
+  return Math.round((subscription.price - subscription.paid) * 100) / 100;
+}
+
 export interface Member extends MemberInput {
   id: number;
   subscriptions: Subscription[];
