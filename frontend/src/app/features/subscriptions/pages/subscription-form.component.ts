@@ -37,7 +37,7 @@ export class SubscriptionFormComponent {
   private readonly router = inject(Router);
 
   readonly id = input.required({ transform: numberAttribute });
-  /** "member" when opened from the page of the member, where it then returns to. */
+  /** Where it was opened and returns to: "member" for their page, "members" for the list. */
   readonly from = input<string>();
 
   readonly form = inject(NonNullableFormBuilder).group({
@@ -47,6 +47,7 @@ export class SubscriptionFormComponent {
   });
   readonly back = computed(() => {
     const subscription = this.store.subscription();
+    if (this.from() === 'members') return ['/members'];
     return this.from() === 'member' && subscription
       ? ['/members', subscription.member_id]
       : ['/subscriptions'];

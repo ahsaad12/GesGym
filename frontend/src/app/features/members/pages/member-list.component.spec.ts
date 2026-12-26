@@ -24,6 +24,7 @@ describe('MemberListComponent', () => {
     membership,
     plans: membership === 'active' ? ['Monthly', 'حصص خاصة'] : [],
     ends_on: membership === 'none' ? null : '2026-12-31',
+    subscription_ids: { active: [5, 6], upcoming: [7], expired: [8], none: [] }[membership],
   });
   const table = () =>
     fixture.debugElement.query(By.directive(DataTableComponent))
@@ -66,6 +67,16 @@ describe('MemberListComponent', () => {
     const link = page.querySelector('tbody .row-actions a')!;
     expect(link.getAttribute('href')).toBe('/members/1/edit');
     expect(link.getAttribute('aria-label')).toBe('Edit Sara');
+  });
+
+  it('leads to the subscription, or to the member when there are several', () => {
+    answer([member(1, 'Sara', 'active'), member(2, 'Omar', 'expired'), member(3, 'Lina', 'none')]);
+    const links = [...page.querySelectorAll('tbody .row-actions a[aria-label^="Edit subscription"]')];
+    expect(links.map((link) => link.getAttribute('href'))).toEqual([
+      '/members/1',
+      '/subscriptions/8/edit?from=members',
+    ]);
+    expect(links[1].getAttribute('aria-label')).toBe('Edit subscription Omar');
   });
 
   it('lets the API search, filter, sort and page', () => {

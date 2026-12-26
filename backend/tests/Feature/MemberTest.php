@@ -147,4 +147,18 @@ class MemberTest extends TestCase
         $this->deleteJson("/api/members/$member->id")->assertNoContent();
         $this->assertModelMissing($member);
     }
+
+    public function test_lists_the_subscriptions_to_edit(): void
+    {
+        [$running, $ended] = Member::factory()->count(2)->sequence(['name' => 'A'], ['name' => 'B'])->create();
+        Member::factory()->create(['name' => 'C']);
+        $this->subscribe($running, $this->day('-60 days'), $this->day('-31 days'));
+        $now = $this->subscribe($running, $this->day('-1 day'), $this->day());
+        $next = $this->subscribe($running, $this->day('+1 day'), $this->day('+9 days'));
+        $last = $this->subscribe($ended, $this->day('-30 days'), $this->day('-1 day'));
+        $this->subscribe($ended, $this->day('-90 days'), $this->day('-60 days'));
+
+        $this->getJson('/api/members')->assertOk()
+            ->assertJsonPath('data.*.subscription_ids', [[$now->id, $next->id], [$last->id], []]);
+    }
 }

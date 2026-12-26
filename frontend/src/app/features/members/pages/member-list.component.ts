@@ -28,6 +28,34 @@ export class PlanNamesComponent {
   readonly names = input.required<string[]>();
 }
 
+/** Edits a member or their subscription. */
+@Component({
+  selector: 'app-member-actions',
+  imports: [EditMemberLinkComponent, RouterLink],
+  template: `
+    <app-edit-member-link [id]="member().id" [name]="member().name" />
+    @if (member().subscription_ids.length) {
+      <a
+        class="button secondary"
+        [routerLink]="link()"
+        [queryParams]="isOne() ? { from: 'members' } : {}"
+        [attr.aria-label]="i18n.texts().titles.editSubscription + ' ' + member().name"
+        >{{ i18n.texts().titles.editSubscription }}</a
+      >
+    }
+  `,
+})
+export class MemberActionsComponent {
+  readonly i18n = inject(I18nService);
+  readonly member = input.required<MemberSummary>();
+  readonly isOne = computed(() => this.member().subscription_ids.length === 1);
+  /** With several, the page of the member lets the admin choose. */
+  readonly link = computed(() => {
+    const { id, subscription_ids } = this.member();
+    return this.isOne() ? ['/subscriptions', subscription_ids[0], 'edit'] : ['/members', id];
+  });
+}
+
 const column = createDataTableColumnHelper<MemberSummary>();
 
 @Component({
@@ -106,11 +134,9 @@ export class MemberListComponent {
             column.display({
               id: 'actions',
               header: t.actions,
-              meta: { class: 'row-actions' },
+              meta: { class: 'row-actions several' },
               cell: ({ row: { original } }) =>
-                flexRenderComponent(EditMemberLinkComponent, {
-                  inputs: { id: original.id, name: original.name },
-                }),
+                flexRenderComponent(MemberActionsComponent, { inputs: { member: original } }),
             }),
           ]
         : []),

@@ -16,6 +16,8 @@ export interface MemberSummary {
   plans: string[];
   /** Last day of their latest subscription, or null if they never had one. */
   ends_on: string | null;
+  /** Those that have not ended, or else the latest one. */
+  subscription_ids: number[];
 }
 
 export interface MemberPage extends Page<MemberSummary> {

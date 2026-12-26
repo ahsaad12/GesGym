@@ -86,6 +86,7 @@ describe('subscriptions', () => {
   it('changes the dates and price, and returns to where it was opened', () => {
     for (const [from, target] of [
       ['member', ['/members', 7]],
+      ['members', ['/members']],
       [undefined, ['/subscriptions']],
     ] as const) {
       const navigate = jasmine.createSpy();

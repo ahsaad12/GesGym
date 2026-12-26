@@ -95,7 +95,7 @@ class MemberController extends Controller
     private function members(MemberListRequest $request): Builder
     {
         $query = Member::withMembership()
-            ->with('runningSubscriptions.plan')
+            ->with(['runningSubscriptions.plan', 'latestSubscription'])
             ->search($request->search())
             ->membership($request->validated('membership'));
         if ($planId = $request->validated('plan_id')) {

@@ -19,6 +19,7 @@ class MemberResource extends JsonResource
             'membership' => $this->membershipStatus(),
             'plans' => $this->planNames(),
             'ends_on' => $this->ends_on,
+            'subscription_ids' => $this->editableSubscriptionIds(),
         ];
     }
 }

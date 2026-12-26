@@ -46,6 +46,12 @@ class Member extends Model
         return $this->subscriptions()->notEnded()->oldest('starts_on')->oldest('id');
     }
 
+    /** @return HasOne<Subscription, $this> the one that ends last */
+    public function latestSubscription(): HasOne
+    {
+        return $this->hasOne(Subscription::class)->latestOfMany(['ends_on', 'id']);
+    }
+
     /** @return HasOne<User, $this> */
     public function user(): HasOne
     {
@@ -91,6 +97,17 @@ class Member extends Model
     public function planNames(): array
     {
         return $this->runningSubscriptions->pluck('plan.name')->unique()->values()->all();
+    }
+
+    /**
+     * Needs runningSubscriptions and latestSubscription.
+     *
+     * @return list<int> those that have not ended, or else the latest one
+     */
+    public function editableSubscriptionIds(): array
+    {
+        return $this->runningSubscriptions->pluck('id')->all()
+            ?: array_filter([$this->latestSubscription?->id]);
     }
 
     /** Needs the values of withMembership(). */
