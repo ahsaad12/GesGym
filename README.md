@@ -74,6 +74,7 @@ run at the same time.
 src/app/core/        services, guards and models shared by all pages
 src/app/core/i18n/   English and Arabic texts (en.ts, ar.ts), dates and API errors
 src/app/shared/      Kilo the mascot, empty states, success messages and WhatsApp buttons
+src/app/shared/data-table/  table with search, filters, groups, cards and CSV export (see payments/)
 src/app/auth/        login page
 src/app/account/     change password
 src/app/dashboard/   figures and income charts, the first page after signing in
@@ -109,7 +110,7 @@ sent as `application/json`. They return `{ "id": number }`. Dates are `YYYY-MM-D
 
 | Method      | Path                              | Body or query                                                 |
 | ----------- | --------------------------------- | ------------------------------------------------------------- |
-| GET         | `/api/members`                    | `?search=&page=`                                              |
+| GET         | `/api/members`                    | all members, with their membership                            |
 | POST        | `/api/members`                    | `name, phone, email?, birth_date?, notes?`                    |
 | GET         | `/api/members/{id}`               | includes subscriptions and payments                           |
 | PUT, DELETE | `/api/members/{id}`               | PUT: same as POST                                             |

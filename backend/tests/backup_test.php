@@ -53,7 +53,7 @@ testApi(static function (): void {
     check('and keeps what it replaced', count($saved) === 1 && run('restore-backup.php', $saved, "yes\n") === 0 && count($names()) === 3);
     $backup = new Backup(Config::load());
     check('safety copies never replace each other', count(array_unique([$backup->saveBeforeRestore(), $backup->saveBeforeRestore(), $backup->saveBeforeRestore()])) === 3);
-    check('the app works after a restore', $add('After')['status'] === 200 && call('GET', '/api/members')['body']['total'] === 4);
+    check('the app works after a restore', $add('After')['status'] === 200 && count(call('GET', '/api/members')['body']['items']) === 4);
 
     $connect()->exec("DROP DATABASE `$name`");
     check('a lost database can be restored', run('restore-backup.php', [$file($today)], "yes\n") === 0 && count($names()) === 2);

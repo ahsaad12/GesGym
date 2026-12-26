@@ -5,78 +5,19 @@
   <a class="button" routerLink="/members/new">{{ t.addMember }}</a>
 </div>
 
-<input
-  #box
-  type="search"
-  [attr.dir]="search() ? 'auto' : null"
-  [attr.aria-label]="t.searchMembers"
-  [placeholder]="t.searchHint"
-  [value]="search()"
-  (input)="onSearch(box.value)"
-/>
-
-@if (error()) {
-  <p class="error" role="alert">{{ i18n.error(error()) }}</p>
-}
-
-@if (result(); as result) {
-  @if (result.items.length) {
-    <div class="table">
-      <table>
-        <thead>
-          <tr>
-            <th>{{ t.name }}</th>
-            <th>{{ t.phone }}</th>
-            <th>{{ t.membership }}</th>
-            <th class="number">{{ t.owes }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (member of result.items; track member.id) {
-            <tr>
-              <td>
-                <a [routerLink]="['/members', member.id]" dir="auto">{{ member.name }}</a>
-              </td>
-              <td><bdi dir="ltr">{{ member.phone }}</bdi></td>
-              <td>
-                @if (member.ends_on) {
-                  {{ t.membershipUntil(member.is_active, i18n.day(member.ends_on)) }}
-                } @else {
-                  {{ t.noMembership }}
-                }
-              </td>
-              <td class="number">{{ member.balance | balance }}</td>
-            </tr>
-          }
-        </tbody>
-      </table>
-    </div>
-    @if (pageCount() > 1) {
-      <div class="actions">
-        <button
-          type="button"
-          class="secondary"
-          [disabled]="page() === 1"
-          (click)="goTo(page() - 1)"
-        >
-          {{ t.previous }}
-        </button>
-        <span>{{ t.pageOf(page(), pageCount()) }}</span>
-        <button
-          type="button"
-          class="secondary"
-          [disabled]="page() >= pageCount()"
-          (click)="goTo(page() + 1)"
-        >
-          {{ t.next }}
-        </button>
-      </div>
-    }
-  } @else {
-    @if (search()) {
-      <p>{{ t.noMatches }}</p>
-    } @else {
-      <app-empty-state [title]="t.noMembers" [hint]="t.napping" />
-    }
-  }
+@if (members()?.length === 0) {
+  <app-empty-state [title]="t.noMembers" [hint]="t.napping" />
+} @else {
+  <app-data-table
+    [label]="t.titles.members"
+    [columns]="columns()"
+    [data]="members()"
+    [getRowId]="memberId"
+    [isLoading]="!members() && !error()"
+    [error]="error() ? i18n.error(error()) : null"
+    [filterColumns]="['membership']"
+    [enableGrouping]="true"
+    [enableCards]="true"
+    exportFileName="members"
+  />
 }

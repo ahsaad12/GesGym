@@ -9,39 +9,21 @@ use PDO;
 
 final class MemberController
 {
-    private const PAGE_SIZE = 25;
-
     /** @param Closure(): PDO $connect */
     public function __construct(private readonly Closure $connect)
     {
     }
 
-    public function list(Request $request): Response
+    /** All members. The browser searches, sorts and groups them. */
+    public function list(): Response
     {
-        $input = new Input($request->query);
-        $search = $input->optionalText('search', 100) ?? '';
-        $input->validate();
-        $page = filter_var($request->query['page'] ?? 1, FILTER_VALIDATE_INT, [
-            'options' => ['min_range' => 1, 'max_range' => 1_000_000],
-        ]) ?: 1;
-
-        $like = '%' . addcslashes($search, '%_\\') . '%';
-        $where = 'm.name LIKE ? OR m.phone LIKE ? OR m.email LIKE ?';
-        $db = ($this->connect)();
-
-        $count = $db->prepare("SELECT COUNT(*) FROM members m WHERE $where");
-        $count->execute([$like, $like, $like]);
-
-        $query = $db->prepare(
+        $query = ($this->connect)()->query(
             "SELECT m.id, m.name, m.phone, m.email,
                     (SELECT MAX(s.ends_on) FROM subscriptions s WHERE s.member_id = m.id) AS ends_on,
                     EXISTS (SELECT 1 FROM subscriptions s WHERE s.member_id = m.id
-                            AND CURRENT_DATE BETWEEN s.starts_on AND s.ends_on) AS is_active,
-                    {$this->balanceSql('USD')} AS balance_usd,
-                    {$this->balanceSql('LBP')} AS balance_lbp
-             FROM members m WHERE $where ORDER BY m.name, m.id LIMIT ? OFFSET ?",
+                            AND CURRENT_DATE BETWEEN s.starts_on AND s.ends_on) AS is_active
+             FROM members m ORDER BY m.name, m.id",
         );
-        $query->execute([$like, $like, $like, self::PAGE_SIZE, ($page - 1) * self::PAGE_SIZE]);
 
         $items = array_map(
             static fn (array $row) => [
@@ -51,12 +33,11 @@ final class MemberController
                 'email' => $row['email'],
                 'is_active' => (bool) $row['is_active'],
                 'ends_on' => $row['ends_on'],
-                'balance' => ['USD' => (float) $row['balance_usd'], 'LBP' => (float) $row['balance_lbp']],
             ],
             $query->fetchAll(),
         );
 
-        return Response::ok(['items' => $items, 'total' => $count->fetchColumn(), 'page_size' => self::PAGE_SIZE]);
+        return Response::ok(['items' => $items]);
     }
 
     /** One member with their subscriptions and payments. */
@@ -122,16 +103,6 @@ final class MemberController
         );
 
         return Response::ok(['id' => $id]);
-    }
-
-    /** What member m still owes in one currency. */
-    private function balanceSql(string $currency): string
-    {
-        return "(SELECT COALESCE(SUM(s.price), 0) FROM subscriptions s
-                 WHERE s.member_id = m.id AND s.currency = '$currency')
-                - (SELECT COALESCE(SUM(p.amount), 0) FROM payments p
-                   JOIN subscriptions s ON s.id = p.subscription_id
-                   WHERE s.member_id = m.id AND s.currency = '$currency')";
     }
 
     private function values(Request $request): array

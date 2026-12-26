@@ -21,7 +21,15 @@
     }
 
     <label for="phone">{{ t.phone }}</label>
-    <input dir="ltr" id="phone" type="tel" formControlName="phone" autocomplete="off" />
+    <input
+      dir="ltr"
+      id="phone"
+      type="tel"
+      formControlName="phone"
+      autocomplete="off"
+      aria-describedby="phone-hint"
+    />
+    <p id="phone-hint">{{ t.phoneHint }}</p>
     @if (form.controls.phone.touched && form.controls.phone.invalid) {
       <p class="error">{{ t.enterPhone }}</p>
     }

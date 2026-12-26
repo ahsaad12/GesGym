@@ -27,54 +27,19 @@
   </label>
 </div>
 
-@if (error()) {
-  <p class="error" role="alert">{{ i18n.error(error()) }}</p>
-}
-
-@if (result(); as result) {
-  @if (result.items.length) {
-    <div class="table">
-      <table>
-        <thead>
-          <tr>
-            <th>{{ t.date }}</th>
-            <th>{{ t.titles.member }}</th>
-            <th>{{ t.plan }}</th>
-            <th>{{ t.method }}</th>
-            <th>{{ t.recordedBy }}</th>
-            <th class="number">{{ t.amount }}</th>
-            <th><span class="hidden">{{ t.actions }}</span></th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (payment of result.items; track payment.id) {
-            <tr>
-              <td>{{ i18n.day(payment.paid_on) }}</td>
-              <td>
-                <a [routerLink]="['/members', payment.member_id]" dir="auto">{{
-                  payment.member_name
-                }}</a>
-              </td>
-              <td><bdi>{{ payment.plan_name }}</bdi></td>
-              <td>{{ t.methods[payment.method] }}</td>
-              <td><bdi>{{ payment.recorded_by }}</bdi></td>
-              <td class="number">{{ payment.paid_amount | money: payment.paid_currency }}</td>
-              <td class="row-actions">
-                <app-receipt-link [payment]="payment" [label]="t.receipt.short" />
-              </td>
-            </tr>
-          }
-        </tbody>
-        <tfoot>
-          <tr>
-            <th colspan="5">{{ t.total }}</th>
-            <td class="number">{{ result.totals | balance }}</td>
-            <td></td>
-          </tr>
-        </tfoot>
-      </table>
-    </div>
-  } @else {
-    <app-empty-state [title]="t.noPaymentsInPeriod" [hint]="t.tryOtherDates" />
-  }
+@if (result()?.items?.length === 0) {
+  <app-empty-state [title]="t.noPaymentsInPeriod" [hint]="t.tryOtherDates" />
+} @else {
+  <app-data-table
+    [label]="t.titles.payments"
+    [columns]="columns()"
+    [data]="result()?.items"
+    [getRowId]="paymentId"
+    [isLoading]="!result() && !error()"
+    [error]="error() ? i18n.error(error()) : null"
+    [filterColumns]="['plan_name', 'method', 'recorded_by']"
+    [enableGrouping]="true"
+    [enableCards]="true"
+    exportFileName="payments"
+  />
 }

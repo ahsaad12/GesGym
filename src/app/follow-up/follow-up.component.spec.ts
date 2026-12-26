@@ -54,7 +54,7 @@ describe('FollowUpComponent', () => {
     fixture.detectChanges();
     const page: HTMLElement = fixture.nativeElement;
     const reminder = (list: string) => {
-      const link = page.querySelector<HTMLAnchorElement>(`#${list} .row-actions a.button`)!;
+      const link = page.querySelector<HTMLAnchorElement>(`#${list} app-reminder-link a.button`)!;
       const url = new URL(link.href);
       expect(url.pathname).toBe('/9613123456');
       return url.searchParams.get('text')!.replace(/[\u2066-\u2069]/g, '');
@@ -63,7 +63,7 @@ describe('FollowUpComponent', () => {
     expect(reminder('expiring')).toContain('Hello Sara, the last day of your GesGym membership is Dec 29, 2026.');
     expect(reminder('expired')).toContain('ended on Dec 20, 2026.');
     expect(reminder('unpaid')).toContain('balance is 5.00\u00a0USD + 1,000\u00a0LBP.');
-    const unusable = page.querySelectorAll('#unpaid .row-actions')[1];
+    const unusable = page.querySelectorAll('#unpaid app-reminder-link')[1];
     expect(unusable.querySelector('a.button')).toBeNull();
     expect(unusable.querySelector('a')?.getAttribute('href')).toBe('/members/8/edit');
 

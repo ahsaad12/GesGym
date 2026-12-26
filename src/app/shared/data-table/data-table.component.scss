@@ -1,0 +1,180 @@
+@use '@angular/material' as mat;
+
+:host {
+  display: block;
+  margin-top: 1.5rem;
+
+  @include mat.form-field-overrides(
+    (
+      outlined-container-shape: 0.75rem,
+    )
+  );
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+}
+
+.tools,
+.buttons,
+li.group,
+.totals {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.tools {
+  mat-form-field {
+    flex: 1 1 10rem;
+    max-width: 15rem;
+  }
+
+  .search {
+    flex-basis: 14rem;
+    max-width: 22rem;
+  }
+
+  /* The form field draws the box, so the input itself has none. */
+  .search input {
+    max-width: none;
+    height: 1.5rem;
+    border-radius: 0;
+  }
+}
+
+.size {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+
+  mat-slider {
+    width: 9rem;
+  }
+}
+
+.buttons {
+  margin-inline-start: auto;
+}
+
+.table {
+  margin-top: 0;
+}
+
+.sort,
+.toggle {
+  padding: 0;
+  border: 0;
+  border-radius: 0.25rem;
+  color: inherit;
+  background: none;
+}
+
+tr.group,
+li.group {
+  font-weight: 600;
+}
+
+.handle {
+  margin-inline-end: 0.25rem;
+  cursor: grab;
+  touch-action: none;
+}
+
+.dragged {
+  padding: 0.4rem 0.8rem;
+  border-radius: 99px;
+  color: #fff;
+  background: var(--ink);
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--card-width)), 1fr));
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li.group {
+  grid-column: 1 / -1;
+}
+
+.card {
+  padding: 1rem;
+  background: #fff;
+  border-radius: 1rem;
+}
+
+dl {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+
+  div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+}
+
+dt {
+  color: #4a5870;
+}
+
+dd {
+  margin: 0;
+  text-align: end;
+  overflow-wrap: anywhere;
+}
+
+.totals {
+  margin: 0;
+}
+
+.message {
+  margin: 0;
+  padding: 2rem 1rem;
+  text-align: center;
+}
+
+mat-paginator {
+  background: none;
+}
+
+/* The buttons stay in view when a wide table is scrolled sideways. */
+table .row-actions {
+  position: sticky;
+  inset-inline-end: 0;
+  background: #fff;
+
+  /* Not a border: those disappear on right-to-left pages. */
+  &::before {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    width: 1px;
+    background: #c9d4dc;
+    content: '';
+  }
+}
+
+tbody tr:hover .row-actions {
+  background: #e9fafb;
+}
+
+/* Long names and emails take more lines instead of pushing other columns away. */
+table .wrap {
+  min-width: 7.5rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+table .wrap .sort {
+  text-align: start;
+}

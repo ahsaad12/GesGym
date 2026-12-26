@@ -1,3 +1,5 @@
+@use '@angular/material' as mat;
+
 @import '@fontsource/lalezar/index.css';
 @import '@fontsource-variable/readex-pro/index.css';
 
@@ -20,6 +22,46 @@
 
 [dir='rtl'] {
   --drink: linear-gradient(-100deg, var(--aqua), var(--lime) 60%, var(--mango));
+}
+
+/* Angular Material, used by the shared data table, in the colors and font of the app. */
+html {
+  color-scheme: light;
+
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$cyan-palette,
+        theme-type: light,
+      ),
+      typography: 'Readex Pro Variable',
+      density: -2,
+    )
+  );
+  @include mat.theme-overrides(
+    (
+      primary: var(--ink),
+      on-surface: var(--ink),
+      on-surface-variant: #4a5870,
+      outline: #8794a6,
+      outline-variant: #dde6ea,
+      surface: #fff,
+      surface-container: #fff,
+      surface-variant: #c9d4dc,
+      secondary-container: #b5eef3,
+      on-secondary-container: var(--ink),
+      error: var(--punch-dark),
+    )
+  );
+}
+
+/* Spacing between letters breaks Arabic words apart. */
+html {
+  @each $style in (body, label, title) {
+    @each $size in (large, medium, small) {
+      --mat-sys-#{$style}-#{$size}-tracking: 0;
+    }
+  }
 }
 
 *,

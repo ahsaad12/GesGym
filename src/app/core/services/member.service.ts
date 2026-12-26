@@ -3,14 +3,14 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { jsonBody } from '../json-body';
-import { MemberDetails, MemberInput, MemberPage } from '../models/member';
+import { MemberDetails, MemberInput, MemberSummary } from '../models/member';
 
 @Injectable({ providedIn: 'root' })
 export class MemberService {
   private readonly http = inject(HttpClient);
 
-  list(search: string, page: number): Observable<MemberPage> {
-    return this.http.get<MemberPage>('/api/members', { params: { search, page } });
+  list(): Observable<{ items: MemberSummary[] }> {
+    return this.http.get<{ items: MemberSummary[] }>('/api/members');
   }
 
   get(id: number): Observable<MemberDetails> {

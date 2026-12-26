@@ -11,6 +11,7 @@
   <label>
     {{ t.name }}
     <input
+      #nameBox
       id="plan-name"
       formControlName="name"
       [attr.dir]="form.value.name ? 'auto' : null"
@@ -54,38 +55,17 @@
   <p>{{ t.planChangeNote }}</p>
 }
 
-@if (plans(); as plans) {
-  @if (plans.length) {
-    <div class="table">
-      <table>
-        <thead>
-          <tr>
-            <th>{{ t.name }}</th>
-            <th>{{ t.lasts }}</th>
-            <th>{{ t.forSale }}</th>
-            <th class="number">{{ t.price }}</th>
-            <th><span class="hidden">{{ t.actions }}</span></th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (plan of plans; track plan.id) {
-            <tr>
-              <td><bdi>{{ plan.name }}</bdi></td>
-              <td>{{ t.duration(plan.duration_count, plan.duration_unit) }}</td>
-              <td>{{ plan.is_active ? t.yes : t.no }}</td>
-              <td class="number">{{ plan.price | money: plan.currency }}</td>
-              <td class="row-actions">
-                <button type="button" class="secondary" (click)="edit(plan)">{{ t.edit }}</button>
-                <button type="button" class="danger" [disabled]="busy()" (click)="delete(plan)">
-                  {{ t.delete }}
-                </button>
-              </td>
-            </tr>
-          }
-        </tbody>
-      </table>
-    </div>
-  } @else {
-    <app-empty-state [title]="t.noPlans" [hint]="t.noPlansHint" />
-  }
+@if (plans()?.length === 0) {
+  <app-empty-state [title]="t.noPlans" [hint]="t.noPlansHint" />
+} @else if (plans() || !error()) {
+  <app-data-table
+    [label]="t.titles.plans"
+    [columns]="columns()"
+    [data]="plans() ?? undefined"
+    [getRowId]="planId"
+    [isLoading]="!plans()"
+    [filterColumns]="['for_sale']"
+    [enableCards]="true"
+    exportFileName="plans"
+  />
 }

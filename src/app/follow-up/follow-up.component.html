@@ -21,36 +21,15 @@
 @for (list of endingLists(); track list.id) {
   <h2>{{ list.title }} ({{ list.members.length }})</h2>
   @if (list.members.length) {
-    <div class="table">
-      <table [id]="list.id">
-        <thead>
-          <tr>
-            <th>{{ t.name }}</th>
-            <th>{{ t.phone }}</th>
-            <th>{{ t.lastDay }}</th>
-            <th><span class="hidden">{{ t.actions }}</span></th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (member of list.members; track member.id) {
-            <tr>
-              <td>
-                <a [routerLink]="['/members', member.id]" dir="auto">{{ member.name }}</a>
-              </td>
-              <td>
-                <a [href]="'tel:' + member.phone" dir="ltr">{{ member.phone }}</a>
-              </td>
-              <td>{{ i18n.day(member.ends_on) }} ({{ i18n.relativeDay(member.days_left) }})</td>
-              <td class="row-actions">
-                <app-whatsapp-link [phone]="member.phone" [text]="list.reminder(member.name, i18n.day(member.ends_on))" [label]="t.remind">
-                  <a [routerLink]="['/members', member.id, 'edit']">{{ t.fixPhone }}</a>
-                </app-whatsapp-link>
-              </td>
-            </tr>
-          }
-        </tbody>
-      </table>
-    </div>
+    <app-data-table
+      [id]="list.id"
+      [label]="list.title"
+      [columns]="list.columns"
+      [data]="list.members"
+      [getRowId]="memberId"
+      [enableCards]="true"
+      [exportFileName]="list.fileName"
+    />
   } @else {
     <p>{{ list.empty }}</p>
   }
@@ -59,38 +38,15 @@
 @if (result(); as result) {
   <h2>{{ t.unpaidBalances }} ({{ result.unpaid.length }})</h2>
   @if (result.unpaid.length) {
-    <div class="table">
-      <table id="unpaid">
-        <thead>
-          <tr>
-            <th>{{ t.name }}</th>
-            <th>{{ t.phone }}</th>
-            <th>{{ t.unpaidSince }}</th>
-            <th class="number">{{ t.owes }}</th>
-            <th><span class="hidden">{{ t.actions }}</span></th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (member of result.unpaid; track member.id) {
-            <tr>
-              <td>
-                <a [routerLink]="['/members', member.id]" dir="auto">{{ member.name }}</a>
-              </td>
-              <td>
-                <a [href]="'tel:' + member.phone" dir="ltr">{{ member.phone }}</a>
-              </td>
-              <td>{{ i18n.day(member.since) }}</td>
-              <td class="number">{{ member.balance | balance }}</td>
-              <td class="row-actions">
-                <app-whatsapp-link [phone]="member.phone" [text]="t.reminders.unpaid(member.name, member.balance | balance)" [label]="t.remind">
-                  <a [routerLink]="['/members', member.id, 'edit']">{{ t.fixPhone }}</a>
-                </app-whatsapp-link>
-              </td>
-            </tr>
-          }
-        </tbody>
-      </table>
-    </div>
+    <app-data-table
+      id="unpaid"
+      [label]="t.unpaidBalances"
+      [columns]="unpaidColumns()"
+      [data]="result.unpaid"
+      [getRowId]="memberId"
+      [enableCards]="true"
+      exportFileName="unpaid"
+    />
   } @else {
     <app-empty-state mood="proud" [title]="t.noneUnpaid" [hint]="t.noneUnpaidHint" />
   }
