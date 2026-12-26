@@ -18,7 +18,6 @@
     (click)="$event.target === drawer && drawer.close()"
   >
     <div class="content">
-      <button type="button" class="secondary close" (click)="drawer.close()">{{ t.close }}</button>
       <ng-container [ngTemplateOutlet]="menu" [ngTemplateOutletContext]="{ $implicit: drawer }" />
     </div>
   </dialog>

@@ -61,15 +61,7 @@ dialog {
   }
 
   .content {
-    position: relative;
     min-height: 100%;
-  }
-
-  .close {
-    position: absolute;
-    inset-block-start: 1rem;
-    inset-inline-end: 1rem;
-    padding: 0.35rem 0.8rem;
   }
 }
 
