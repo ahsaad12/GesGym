@@ -3,6 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 
 import { Data, Params } from '@shared/api/api.types';
+import { ServerGroup } from '@shared/data-table/server-groups';
 import {
   CoachChoice,
   Member,
@@ -19,6 +20,11 @@ export class MembersApi {
 
   list(params: Params): Observable<MemberPage> {
     return this.http.get<MemberPage>('/api/members', { params });
+  }
+
+  /** The size of each group of `group_by`, on all pages. */
+  groups(params: Params): Observable<Data<ServerGroup[]>> {
+    return this.http.get<Data<ServerGroup[]>>('/api/members/groups', { params });
   }
 
   /** The address of a CSV file with all matches. */

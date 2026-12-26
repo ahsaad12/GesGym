@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Models\Payment;
+use App\Support\Groups;
 use Illuminate\Validation\Rule;
 
 class PaymentListRequest extends ListRequest
@@ -28,6 +29,16 @@ class PaymentListRequest extends ListRequest
             'recorded_by' => 'users.name',
             'USD' => 'USD',
             'LBP' => 'LBP',
+        ];
+    }
+
+    protected function groupColumns(): array
+    {
+        return [
+            'paid_on' => Groups::month('payments.paid_on'),
+            'plan_name' => 'plans.name',
+            'method' => 'payments.method',
+            'recorded_by' => 'users.name',
         ];
     }
 }

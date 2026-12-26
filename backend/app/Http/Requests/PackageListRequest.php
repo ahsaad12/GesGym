@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Support\Groups;
 use Illuminate\Validation\Rule;
 
 class PackageListRequest extends ListRequest
@@ -17,5 +18,14 @@ class PackageListRequest extends ListRequest
     protected function sortColumns(): array
     {
         return ['member_name' => 'members.name', 'ends_on' => 'subscriptions.ends_on'];
+    }
+
+    protected function groupColumns(): array
+    {
+        return [
+            'coach' => 'coaches.name',
+            'plan_name' => 'plans.name',
+            'ends_on' => Groups::month('subscriptions.ends_on'),
+        ];
     }
 }

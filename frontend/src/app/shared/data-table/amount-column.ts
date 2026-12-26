@@ -7,7 +7,8 @@ import { DataTableColumn, createDataTableColumnHelper } from './data-table-featu
  * A column with the amounts of one currency and their total. Each currency has its own
  * column, so totals never mix them. Missing and zero amounts stay empty.
  *
- * Give the `total` when the API sends only one page of the rows.
+ * Give the `total` when the API sends only one page of the rows. The API calls the total of a
+ * group "amount".
  */
 export function amountColumn<TData extends RowData>(
   currency: Currency,
@@ -19,7 +20,7 @@ export function amountColumn<TData extends RowData>(
   return createDataTableColumnHelper<TData>().accessor((row) => amountOf(row) || undefined, {
     id: currency,
     header: `${label} (${currency})`,
-    meta: { class: 'number' },
+    meta: { class: 'number', serverTotal: ({ amount }) => show(amount?.[currency]) },
     sortFn: 'basic',
     sortUndefined: 'last',
     cell: (info) => show(info.getValue()),
@@ -39,7 +40,7 @@ const balance = new BalancePipe();
 
 /**
  * One column for amounts in both currencies, for tables without room for two. A group shows
- * the total of each currency. Amounts in different currencies cannot be sorted.
+ * the total of each currency, which the API calls by the `id` of the column. Amounts in different currencies cannot be sorted.
  */
 export function mixedAmountColumn<TData extends RowData>(
   id: string,
@@ -55,7 +56,7 @@ export function mixedAmountColumn<TData extends RowData>(
     {
       id,
       header,
-      meta: { class: 'number' },
+      meta: { class: 'number', serverTotal: ({ [id]: total }) => (total ? balance.transform(total) : '') },
       enableSorting: false,
       enableGlobalFilter: false,
       cell: ({ row: { original } }) => {

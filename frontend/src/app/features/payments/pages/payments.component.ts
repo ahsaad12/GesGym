@@ -7,7 +7,7 @@ import { createDataTableColumnHelper } from '@shared/data-table/data-table-featu
 import { DataTableComponent, ServerControl } from '@shared/data-table/data-table.component';
 import { EmptyStateComponent } from '@shared/kilo/empty-state.component';
 import { MemberLinkComponent } from '@shared/members/member-cells.component';
-import { PAYMENT_METHODS, Payment } from '@shared/payments/payment.types';
+import { PAYMENT_METHODS, Payment, PaymentMethod } from '@shared/payments/payment.types';
 import { ReceiptLinkComponent } from '@shared/payments/receipt-link.component';
 import { ReceiptPromptComponent } from '@shared/payments/receipt-prompt.component';
 import { Currency } from '@shared/utils/money';
@@ -39,6 +39,7 @@ export class PaymentsComponent {
     return {
       state: this.store.table,
       rowCount: this.store.total(),
+      groups: this.store.groups,
       filters: [
         { id: 'plan_id', label: t.plan, options: plans.map(toOption) },
         {
@@ -56,7 +57,7 @@ export class PaymentsComponent {
     return column.columns([
       column.accessor('paid_on', {
         header: t.date,
-        meta: { class: 'wrap' },
+        meta: { class: 'wrap', groupText: (month) => this.i18n.month(month) },
         cell: (info) => this.i18n.day(info.getValue()),
         footer: t.total,
       }),
@@ -71,6 +72,7 @@ export class PaymentsComponent {
       column.accessor('plan_name', { header: t.plan, meta: { class: 'wrap' } }),
       column.accessor('method', {
         header: t.method,
+        meta: { text: (value) => t.methods[value as PaymentMethod] },
         cell: (info) => t.methods[info.getValue()],
       }),
       column.accessor('recorded_by', { header: t.recordedBy, meta: { class: 'wrap' } }),

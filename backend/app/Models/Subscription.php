@@ -100,6 +100,15 @@ class Subscription extends Model
         };
     }
 
+    /** status() in SQL. */
+    public static function statusSql(): string
+    {
+        $today = today()->toDateString();
+
+        return "CASE WHEN subscriptions.starts_on > '$today' THEN 'upcoming'
+            WHEN subscriptions.ends_on < '$today' THEN 'expired' ELSE 'active' END";
+    }
+
     public function status(): string
     {
         return match (true) {

@@ -2,6 +2,7 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 
 import { I18nService } from '@core/i18n/i18n.service';
 import { loader } from '@shared/api/loader';
+import { ServerGroups } from '@shared/data-table/server-groups';
 import { TableState } from '@shared/data-table/table-state';
 import { today } from '@shared/utils/dates';
 import { PaymentsApi } from './payments.api';
@@ -15,6 +16,11 @@ export class PaymentsStore {
   readonly from = signal(today().slice(0, 8) + '01');
   readonly to = signal(today());
   readonly table = new TableState();
+  readonly groups = new ServerGroups(this.table, this.api, () => ({
+    from: this.from(),
+    to: this.to(),
+    ...this.table.criteria(),
+  }));
   private readonly page = loader(
     () => ({ from: this.from(), to: this.to(), ...this.table.params() }),
     (params) => this.api.list(params),
@@ -49,5 +55,6 @@ export class PaymentsStore {
 
   reload(): void {
     this.page.reload();
+    this.groups.reload();
   }
 }

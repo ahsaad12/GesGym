@@ -10,6 +10,7 @@ use App\Models\Payment;
 use App\Models\Subscription;
 use App\Services\PaymentService;
 use App\Support\Csv;
+use App\Support\Groups;
 use App\Support\Money;
 use App\Support\TextSearch;
 use Illuminate\Database\Eloquent\Builder;
@@ -35,6 +36,16 @@ class PaymentController extends Controller
                 'totals' => ['USD' => (float) ($totals['USD'] ?? 0), 'LBP' => (float) ($totals['LBP'] ?? 0)],
                 'filters' => $this->filterOptions($request),
             ]);
+    }
+
+    /** The size and total of each group, on all pages. */
+    public function groups(PaymentListRequest $request): JsonResponse
+    {
+        Gate::authorize('viewAny', Payment::class);
+
+        return Groups::answer($this->payments($request), $request, [
+            'amount' => ['payments.paid_currency', 'payments.paid_amount'],
+        ]);
     }
 
     /** All payments that match the search and filters, on all pages. */
@@ -88,6 +99,8 @@ class PaymentController extends Controller
                 $query->where($column, $request->validated($name));
             }
         }
+
+        $request->narrow($query);
 
         if ([$column, $direction] = $request->sort()) {
             if (in_array($column, Money::CURRENCIES, true)) {

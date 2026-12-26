@@ -3,12 +3,12 @@ import { RouterLink } from '@angular/router';
 import { flexRenderComponent } from '@tanstack/angular-table';
 
 import { I18nService } from '@core/i18n/i18n.service';
+import { mixedAmountColumn } from '@shared/data-table/amount-column';
 import { createDataTableColumnHelper } from '@shared/data-table/data-table-features';
 import { DataTableComponent, ServerControl } from '@shared/data-table/data-table.component';
 import { EmptyStateComponent } from '@shared/kilo/empty-state.component';
 import { MemberLinkComponent } from '@shared/members/member-cells.component';
 import { amountDue } from '@shared/payments/payment.types';
-import { formatMoney } from '@shared/utils/money';
 import { SubscriptionsStore } from '../subscriptions.store';
 import { MemberSubscription, PAYMENT_STATES, STATUSES } from '../subscriptions.types';
 
@@ -48,6 +48,8 @@ export class SubscriptionListComponent {
     return {
       state: this.store.table,
       rowCount: this.store.total(),
+      groups: this.store.groups,
+      exportUrl: this.store.exportUrl(),
       filters: [
         {
           id: 'status',
@@ -70,6 +72,7 @@ export class SubscriptionListComponent {
   readonly columns = computed(() => {
     const t = this.i18n.texts();
     const day = (info: { getValue: () => string }) => this.i18n.day(info.getValue());
+    const month = { class: 'wrap', groupText: (value: string) => this.i18n.month(value) };
     return column.columns([
       column.accessor('member_name', {
         header: t.titles.member,
@@ -84,26 +87,22 @@ export class SubscriptionListComponent {
         enableSorting: false,
         meta: { class: 'wrap' },
       }),
-      column.accessor('starts_on', { header: t.firstDay, meta: { class: 'wrap' }, cell: day }),
-      column.accessor('ends_on', { header: t.lastDay, meta: { class: 'wrap' }, cell: day }),
+      column.accessor('starts_on', { header: t.firstDay, meta: month, cell: day }),
+      column.accessor('ends_on', { header: t.lastDay, meta: month, cell: day }),
       column.accessor('status', {
         header: t.status,
+        meta: { text: (value) => t.statuses[value as MemberSubscription['status']] },
         enableSorting: false,
         cell: (info) => t.statuses[info.getValue()],
       }),
-      // Two currencies cannot be sorted together.
-      column.accessor(({ price, currency }) => formatMoney(price, currency), {
-        id: 'price',
-        header: t.price,
-        enableSorting: false,
-        meta: { class: 'number' },
-      }),
-      column.accessor((item) => formatMoney(amountDue(item), item.currency), {
-        id: 'due',
-        header: t.owes,
-        enableSorting: false,
-        meta: { class: 'number' },
-      }),
+      mixedAmountColumn<MemberSubscription>('price', t.price, ({ price, currency }) => ({
+        amount: price,
+        currency,
+      })),
+      mixedAmountColumn<MemberSubscription>('due', t.owes, (item) => ({
+        amount: amountDue(item),
+        currency: item.currency,
+      })),
       column.display({
         id: 'actions',
         header: t.actions,

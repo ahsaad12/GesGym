@@ -24,6 +24,8 @@ import {
   type RowData,
 } from '@tanstack/angular-table';
 
+import type { Balance } from '../utils/money';
+
 /** What the shared table needs to know about a column besides its data. */
 export interface DataTableColumnMeta {
   /** Put on the column's cells, such as "number". */
@@ -32,6 +34,8 @@ export interface DataTableColumnMeta {
   text?: (value: string) => string;
   /** The words for a group of rows with this value, when they differ from `text`. */
   groupText?: (value: string) => string;
+  /** The text for the total of a group that the API counted. */
+  serverTotal?: (totals: Record<string, Balance | undefined>) => string;
 }
 
 export const features = tableFeatures({

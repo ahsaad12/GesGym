@@ -13,5 +13,6 @@
   [isLoading]="store.isLoading()"
   [error]="store.error() ? i18n.error(store.error()) : null"
   [server]="server()"
+  [groupColumns]="['role', 'access']"
   [enableCards]="true"
 />

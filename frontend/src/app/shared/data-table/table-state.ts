@@ -19,6 +19,9 @@ export class TableState {
   readonly search = signal('');
   readonly filters = signal<Record<string, string>>({});
 
+  /** Ids of the columns that the rows are grouped by, the outermost first. */
+  readonly grouping = signal<string[]>([]);
+
   private readonly typed = toSignal(
     toObservable(this.search).pipe(debounceTime(SEARCH_DELAY_MS)),
     { initialValue: '' },

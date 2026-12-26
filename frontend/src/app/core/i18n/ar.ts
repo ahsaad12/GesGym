@@ -238,6 +238,7 @@ export const ar: Texts = {
     dragToGroup: 'اسحب للتجميع',
     removeGroup: 'إلغاء التجميع حسب',
     noValue: 'بلا قيمة',
+    showMore: (left) => `عرض المزيد (المتبقي: ${left})`,
     loading: 'جارٍ التحميل…',
     noMatches: 'لا توجد نتائج تطابق البحث والتصفية.',
     rowsPerPage: 'عدد الصفوف في الصفحة:',

@@ -99,6 +99,16 @@ class Member extends Model
         return $this->runningSubscriptions->pluck('plan.name')->unique()->values()->all();
     }
 
+    /** The names of planNames() in one text, in SQL. Members with the same plans have the same text. */
+    public static function planNamesSql(): string
+    {
+        $today = today()->toDateString();
+
+        return "(SELECT GROUP_CONCAT(DISTINCT plans.name ORDER BY plans.name SEPARATOR ', ') FROM subscriptions
+            JOIN plans ON plans.id = subscriptions.plan_id
+            WHERE subscriptions.member_id = members.id AND subscriptions.ends_on >= '$today')";
+    }
+
     /**
      * Needs runningSubscriptions and latestSubscription.
      *
@@ -108,6 +118,18 @@ class Member extends Model
     {
         return $this->runningSubscriptions->pluck('id')->all()
             ?: array_filter([$this->latestSubscription?->id]);
+    }
+
+    /** membershipStatus() in SQL. */
+    public static function membershipSql(): string
+    {
+        $today = today()->toDateString();
+        $has = fn (string $condition) => "EXISTS (SELECT 1 FROM subscriptions WHERE subscriptions.member_id = members.id
+            AND subscriptions.class_count IS NULL AND $condition)";
+
+        return "CASE WHEN {$has("'$today' BETWEEN subscriptions.starts_on AND subscriptions.ends_on")} THEN 'active'
+            WHEN {$has("subscriptions.ends_on >= '$today'")} THEN 'upcoming'
+            WHEN {$has('TRUE')} THEN 'expired' ELSE 'none' END";
     }
 
     /** Needs the values of withMembership(). */

@@ -1,10 +1,13 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { Subject } from 'rxjs';
 
 import { I18nService } from '@core/i18n/i18n.service';
+import { Params } from '@shared/api/api.types';
 import { Currency } from '@shared/utils/money';
 import { amountColumn, mixedAmountColumn } from './amount-column';
 import { createDataTableColumnHelper } from './data-table-features';
 import { DataTableComponent } from './data-table.component';
+import { ServerGroups } from './server-groups';
 import { TableState } from './table-state';
 
 interface Item {
@@ -139,10 +142,135 @@ describe('DataTableComponent groups', () => {
     expect(page.querySelector('.tools, app-group-bar, .handle')).toBeNull();
   });
 
-  it('never groups one page of a longer list', () => {
+  it('offers no groups of one page of a longer list', () => {
     const state = TestBed.runInInjectionContext(() => new TableState());
     fixture.componentRef.setInput('server', { state, rowCount: 40 });
     fixture.detectChanges();
     expect(page.querySelector('app-group-bar, .handle')).toBeNull();
+  });
+
+  describe('from the API', () => {
+    let state: TableState;
+    let groups: ServerGroups<Item>;
+    let asked: { kind: 'groups' | 'list'; params: Params; answer: Subject<never> }[];
+    const ask = (kind: 'groups' | 'list') => (params: Params) => {
+      const answer = new Subject<never>();
+      asked.push({ kind, params, answer });
+      return answer;
+    };
+    /** Answers the oldest request, and returns what it asked for. */
+    function answer(value: unknown) {
+      const request = asked.shift()!;
+      request.answer.next(value as never);
+      fixture.detectChanges();
+      return request.params;
+    }
+    const cash = { value: 'cash', count: 25, totals: { amount: { USD: 99.5, LBP: 0 } } };
+    const nobody = { value: null, count: 1, totals: { amount: { USD: 0, LBP: 5000 } } };
+    const records = (from: number, count: number) =>
+      Array.from({ length: count }, (_, index) => ({ ...items[0], id: from + index }));
+
+    beforeEach(() => {
+      asked = [];
+      TestBed.runInInjectionContext(() => {
+        state = new TableState();
+        groups = new ServerGroups<Item>(state, { groups: ask('groups'), list: ask('list') });
+      });
+      fixture.componentRef.setInput('server', { state, rowCount: 26, groups });
+      fixture.detectChanges();
+    });
+
+    function groupBy(...ids: string[]) {
+      table().setGrouping(ids);
+      fixture.detectChanges();
+    }
+
+    it('asks for groups only when the user groups', () => {
+      expect(asked).toEqual([]);
+      expect(page.querySelector('mat-paginator')).not.toBeNull();
+      groupBy('method');
+      expect(page.querySelector('mat-paginator')).toBeNull();
+      expect(answer({ data: [cash, nobody] })).toEqual({ group_by: 'method' });
+      expect(lines()).toEqual([
+        '▸ Method: CASH (25) Total 99.50 USD',
+        '▸ Method: None (1)',
+      ]);
+    });
+
+    it('loads the records of an open group a part at a time', () => {
+      groupBy('method');
+      answer({ data: [cash, nobody] });
+      open(0);
+      expect(lines()[1]).toBe('Loading…');
+      expect(answer({ data: records(1, 20), meta: { total: 25 } })).toEqual({
+        'within[method]': 'cash',
+        page: 1,
+        per_page: 20,
+      });
+      expect(lines().length).toBe(23);
+      expect(lines()[21]).toBe('Show more (5 left)');
+      open(21);
+      expect(answer({ data: records(21, 5), meta: { total: 25 } })['page']).toBe(2);
+      expect(lines().length).toBe(27);
+      // Closing and opening again needs no request.
+      open(0);
+      expect(lines().length).toBe(2);
+      open(0);
+      expect(lines().length).toBe(27);
+      expect(asked).toEqual([]);
+    });
+
+    it('opens groups inside groups, also of records without a value', () => {
+      groupBy('method', 'day');
+      answer({ data: [nobody] });
+      open(0);
+      expect(answer({ data: [{ ...cash, value: '2026-01', count: 1 }] })).toEqual({
+        group_by: 'day',
+        'within[method]': '',
+      });
+      expect(lines()[1]).toBe('▸ Day: month 2026-01 (1) Total 99.50 USD');
+      open(1);
+      expect(asked[0].params['within[day]']).toBe('2026-01');
+    });
+
+    it('counts again after a filter and keeps groups open', () => {
+      groupBy('method');
+      answer({ data: [cash, nobody] });
+      open(0);
+      const slow = asked[0].answer;
+      state.setFilter('plan_id', '3');
+      fixture.detectChanges();
+      // An answer for the earlier filter is ignored.
+      expect(slow.observed).toBeFalse();
+      asked.shift();
+      expect(answer({ data: [{ ...cash, count: 1 }] })).toEqual({ plan_id: '3', group_by: 'method' });
+      expect(answer({ data: records(1, 1), meta: { total: 1 } })['plan_id']).toBe('3');
+      expect(lines().length).toBe(2);
+    });
+
+    it('says what went wrong, and tries again when the group is opened again', () => {
+      groupBy('method');
+      answer({ data: [cash] });
+      open(0);
+      asked.shift()!.answer.error(new Error());
+      fixture.detectChanges();
+      expect(lines()[1]).toBe(TestBed.inject(I18nService).error(new Error()));
+      open(0);
+      open(0);
+      expect(asked.length).toBe(1);
+      state.setFilter('x', '1');
+      fixture.detectChanges();
+      asked.at(-1)!.answer.error(new Error());
+      fixture.detectChanges();
+      expect(page.querySelector('.message[role=alert]')).not.toBeNull();
+    });
+
+    it('shows the pages again without groups', () => {
+      groupBy('method');
+      answer({ data: [cash] });
+      groupBy();
+      expect(lines().length).toBe(4);
+      expect(asked).toEqual([]);
+    });
   });
 });

@@ -22,26 +22,36 @@ Route::middleware(['auth:sanctum', EnsureAccountIsReady::class])->group(function
     Route::put('/user/password', [AuthController::class, 'changePassword']);
 
     Route::get('/members/export', [MemberController::class, 'export']);
+    Route::get('/members/groups', [MemberController::class, 'groups']);
     Route::apiResource('members', MemberController::class);
     Route::apiResource('plans', PlanController::class)->except('show');
 
     Route::post('/members/{member}/subscriptions', [SubscriptionController::class, 'store']);
+    Route::get('/subscriptions/export', [SubscriptionController::class, 'export']);
+    Route::get('/subscriptions/groups', [SubscriptionController::class, 'groups']);
     Route::apiResource('subscriptions', SubscriptionController::class)->except('store');
 
     // A package is a subscription with private classes. AppServiceProvider finds it.
     Route::get('/coaches', [PackageController::class, 'coaches']);
     Route::get('/packages', [PackageController::class, 'index']);
+    Route::get('/packages/export', [PackageController::class, 'export']);
+    Route::get('/packages/groups', [PackageController::class, 'groups']);
     Route::get('/packages/{package}', [PackageController::class, 'show']);
     Route::put('/packages/{package}/coach', [PackageController::class, 'changeCoach']);
     Route::post('/packages/{package}/classes', [PackageController::class, 'storeClass']);
     Route::delete('/private-classes/{privateClass}', [PackageController::class, 'destroyClass']);
 
     Route::get('/payments/export', [PaymentController::class, 'export']);
+    Route::get('/payments/groups', [PaymentController::class, 'groups']);
     Route::get('/payments', [PaymentController::class, 'index']);
     Route::post('/subscriptions/{subscription}/payments', [PaymentController::class, 'store']);
     Route::delete('/payments/{payment}', [PaymentController::class, 'destroy']);
 
-    Route::apiResource('users', UserController::class)->middleware('can:viewAny,'.User::class);
+    Route::middleware('can:viewAny,'.User::class)->group(function () {
+        Route::get('/users/export', [UserController::class, 'export']);
+        Route::get('/users/groups', [UserController::class, 'groups']);
+        Route::apiResource('users', UserController::class);
+    });
     Route::get('/membership', MembershipController::class)->middleware('can:view-own-membership');
 
     Route::middleware('can:view-reports')->group(function () {

@@ -137,7 +137,8 @@ mat-paginator {
 }
 
 .handle {
-  margin-inline-end: 0.35rem;
+  margin-inline-end: 0.1rem;
+  font-size: 0.75em;
   color: var(--muted);
   cursor: grab;
 }
@@ -166,6 +167,14 @@ li.group {
   grid-column: 1 / -1;
   align-items: center;
   gap: 0.25rem 1rem;
+}
+
+li.end {
+  grid-column: 1 / -1;
+}
+
+.end {
+  color: var(--muted);
 }
 
 .arrow {
@@ -205,6 +214,16 @@ table .group {
   background: #f0fbfc;
 }
 
+/* Totals in two currencies take two lines, so they do not widen their column. */
+table .group .number {
+  white-space: normal;
+
+  small {
+    display: block;
+    margin: 0;
+  }
+}
+
 table thead tr {
   background: var(--chalk);
 }
@@ -239,7 +258,7 @@ tbody tr:hover {
 
 /* Long names and emails take more lines instead of pushing other columns away. */
 table .wrap {
-  min-width: 7.5rem;
+  min-width: 7rem;
   white-space: normal;
   overflow-wrap: anywhere;
 }

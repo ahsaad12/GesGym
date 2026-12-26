@@ -65,6 +65,23 @@ class User extends Authenticatable
         return Rule::exists('users', 'id')->where('role', self::COACH)->where('is_active', true);
     }
 
+    /** Whether they can sign in, as the list shows it. Follows accessSql(). */
+    public function access(): string
+    {
+        return match (true) {
+            ! $this->is_active => 'blocked',
+            $this->must_change_password => 'firstPassword',
+            default => 'allowed',
+        };
+    }
+
+    /** access() in SQL. */
+    public static function accessSql(): string
+    {
+        return "CASE WHEN users.is_active = 0 THEN 'blocked'
+            WHEN users.must_change_password = 1 THEN 'firstPassword' ELSE 'allowed' END";
+    }
+
     public function isAdmin(): bool
     {
         return $this->role === self::ADMIN;

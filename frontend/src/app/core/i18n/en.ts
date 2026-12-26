@@ -232,6 +232,7 @@ export const en = {
     dragToGroup: 'Drag to group',
     removeGroup: 'Stop grouping by',
     noValue: 'None',
+    showMore: (left: number) => `Show more (${left} left)`,
     loading: 'Loading…',
     noMatches: 'Nothing matches your search and filters.',
     rowsPerPage: 'Rows per page:',

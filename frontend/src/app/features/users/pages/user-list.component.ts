@@ -2,7 +2,7 @@ import { Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { flexRenderComponent } from '@tanstack/angular-table';
 
-import { ROLES } from '@core/auth/auth.types';
+import { ROLES, Role } from '@core/auth/auth.types';
 import { I18nService } from '@core/i18n/i18n.service';
 import { createDataTableColumnHelper } from '@shared/data-table/data-table-features';
 import { DataTableComponent, ServerControl } from '@shared/data-table/data-table.component';
@@ -45,6 +45,8 @@ export class UserListComponent {
     return {
       state: this.store.table,
       rowCount: this.store.total(),
+      groups: this.store.groups,
+      exportUrl: this.store.exportUrl(),
       filters: [
         {
           id: 'role',
@@ -61,6 +63,7 @@ export class UserListComponent {
       column.accessor('email', { header: t.email, meta: { class: 'wrap' } }),
       column.accessor('role', {
         header: t.role,
+        meta: { text: (value) => t.roles[value as Role] },
         cell: (info) => t.roles[info.getValue()],
       }),
       column.accessor(
@@ -72,7 +75,10 @@ export class UserListComponent {
           id: 'access',
           header: t.access.title,
           enableSorting: false,
-          meta: { class: 'wrap' },
+          meta: {
+            class: 'wrap',
+            groupText: (value) => t.access[value as 'allowed' | 'blocked' | 'firstPassword'],
+          },
         },
       ),
       column.display({

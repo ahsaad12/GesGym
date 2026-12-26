@@ -38,6 +38,7 @@ import {
   features,
 } from './data-table-features';
 import { GroupBarComponent } from './group-bar.component';
+import { ServerGroups } from './server-groups';
 import { TablePaginatorIntl } from './table-paginator-intl';
 import { TableState } from './table-state';
 
@@ -48,8 +49,27 @@ export interface ServerControl {
   rowCount: number;
   /** The browser holds one page, so it does not know every value to choose from. */
   filters?: { id: string; label: string; options: FilterOption[] }[];
+  /** Counts the groups on all pages. Without it, the table offers no groups. */
+  groups?: ServerGroups<unknown>;
   /** Downloads all matches as CSV. */
   exportUrl?: string;
+}
+
+/** A line of the table, or a card. */
+interface Line<TData extends RowData> {
+  id: string;
+  depth: number;
+  /** A record. */
+  row?: Row<DataTableFeatures, TData>;
+  group?: {
+    label: string;
+    open: boolean;
+    /** The text of each total, by column. */
+    totals: Record<string, string>;
+    toggle: () => void;
+  };
+  /** The end of a group that is not all there. */
+  end?: { text: string; more?: () => void };
 }
 
 interface FilterOption {
@@ -114,8 +134,8 @@ export class DataTableComponent<TData extends RowData> {
   /** Ids of the columns that get a filter menu. */
   readonly filterColumns = input<string[]>([]);
   /**
-   * Ids of the columns that rows can be grouped by. Not for a table with a `server`: the
-   * browser holds one page of it, so the groups and their totals would be incomplete.
+   * Ids of the columns that rows can be grouped by. A table with a `server` also needs its
+   * `groups`: the browser holds one page, so it cannot count them.
    */
   readonly groupColumns = input<string[]>([]);
   /** Short lists need no search, filters and groups. They appear from this many rows. */
@@ -127,12 +147,18 @@ export class DataTableComponent<TData extends RowData> {
   readonly direction = computed(() => (this.i18n.language() === 'ar' ? 'rtl' : 'ltr'));
   readonly pageSizes = [10, 20, 50];
 
+  /** The groups from the API, while the user groups by something. */
+  private readonly serverGroups = computed(() => {
+    const server = this.server();
+    return server?.state.grouping().length ? server.groups : undefined;
+  });
+
   readonly table = injectTable(() => {
     const server = this.server();
     return {
       features,
       columns: this.columns(),
-      data: this.data() ?? EMPTY,
+      data: (this.serverGroups()?.records() as TData[] | undefined) ?? this.data() ?? EMPTY,
       getRowId: this.getRowId(),
       globalFilterFn: (row: Row<DataTableFeatures, TData>, columnId: string, search: string) =>
         searchable(this.valueText(columnId, row.getValue(columnId))).includes(
@@ -171,17 +197,23 @@ export class DataTableComponent<TData extends RowData> {
     };
   });
 
-  /** Paper gets every record, without pages, groups and tools. */
+  /** Paper gets every record that the browser has, without pages, groups and tools. */
   readonly printing = signal(false);
-  readonly rows = computed(() =>
-    this.printing()
+  readonly lines = computed(() => {
+    const groups = this.serverGroups();
+    if (groups) return this.serverLines(groups);
+    const rows = this.printing()
       ? this.table.getSortedRowModel().flatRows.filter((row) => !row.getIsGrouped())
-      : this.table.getRowModel().rows,
-  );
+      : this.table.getRowModel().rows;
+    return rows.map((row) => this.lineOf(row));
+  });
   readonly showTools = computed(() => (this.data()?.length ?? 0) >= this.toolsFrom());
-  readonly grouping = computed(() => this.table.atoms.grouping.get());
+  readonly grouping = computed(
+    () => this.server()?.state.grouping() ?? this.table.atoms.grouping.get(),
+  );
   readonly groupChoices = computed(() => {
-    if (this.server() || !this.showTools()) return [];
+    const server = this.server();
+    if ((server && !server.groups) || !this.showTools()) return [];
     this.columns();
     return this.groupColumns().flatMap((id) => {
       const column = this.table.getColumn(id);
@@ -192,9 +224,37 @@ export class DataTableComponent<TData extends RowData> {
   readonly pagination = computed(() => this.table.atoms.pagination.get());
   readonly search = computed(() => this.table.atoms.globalFilter.get() ?? '');
   readonly sort = computed(() => this.table.atoms.sorting.get().at(0));
+  readonly busy = computed(() => this.isLoading() || !!this.serverGroups()?.isLoading());
+  readonly problem = computed(() => {
+    const error = this.serverGroups()?.error();
+    return this.error() ?? (error ? this.i18n.error(error) : null);
+  });
   readonly message = computed(() => {
     const t = this.i18n.texts().table;
-    return this.error() ?? (this.isLoading() ? t.loading : t.noMatches);
+    return this.problem() ?? (this.busy() ? t.loading : t.noMatches);
+  });
+  /** The columns that show the total of a group. */
+  readonly totalColumns = computed(() => {
+    this.columns();
+    return this.table
+      .getVisibleLeafColumns()
+      .filter((column) => !!column.columnDef.aggregationFn)
+      .map((column) => ({
+        id: column.id,
+        label: this.columnLabel(column),
+      }));
+  });
+  /** Those after the title of a group, which takes the room of all columns before its first total. */
+  readonly groupCells = computed(() => {
+    this.columns();
+    const columns = this.table.getVisibleLeafColumns();
+    const firstTotal = columns.findIndex((column) => !!column.columnDef.aggregationFn);
+    const span = firstTotal === -1 ? columns.length : Math.max(firstTotal, 1);
+    return {
+      span,
+      all: columns.length,
+      after: columns.slice(span).map(({ id, columnDef }) => ({ id, class: columnDef.meta?.class })),
+    };
   });
   /** The totals of all rows that match the search and filters. */
   readonly footers = computed(() =>
@@ -250,6 +310,12 @@ export class DataTableComponent<TData extends RowData> {
       .map((column) => ({ id: column.id, label: this.columnLabel(column) }));
   });
 
+  setGrouping(ids: string[]): void {
+    const server = this.server();
+    if (server) server.state.grouping.set(ids);
+    else this.table.setGrouping(ids);
+  }
+
   setFilter(id: string, value: string): void {
     const server = this.server();
     if (server) server.state.setFilter(id, value);
@@ -277,30 +343,6 @@ export class DataTableComponent<TData extends RowData> {
     return this.groupChoices().some((choice) => choice.id === id);
   }
 
-  /** Such as "Method: Cash (3)". */
-  groupLabel(row: Row<DataTableFeatures, TData>): string {
-    const id = row.groupingColumnId!;
-    const column = this.table.getColumn(id)!;
-    const value = row.groupingValue;
-    const text =
-      value == null || value === ''
-        ? this.i18n.texts().table.noValue
-        : (column.columnDef.meta?.groupText?.(String(value)) ?? this.valueText(id, value));
-    const count = row.getLeafRows().filter((leaf) => !leaf.getIsGrouped()).length;
-    return `${this.columnLabel(column)}: ${isolate(text)} (${count})`;
-  }
-
-  /** The title of a group takes the room of all columns before its first total. */
-  titleSpan(row: Row<DataTableFeatures, TData>): number {
-    const cells = row.getVisibleCells();
-    const firstTotal = cells.findIndex((cell) => this.hasTotal(cell));
-    return firstTotal === -1 ? cells.length : Math.max(firstTotal, 1);
-  }
-
-  hasTotal(cell: Cell<DataTableFeatures, TData>): boolean {
-    return !!cell.column.columnDef.aggregationFn && cell.getIsAggregated();
-  }
-
   setPrinting(printing: boolean): void {
     this.printing.set(printing);
     // The browser prints right after this event.
@@ -311,16 +353,89 @@ export class DataTableComponent<TData extends RowData> {
   cardCells(row: Row<DataTableFeatures, TData>): Cell<DataTableFeatures, TData>[] {
     return row
       .getVisibleCells()
-      .filter((cell) =>
-        row.getIsGrouped()
-          ? this.hasTotal(cell)
-          : !cell.column.accessorFn || cell.getValue() != null,
-      );
+      .filter((cell) => !cell.column.accessorFn || cell.getValue() != null);
   }
 
   ariaSort(sorted: false | 'asc' | 'desc'): string | null {
     if (!sorted) return null;
     return sorted === 'asc' ? 'ascending' : 'descending';
+  }
+
+  private lineOf(row: Row<DataTableFeatures, TData>): Line<TData> {
+    const line = { id: row.id, depth: row.depth };
+    if (!row.getIsGrouped()) return { ...line, row };
+    const totals: Record<string, string> = {};
+    for (const cell of row.getVisibleCells()) {
+      const { aggregationFn, aggregatedCell } = cell.column.columnDef;
+      if (aggregationFn && typeof aggregatedCell === 'function') {
+        totals[cell.column.id] = String(aggregatedCell(cell.getContext()) ?? '');
+      }
+    }
+    const count = row.getLeafRows().filter((leaf) => !leaf.getIsGrouped()).length;
+    return {
+      ...line,
+      group: {
+        label: this.groupLabel(row.groupingColumnId!, row.groupingValue, count),
+        open: row.getIsExpanded(),
+        totals,
+        toggle: () => row.toggleExpanded(),
+      },
+    };
+  }
+
+  private serverLines(groups: ServerGroups<unknown>): Line<TData>[] {
+    const t = this.i18n.texts().table;
+    this.columns();
+    const columns = this.table.getVisibleLeafColumns();
+    const { rowsById } = this.table.getRowModel();
+    return groups.lines().flatMap((item): Line<TData>[] => {
+      const line = { id: item.id, depth: item.path.length - 1 };
+      switch (item.kind) {
+        case 'group': {
+          const totals = columns.map(({ id, columnDef }) => [
+            id,
+            columnDef.meta?.serverTotal?.(item.group.totals) ?? '',
+          ]);
+          return [
+            {
+              ...line,
+              group: {
+                label: this.groupLabel(item.column, item.group.value, item.group.count),
+                open: item.open,
+                totals: Object.fromEntries(totals),
+                toggle: () => groups.toggle(item.path),
+              },
+            },
+          ];
+        }
+        case 'record': {
+          const row = rowsById[this.getRowId()(item.record as TData)];
+          return row ? [{ ...line, row }] : [];
+        }
+        case 'more':
+          return [
+            {
+              ...line,
+              end: { text: t.showMore(item.left), more: () => groups.loadMore(item.path) },
+            },
+          ];
+        case 'loading':
+          return [{ ...line, end: { text: t.loading } }];
+        case 'error':
+          return [{ ...line, end: { text: this.i18n.error(item.error) } }];
+      }
+    });
+  }
+
+  /** Such as "Method: Cash (3)". */
+  private groupLabel(id: string, value: unknown, count: number): string {
+    const column = this.table.getColumn(id);
+    if (!column) return `(${count})`;
+    const text =
+      value == null || value === ''
+        ? this.i18n.texts().table.noValue
+        : (column.columnDef.meta?.groupText?.(String(value)) ?? this.valueText(id, value));
+    return `${this.columnLabel(column)}: ${isolate(text)} (${count})`;
   }
 
   /** The words shown for a value in filters and the search. */

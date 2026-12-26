@@ -16,4 +16,12 @@ class UserListRequest extends ListRequest
     {
         return ['name' => 'name', 'email' => 'email', 'role' => 'role'];
     }
+
+    protected function groupColumns(): array
+    {
+        return [
+            'role' => 'users.role',
+            'access' => User::accessSql(),
+        ];
+    }
 }

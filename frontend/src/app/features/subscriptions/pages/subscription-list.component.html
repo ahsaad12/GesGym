@@ -13,6 +13,7 @@
     [isLoading]="store.isLoading()"
     [error]="store.error() ? i18n.error(store.error()) : null"
     [server]="server()"
+    [groupColumns]="['plan_name', 'status', 'starts_on', 'ends_on']"
     [enableCards]="true"
   />
 }

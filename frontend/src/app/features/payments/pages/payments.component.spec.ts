@@ -37,7 +37,7 @@ describe('PaymentsComponent', () => {
       .componentInstance as DataTableComponent<Payment>;
   const texts = (selector: string) =>
     [...page.querySelectorAll(selector)].map((element) =>
-      element.textContent!.replace(/[\u2066-\u2069]/g, '').trim(),
+      element.textContent!.replace(/[\u2066-\u2069⠿]/g, '').trim(),
     );
 
   function answer(totals: object, total = 30): URLSearchParams {
@@ -89,6 +89,30 @@ describe('PaymentsComponent', () => {
     expect(asked.get('from')).toBe('2026-01-01');
     expect(asked.has('plan_id')).toBeFalse();
     expect(page.querySelector('app-empty-state')).not.toBeNull();
+  });
+
+  it('groups the whole period, and counts again after a payment', () => {
+    answer({ USD: 130.3, LBP: 1000000 });
+    const counted = (count: number) => {
+      fixture.detectChanges();
+      const waiting = http.expectOne(({ url }) => url === '/api/payments/groups');
+      waiting.flush({
+        data: [{ value: 'card', count, totals: { amount: { USD: 130.3, LBP: 1000000 } } }],
+      });
+      fixture.detectChanges();
+      return waiting.request.params;
+    };
+    table().setGrouping(['method']);
+    const asked = counted(30);
+    expect(asked.get('group_by')).toBe('method');
+    expect(asked.get('from')).toMatch(/-01$/);
+    expect(texts('tbody tr button')[0]).toContain('Method: Card (30)');
+    expect(texts('tbody bdi')).toEqual(['130.30\u00a0USD', '1,000,000\u00a0LBP']);
+
+    fixture.componentInstance.store.reload();
+    answer({ USD: 130.3, LBP: 1000000 });
+    counted(31);
+    expect(texts('tbody tr button')[0]).toContain('(31)');
   });
 
   it('follows the language', () => {

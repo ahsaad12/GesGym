@@ -2,6 +2,7 @@ import { Injectable, computed, inject } from '@angular/core';
 
 import { I18nService } from '@core/i18n/i18n.service';
 import { loader } from '@shared/api/loader';
+import { ServerGroups } from '@shared/data-table/server-groups';
 import { TableState } from '@shared/data-table/table-state';
 import { MembersApi } from './members.api';
 
@@ -12,6 +13,7 @@ export class MembersStore {
   private readonly i18n = inject(I18nService);
 
   readonly table = new TableState();
+  readonly groups = new ServerGroups(this.table, this.api);
   private readonly page = loader(this.table.params, (params) => this.api.list(params));
 
   readonly members = computed(() => this.page.data()?.data);

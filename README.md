@@ -118,8 +118,10 @@ Every list uses `<app-data-table>` from `shared/data-table`. A page describes it
 
 - `amountColumn` and `mixedAmountColumn` show the total of each group, without mixing currencies.
 - `[toolsFrom]="6"` hides the search, filters and groups of lists with fewer rows.
-- When the API sends one page at a time, pass `[server]` with a `TableState` instead. Such a table has
-  no groups, and its filters and CSV export come from the API.
+- When the API sends one page at a time, pass `[server]` with a `TableState` instead. Its filters and CSV
+  export come from the API, and so do its groups: the store creates `new ServerGroups(table, api)`, and
+  the page adds it to `[server]` as `groups`. The ids in `[groupColumns]` are the names that the API
+  accepts in `group_by` (`groupColumns()` in the list request).
 
 Each feature has its routes, pages, API file, store and types. Components display, stores hold the
 state, and API files make the HTTP calls. Features never import from each other: what two of them need
@@ -139,7 +141,6 @@ without the right role 403.
 | GET               | `/api/user`                        |                                                             |
 | PUT               | `/api/user/password`               | `current_password, new_password`                            |
 | GET               | `/api/members`                     | `search, membership, plan_id, without_login, sort, page, per_page` |
-| GET               | `/api/members/export`              | the same without pages, and `lang`                          |
 | POST              | `/api/members`                     | `name, phone, email?, birth_date?, notes?`                  |
 | GET, PUT, DELETE  | `/api/members/{id}`                | PUT: same as POST                                           |
 | POST              | `/api/members/{id}/subscriptions`  | `plan_id, starts_on`, and `coach_id` for private classes     |
@@ -148,7 +149,6 @@ without the right role 403.
 | GET, POST         | `/api/plans`                       | `name, price, currency, duration_count, duration_unit, class_count?, is_active` |
 | PUT, DELETE       | `/api/plans/{id}`                  | PUT: same as POST                                           |
 | GET               | `/api/payments`                    | `from, to, search, plan_id, method, recorded_by, sort, page, per_page` |
-| GET               | `/api/payments/export`             | the same without pages, and `lang`                          |
 | POST              | `/api/subscriptions/{id}/payments` | `amount, currency, exchange_rate?, method, paid_on`         |
 | DELETE            | `/api/payments/{id}`               |                                                             |
 | GET, POST         | `/api/users`                       | GET: `search, role, sort, page, per_page`; POST: `role, name, email, password, is_active`, and `member_id` instead of `name` for a client |
@@ -165,6 +165,19 @@ without the right role 403.
 | GET               | `/api/reports/daily`               | `date`                                                      |
 
 `sort=name` sorts upwards and `sort=-name` downwards. Dates are `YYYY-MM-DD`.
+
+Members, subscriptions, packages, payments and users also have `/groups` and `/export`, with the same
+search and filters as the list. Coaches cannot export. `/groups?group_by=method` returns
+`{ value, count, totals }` for each group on all pages. `within[method]=cash` leaves only what is in that
+group, in the list and in `/groups`, and an empty value finds the records without one.
+
+| List          | `group_by`                                          | `totals`       |
+| ------------- | --------------------------------------------------- | -------------- |
+| members       | `membership`, `plans`, `ends_on` (month)            |                |
+| subscriptions | `plan_name`, `status`, `starts_on`, `ends_on` (months) | `price`, `due` |
+| packages      | `coach`, `plan_name`, `ends_on` (month)             |                |
+| payments      | `method`, `plan_name`, `recorded_by`, `paid_on` (month) | `amount`       |
+| users         | `role`, `access`                                    |                |
 
 - A payment can never be larger than the debt. It may use the other currency: send `exchange_rate` in LBP
   per USD. Totals never mix the two currencies.

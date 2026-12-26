@@ -1,6 +1,8 @@
 import { Injectable, computed, inject } from '@angular/core';
 
+import { I18nService } from '@core/i18n/i18n.service';
 import { loader } from '@shared/api/loader';
+import { ServerGroups } from '@shared/data-table/server-groups';
 import { TableState } from '@shared/data-table/table-state';
 import { SubscriptionsApi } from './subscriptions.api';
 
@@ -8,8 +10,10 @@ import { SubscriptionsApi } from './subscriptions.api';
 @Injectable()
 export class SubscriptionsStore {
   private readonly api = inject(SubscriptionsApi);
+  private readonly i18n = inject(I18nService);
 
   readonly table = new TableState();
+  readonly groups = new ServerGroups(this.table, this.api);
   private readonly page = loader(this.table.params, (params) => this.api.list(params));
 
   readonly subscriptions = computed(() => this.page.data()?.data);
@@ -20,5 +24,8 @@ export class SubscriptionsStore {
   /** There are none at all, rather than none that match. */
   readonly isEmpty = computed(
     () => !this.isLoading() && !this.error() && !this.total() && !this.table.isNarrowed(),
+  );
+  readonly exportUrl = computed(() =>
+    this.api.exportUrl({ ...this.table.criteria(), lang: this.i18n.language() }),
   );
 }

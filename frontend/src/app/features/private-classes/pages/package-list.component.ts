@@ -43,6 +43,8 @@ export class PackageListComponent {
     return {
       state: this.store.table,
       rowCount: this.store.total(),
+      groups: this.store.groups,
+      exportUrl: this.isAdmin() ? this.store.exportUrl() : undefined,
       filters: [
         {
           id: 'state',
@@ -98,6 +100,7 @@ export class PackageListComponent {
       ),
       column.accessor('ends_on', {
         header: t.lastDay,
+        meta: { groupText: (month) => this.i18n.month(month) },
         cell: (info) => this.i18n.day(info.getValue()),
       }),
     ]);

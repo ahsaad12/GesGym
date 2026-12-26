@@ -76,6 +76,7 @@ export class MemberListComponent {
     return {
       state: this.store.table,
       rowCount: this.store.total(),
+      groups: this.store.groups,
       filters: [
         {
           id: 'membership',
@@ -110,6 +111,7 @@ export class MemberListComponent {
       column.accessor('email', { header: t.email, meta: { class: 'wrap' } }),
       column.accessor('membership', {
         header: t.membership,
+        meta: { text: (value) => t.memberships[value as MemberSummary['membership']] },
         cell: (info) => t.memberships[info.getValue()],
         // The filter above the table separates these.
         enableSorting: false,
@@ -123,7 +125,7 @@ export class MemberListComponent {
       }),
       column.accessor('ends_on', {
         header: t.lastDay,
-        meta: { class: 'wrap' },
+        meta: { class: 'wrap', groupText: (month) => this.i18n.month(month) },
         cell: (info) => {
           const day = info.getValue();
           return day ? this.i18n.day(day) : '';

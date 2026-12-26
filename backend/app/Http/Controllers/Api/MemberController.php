@@ -13,7 +13,9 @@ use App\Models\Member;
 use App\Models\Payment;
 use App\Models\Plan;
 use App\Support\Csv;
+use App\Support\Groups;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
@@ -31,6 +33,14 @@ class MemberController extends Controller
                 'plans' => Plan::whereHas('subscriptions', fn ($query) => $query->notEnded())
                     ->orderBy('name')->orderBy('id')->get(['id', 'name']),
             ]]);
+    }
+
+    /** The size of each group, on all pages. */
+    public function groups(MemberListRequest $request): JsonResponse
+    {
+        Gate::authorize('viewAny', Member::class);
+
+        return Groups::answer($this->members($request), $request);
     }
 
     /** All members that match the search and filter, on all pages. */
@@ -104,6 +114,8 @@ class MemberController extends Controller
         if ($request->boolean('without_login')) {
             $query->doesntHave('user');
         }
+
+        $request->narrow($query);
 
         if ([$column, $direction] = $request->sort()) {
             // Members without an email or a subscription come last in both directions.

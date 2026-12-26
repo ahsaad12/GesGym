@@ -12,13 +12,18 @@ use App\Http\Resources\SubscriptionResource;
 use App\Models\Member;
 use App\Models\Plan;
 use App\Models\Subscription;
+use App\Support\Csv;
+use App\Support\Groups;
 use App\Support\Money;
 use App\Support\TextSearch;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class SubscriptionController extends Controller
 {
@@ -27,29 +32,50 @@ class SubscriptionController extends Controller
     {
         Gate::authorize('viewAny', Subscription::class);
 
-        $query = Subscription::with('member')
-            ->join('members', 'members.id', '=', 'subscriptions.member_id')
-            ->select('subscriptions.*');
-        TextSearch::apply($query, ['members.name', 'members.phone'], $request->search());
-        if ($status = $request->validated('status')) {
-            $query->withStatus($status);
-        }
-        if ($planId = $request->validated('plan_id')) {
-            $query->where('subscriptions.plan_id', $planId);
-        }
-        if ($payment = $request->validated('payment')) {
-            $query->whereRaw('subscriptions.price '.($payment === 'unpaid' ? '>' : '<=').' (
-                SELECT COALESCE(SUM(payments.amount), 0) FROM payments
-                WHERE payments.subscription_id = subscriptions.id)');
-        }
-        if ([$column, $direction] = $request->sort()) {
-            $query->orderBy($column, $direction);
-        }
-
-        return MemberSubscriptionResource::collection($query->forDisplay()->paginate($request->perPage()))
+        return MemberSubscriptionResource::collection($this->subscriptions($request)->forDisplay()->paginate($request->perPage()))
             ->additional(['filters' => [
                 'plans' => Plan::has('subscriptions')->orderBy('name')->orderBy('id')->get(['id', 'name']),
             ]]);
+    }
+
+    /** The size, price and debt of each group, on all pages. */
+    public function groups(SubscriptionListRequest $request): JsonResponse
+    {
+        Gate::authorize('viewAny', Subscription::class);
+
+        return Groups::answer($this->subscriptions($request), $request, [
+            'price' => ['subscriptions.currency', 'subscriptions.price'],
+            'due' => ['subscriptions.currency', 'subscriptions.price - COALESCE((SELECT SUM(payments.amount)
+                FROM payments WHERE payments.subscription_id = subscriptions.id), 0)'],
+        ]);
+    }
+
+    /** All subscriptions that match the search and filters, on all pages. */
+    public function export(SubscriptionListRequest $request): StreamedResponse
+    {
+        Gate::authorize('viewAny', Subscription::class);
+        $amounts = fn (string $name) => array_map(fn (string $currency) => __("csv.$name")." ($currency)", Money::CURRENCIES);
+
+        return Csv::download('subscriptions', [
+            __('csv.member'), __('csv.plan'), __('csv.first_day'), __('csv.last_day'), __('csv.status'),
+            ...$amounts('price'), ...$amounts('owes'),
+        ], $this->subscriptions($request)->forDisplay(), function (Subscription $subscription) {
+            // Each currency has its own column, so a spreadsheet never adds them up.
+            $inColumns = fn (float $amount) => array_map(
+                fn (string $currency) => $subscription->currency === $currency ? $amount : null,
+                Money::CURRENCIES,
+            );
+
+            return [
+                $subscription->member->name,
+                $subscription->plan->name,
+                $subscription->starts_on->toDateString(),
+                $subscription->ends_on->toDateString(),
+                __("csv.statuses.{$subscription->status()}"),
+                ...$inColumns((float) $subscription->price),
+                ...$inColumns(round($subscription->price - $subscription->payments_sum_amount, 2)),
+            ];
+        });
     }
 
     public function show(Subscription $subscription): MemberSubscriptionResource
@@ -108,5 +134,32 @@ class SubscriptionController extends Controller
         return new MemberSubscriptionResource(
             $subscription->load(['member', 'plan', 'coach'])->loadCount('classes')->loadSum('payments', 'amount'),
         );
+    }
+
+    /** @return Builder<Subscription> */
+    private function subscriptions(SubscriptionListRequest $request): Builder
+    {
+        $query = Subscription::with('member')
+            ->join('members', 'members.id', '=', 'subscriptions.member_id')
+            ->join('plans', 'plans.id', '=', 'subscriptions.plan_id')
+            ->select('subscriptions.*');
+        TextSearch::apply($query, ['members.name', 'members.phone'], $request->search());
+        if ($status = $request->validated('status')) {
+            $query->withStatus($status);
+        }
+        if ($planId = $request->validated('plan_id')) {
+            $query->where('subscriptions.plan_id', $planId);
+        }
+        if ($payment = $request->validated('payment')) {
+            $query->whereRaw('subscriptions.price '.($payment === 'unpaid' ? '>' : '<=').' (
+                SELECT COALESCE(SUM(payments.amount), 0) FROM payments
+                WHERE payments.subscription_id = subscriptions.id)');
+        }
+        $request->narrow($query);
+        if ([$column, $direction] = $request->sort()) {
+            $query->orderBy($column, $direction);
+        }
+
+        return $query;
     }
 }

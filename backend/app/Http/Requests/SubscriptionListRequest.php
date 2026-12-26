@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Subscription;
+use App\Support\Groups;
 use Illuminate\Validation\Rule;
 
 class SubscriptionListRequest extends ListRequest
@@ -21,6 +23,16 @@ class SubscriptionListRequest extends ListRequest
             'member_name' => 'members.name',
             'starts_on' => 'subscriptions.starts_on',
             'ends_on' => 'subscriptions.ends_on',
+        ];
+    }
+
+    protected function groupColumns(): array
+    {
+        return [
+            'plan_name' => 'plans.name',
+            'status' => Subscription::statusSql(),
+            'starts_on' => Groups::month('subscriptions.starts_on'),
+            'ends_on' => Groups::month('subscriptions.ends_on'),
         ];
     }
 }
