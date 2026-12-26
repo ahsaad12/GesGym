@@ -1,35 +1,50 @@
 @let t = i18n.texts();
 
-<header>
-  <strong>GesGym</strong>
-  @if (!wide()) {
-    <ng-container [ngTemplateOutlet]="buttons" />
-  }
-  <nav>
-    <a routerLink="/dashboard" routerLinkActive="current" ariaCurrentWhenActive="page">{{
-      t.titles.dashboard
-    }}</a>
-    <a routerLink="/members" routerLinkActive="current" ariaCurrentWhenActive="page">{{ t.titles.members }}</a>
-    <a routerLink="/follow-up" routerLinkActive="current" ariaCurrentWhenActive="page">{{
-      t.titles.followUp
-    }}</a>
-    <a routerLink="/plans" routerLinkActive="current" ariaCurrentWhenActive="page">{{ t.titles.plans }}</a>
-    <a routerLink="/payments" routerLinkActive="current" ariaCurrentWhenActive="page">{{ t.titles.payments }}</a>
-    <a routerLink="/reports/daily" routerLinkActive="current" ariaCurrentWhenActive="page">{{
-      t.titles.dailyReport
-    }}</a>
-    <a routerLink="/account" routerLinkActive="current" ariaCurrentWhenActive="page">{{
-      t.titles.account
-    }}</a>
-  </nav>
-  @if (wide()) {
-    <ng-container [ngTemplateOutlet]="buttons" />
-  }
-</header>
+@if (wide()) {
+  <header class="side"><ng-container [ngTemplateOutlet]="menu" /></header>
+} @else {
+  <header class="bar">
+    <strong>GesGym</strong>
+    <button type="button" class="secondary" aria-haspopup="dialog" (click)="drawer.showModal()">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+      {{ t.menu }}
+    </button>
+  </header>
+  <!-- A click outside the menu lands on the dialog itself. -->
+  <dialog
+    #drawer
+    class="side"
+    [attr.aria-label]="t.menu"
+    (click)="$event.target === drawer && drawer.close()"
+  >
+    <div class="content">
+      <button type="button" class="secondary close" (click)="drawer.close()">{{ t.close }}</button>
+      <ng-container [ngTemplateOutlet]="menu" [ngTemplateOutletContext]="{ $implicit: drawer }" />
+    </div>
+  </dialog>
+}
 
-<ng-template #buttons>
-  <app-language-toggle />
-  <button type="button" class="secondary" (click)="logout()">{{ t.signOut }}</button>
+<ng-template #menu let-drawer>
+  <strong>GesGym</strong>
+  <nav [attr.aria-label]="t.menu">
+    @for (link of links; track link.path) {
+      <a
+        [routerLink]="link.path"
+        routerLinkActive="current"
+        ariaCurrentWhenActive="page"
+        (click)="drawer?.close()"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="link.icon" /></svg>
+        {{ t.titles[link.title] }}
+      </a>
+    }
+  </nav>
+  <div class="buttons">
+    <app-language-toggle />
+    <button type="button" class="secondary sign-out" (click)="drawer?.close(); logout()">
+      {{ t.signOut }}
+    </button>
+  </div>
 </ng-template>
 
 <main>

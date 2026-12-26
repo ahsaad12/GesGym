@@ -30,6 +30,7 @@ export const en = {
   signIn: 'Sign in',
   signingIn: 'Lifting…',
   signOut: 'Sign out',
+  menu: 'Menu',
   loginTitle: 'Ready to lift?',
   loginHint: 'Sign in to open the gym. Every few letters add a plate to Kilo’s bar.',
   enterEmail: 'Enter a valid email address.',

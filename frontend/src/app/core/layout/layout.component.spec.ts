@@ -16,7 +16,7 @@ describe('LayoutComponent', () => {
     const navigate = spyOn(TestBed.inject(Router), 'navigate');
     const fixture = TestBed.createComponent(LayoutComponent);
     fixture.detectChanges();
-    fixture.nativeElement.querySelector('header > button').click();
+    fixture.nativeElement.querySelector('.sign-out').click();
     expect(navigate).toHaveBeenCalledOnceWith(['/login']);
   });
 });

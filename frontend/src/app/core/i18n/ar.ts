@@ -38,6 +38,7 @@ export const ar: Texts = {
   signIn: 'تسجيل الدخول',
   signingIn: 'جارٍ رفع الوزن…',
   signOut: 'خروج',
+  menu: 'القائمة',
   loginTitle: 'جاهز للتمرين؟',
   loginHint: 'سجّل الدخول لفتح النادي. كل بضعة أحرف تزيد الوزن على كيلو.',
   enterEmail: 'أدخل بريدًا إلكترونيًا صحيحًا.',
