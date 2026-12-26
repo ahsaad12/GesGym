@@ -11,6 +11,7 @@ use App\Http\Resources\MemberResource;
 use App\Http\Resources\PaymentResource;
 use App\Models\Member;
 use App\Models\Payment;
+use App\Models\Plan;
 use App\Support\Csv;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -24,7 +25,12 @@ class MemberController extends Controller
     {
         Gate::authorize('viewAny', Member::class);
 
-        return MemberResource::collection($this->members($request)->paginate($request->perPage()));
+        return MemberResource::collection($this->members($request)->paginate($request->perPage()))
+            // Only plans that someone is on.
+            ->additional(['filters' => [
+                'plans' => Plan::whereHas('subscriptions', fn ($query) => $query->notEnded())
+                    ->orderBy('name')->orderBy('id')->get(['id', 'name']),
+            ]]);
     }
 
     /** All members that match the search and filter, on all pages. */
@@ -33,12 +39,13 @@ class MemberController extends Controller
         Gate::authorize('export', Member::class);
 
         return Csv::download('members', [
-            __('csv.name'), __('csv.phone'), __('csv.email'), __('csv.membership'), __('csv.last_day'),
+            __('csv.name'), __('csv.phone'), __('csv.email'), __('csv.membership'), __('csv.plan'), __('csv.last_day'),
         ], $this->members($request), fn (Member $member) => [
             $member->name,
             $member->phone,
             $member->email,
             __("csv.memberships.{$member->membershipStatus()}"),
+            implode(', ', $member->planNames()),
             $member->ends_on,
         ]);
     }
@@ -88,8 +95,12 @@ class MemberController extends Controller
     private function members(MemberListRequest $request): Builder
     {
         $query = Member::withMembership()
+            ->with('runningSubscriptions.plan')
             ->search($request->search())
             ->membership($request->validated('membership'));
+        if ($planId = $request->validated('plan_id')) {
+            $query->whereHas('runningSubscriptions', fn ($subscriptions) => $subscriptions->where('plan_id', $planId));
+        }
         if ($request->boolean('without_login')) {
             $query->doesntHave('user');
         }

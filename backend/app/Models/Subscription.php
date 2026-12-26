@@ -61,7 +61,7 @@ class Subscription extends Model
     #[Scope]
     protected function open(Builder $query): void
     {
-        $query->where('subscriptions.ends_on', '>=', today()->toDateString())
+        $query->notEnded()
             ->whereRaw('(SELECT COUNT(*) FROM private_classes
                          WHERE private_classes.subscription_id = subscriptions.id) < subscriptions.class_count');
     }
@@ -72,6 +72,13 @@ class Subscription extends Model
     {
         $query->with(['plan', 'coach'])->withCount('classes')->withSum('payments', 'amount')
             ->latest('starts_on')->latest('id');
+    }
+
+    /** Running today or later. */
+    #[Scope]
+    protected function notEnded(Builder $query): void
+    {
+        $query->where('subscriptions.ends_on', '>=', today()->toDateString());
     }
 
     #[Scope]

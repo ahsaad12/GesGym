@@ -1,3 +1,4 @@
+import { Page } from '@shared/api/api.types';
 import { Payment, Subscription } from '@shared/payments/payment.types';
 import { Currency } from '@shared/utils/money';
 
@@ -11,8 +12,15 @@ export interface MemberSummary {
   phone: string;
   email: string | null;
   membership: Membership;
+  /** Those that have not ended, private classes included. */
+  plans: string[];
   /** Last day of their latest subscription, or null if they never had one. */
   ends_on: string | null;
+}
+
+export interface MemberPage extends Page<MemberSummary> {
+  /** The plans that someone is on. */
+  filters: { plans: { id: number; name: string }[] };
 }
 
 export interface MemberInput {

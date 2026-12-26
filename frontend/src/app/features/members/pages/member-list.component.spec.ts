@@ -22,6 +22,7 @@ describe('MemberListComponent', () => {
     phone: `03 000 00${id}`,
     email: null,
     membership,
+    plans: membership === 'active' ? ['Monthly', 'حصص خاصة'] : [],
     ends_on: membership === 'none' ? null : '2026-12-31',
   });
   const table = () =>
@@ -34,7 +35,7 @@ describe('MemberListComponent', () => {
   function answer(data: MemberSummary[], total = data.length): string {
     fixture.detectChanges();
     const waiting = http.expectOne(({ url }) => url === '/api/members');
-    waiting.flush({ data, meta: { total } });
+    waiting.flush({ data, meta: { total }, filters: { plans: [{ id: 4, name: 'Monthly' }] } });
     fixture.detectChanges();
     return waiting.request.params.toString();
   }
@@ -94,6 +95,15 @@ describe('MemberListComponent', () => {
     // Nothing matches, but the gym is not empty.
     expect(page.querySelector('app-empty-state')).toBeNull();
     expect(texts('.message')).toEqual(['Nothing matches your search and filters.']);
+  });
+
+  it('shows the plans of each member and filters by one', () => {
+    answer([member(1, 'Sara', 'active'), member(2, 'Omar', 'expired')]);
+    expect(texts('tbody td:nth-child(5) bdi')).toEqual(['Monthly', 'حصص خاصة']);
+    const plans = fixture.componentInstance.server().filters![1];
+    expect(plans.options).toEqual([{ value: '4', text: 'Monthly' }]);
+    table().setFilter('plan_id', '4');
+    expect(answer([member(1, 'Sara', 'active')])).toBe('plan_id=4&page=1&per_page=10');
   });
 
   it('exports all matches, also those on other pages', () => {

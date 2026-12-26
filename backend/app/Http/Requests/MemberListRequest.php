@@ -11,6 +11,7 @@ class MemberListRequest extends ListRequest
     {
         return parent::rules() + [
             'membership' => ['nullable', Rule::in(Member::MEMBERSHIPS)],
+            'plan_id' => ['nullable', 'integer', 'min:1'],
             'without_login' => ['nullable', 'boolean'],
         ];
     }

@@ -2,13 +2,13 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 
-import { Data, Page, Params } from '@shared/api/api.types';
+import { Data, Params } from '@shared/api/api.types';
 import {
   CoachChoice,
   Member,
   MemberDetails,
   MemberInput,
-  MemberSummary,
+  MemberPage,
   PlanChoice,
   SubscriptionInput,
 } from './members.types';
@@ -17,8 +17,8 @@ import {
 export class MembersApi {
   private readonly http = inject(HttpClient);
 
-  list(params: Params): Observable<Page<MemberSummary>> {
-    return this.http.get<Page<MemberSummary>>('/api/members', { params });
+  list(params: Params): Observable<MemberPage> {
+    return this.http.get<MemberPage>('/api/members', { params });
   }
 
   /** The address of a CSV file with all matches. */

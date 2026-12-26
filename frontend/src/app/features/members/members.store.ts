@@ -16,6 +16,7 @@ export class MembersStore {
 
   readonly members = computed(() => this.page.data()?.data);
   readonly total = computed(() => this.page.data()?.meta.total ?? 0);
+  readonly plans = computed(() => this.page.data()?.filters.plans ?? []);
   readonly error = this.page.error;
   readonly isLoading = this.page.isLoading;
   /** The gym has no members at all, rather than none that match. */

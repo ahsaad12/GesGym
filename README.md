@@ -115,7 +115,7 @@ without the right role 403.
 | POST              | `/api/login`, `/api/logout`        | `email, password`                                           |
 | GET               | `/api/user`                        |                                                             |
 | PUT               | `/api/user/password`               | `current_password, new_password`                            |
-| GET               | `/api/members`                     | `search, membership, without_login, sort, page, per_page`   |
+| GET               | `/api/members`                     | `search, membership, plan_id, without_login, sort, page, per_page` |
 | GET               | `/api/members/export`              | the same without pages, and `lang`                          |
 | POST              | `/api/members`                     | `name, phone, email?, birth_date?, notes?`                  |
 | GET, PUT, DELETE  | `/api/members/{id}`                | PUT: same as POST                                           |

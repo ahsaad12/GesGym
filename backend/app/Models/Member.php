@@ -40,6 +40,12 @@ class Member extends Model
         return $this->subscriptions()->whereNull('class_count');
     }
 
+    /** @return HasMany<Subscription, $this> also packages of private classes, the first to start first */
+    public function runningSubscriptions(): HasMany
+    {
+        return $this->subscriptions()->notEnded()->oldest('starts_on')->oldest('id');
+    }
+
     /** @return HasOne<User, $this> */
     public function user(): HasOne
     {
@@ -66,7 +72,7 @@ class Member extends Model
     protected function membership(Builder $query, ?string $membership): void
     {
         $current = fn (Builder $q) => $q->current();
-        $notOver = fn (Builder $q) => $q->where('ends_on', '>=', today()->toDateString());
+        $notOver = fn (Builder $q) => $q->notEnded();
 
         match ($membership) {
             'active' => $query->whereHas('memberships', $current),
@@ -75,6 +81,16 @@ class Member extends Model
             'none' => $query->doesntHave('memberships'),
             default => null,
         };
+    }
+
+    /**
+     * Needs runningSubscriptions with their plans.
+     *
+     * @return list<string> the plans that have not ended
+     */
+    public function planNames(): array
+    {
+        return $this->runningSubscriptions->pluck('plan.name')->unique()->values()->all();
     }
 
     /** Needs the values of withMembership(). */

@@ -17,6 +17,7 @@ class MemberResource extends JsonResource
             'phone' => $this->phone,
             'email' => $this->email,
             'membership' => $this->membershipStatus(),
+            'plans' => $this->planNames(),
             'ends_on' => $this->ends_on,
         ];
     }

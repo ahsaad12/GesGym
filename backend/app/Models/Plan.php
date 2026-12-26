@@ -6,6 +6,7 @@ use Carbon\CarbonImmutable;
 use Database\Factories\PlanFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Plan extends Model
 {
@@ -17,6 +18,12 @@ class Plan extends Model
     protected function casts(): array
     {
         return ['price' => 'decimal:2', 'duration_count' => 'integer', 'class_count' => 'integer', 'is_active' => 'boolean'];
+    }
+
+    /** @return HasMany<Subscription, $this> */
+    public function subscriptions(): HasMany
+    {
+        return $this->hasMany(Subscription::class);
     }
 
     /** The last day of a subscription. One month from January 31 ends in February, not in March. */

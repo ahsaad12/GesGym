@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Member;
+use App\Models\Plan;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -104,13 +105,37 @@ class MemberTest extends TestCase
 
         $response = $this->get('/api/members/export?per_page=5&lang=ar&search='.urlencode('احمد'))->assertOk()->assertDownload('members.csv');
         $lines = explode("\r\n", trim($response->streamedContent()));
-        $this->assertSame("\u{FEFF}الاسم,الهاتف,\"البريد الإلكتروني\",العضوية,\"آخر يوم\"", $lines[0]);
+        $this->assertSame("\u{FEFF}الاسم,الهاتف,\"البريد الإلكتروني\",العضوية,الباقة,\"آخر يوم\"", $lines[0]);
         $this->assertCount(13, $lines);
-        $this->assertSame("أحمد,\"'+961 3 000 000\",,\"لا يوجد\",", $lines[1]);
+        $this->assertSame("أحمد,\"'+961 3 000 000\",,\"لا يوجد\",,", $lines[1]);
         $this->assertStringContainsString(
-            "\"'=SUM(1), \"\"x\"\"\",1,x@example.com,None,",
+            "\"'=SUM(1), \"\"x\"\"\",1,x@example.com,None,,",
             $this->get('/api/members/export?lang=en')->streamedContent(),
         );
+    }
+
+    public function test_shows_and_filters_by_plans_that_have_not_ended(): void
+    {
+        $month = Plan::factory()->create(['name' => 'Monthly']);
+        $week = Plan::factory()->create(['name' => 'أسبوعي']);
+        $unused = Plan::factory()->create(['name' => 'Unused']);
+        [$both, $old] = [Member::factory()->create(['name' => 'Both']), Member::factory()->create(['name' => 'Old'])];
+        $this->subscribe($both, $this->day('+1 day'), $this->day('+30 days'), $month);
+        $this->subscribe($both, $this->day('-6 days'), $this->day(), $week);
+        $this->subscribe($both, $this->day('+31 days'), $this->day('+60 days'), $month);
+        $this->subscribe($old, $this->day('-30 days'), $this->day('-1 day'), $month);
+
+        $this->getJson('/api/members')->assertOk()
+            ->assertJsonPath('data.0.plans', ['أسبوعي', 'Monthly'])
+            ->assertJsonPath('data.1.plans', [])
+            ->assertJsonPath('filters.plans.*.id', [$month->id, $week->id]);
+        $this->getJson("/api/members?plan_id=$month->id")->assertJsonPath('data.*.name', ['Both'])
+            ->assertJsonPath('filters.plans.*.id', [$month->id, $week->id]);
+        $this->getJson("/api/members?plan_id=$unused->id")->assertJsonPath('meta.total', 0);
+        $this->getJson('/api/members?plan_id=x')->assertOnlyJsonValidationErrors('plan_id');
+        $csv = $this->get("/api/members/export?lang=en&plan_id=$week->id")->streamedContent();
+        $this->assertStringContainsString('"أسبوعي, Monthly"', $csv);
+        $this->assertStringNotContainsString('Old', $csv);
     }
 
     public function test_history_is_never_deleted(): void

@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { flexRenderComponent } from '@tanstack/angular-table';
 
@@ -14,6 +14,19 @@ import {
 } from '@shared/members/member-cells.component';
 import { MembersStore } from '../members.store';
 import { MEMBERSHIPS, MemberSummary } from '../members.types';
+
+/** One plan per line, so English and Arabic names do not mix. */
+@Component({
+  selector: 'app-plan-names',
+  template: `
+    @for (name of names(); track name) {
+      <div><bdi>{{ name }}</bdi></div>
+    }
+  `,
+})
+export class PlanNamesComponent {
+  readonly names = input.required<string[]>();
+}
 
 const column = createDataTableColumnHelper<MemberSummary>();
 
@@ -41,6 +54,11 @@ export class MemberListComponent {
           label: t.membership,
           options: MEMBERSHIPS.map((value) => ({ value, text: t.memberships[value] })),
         },
+        {
+          id: 'plan_id',
+          label: t.plan,
+          options: this.store.plans().map(({ id, name }) => ({ value: String(id), text: name })),
+        },
       ],
       exportUrl: this.isAdmin() ? this.store.exportUrl() : undefined,
     };
@@ -67,6 +85,13 @@ export class MemberListComponent {
         cell: (info) => t.memberships[info.getValue()],
         // The filter above the table separates these.
         enableSorting: false,
+      }),
+      column.accessor('plans', {
+        header: t.plan,
+        meta: { class: 'wrap' },
+        enableSorting: false,
+        cell: (info) =>
+          flexRenderComponent(PlanNamesComponent, { inputs: { names: info.getValue() } }),
       }),
       column.accessor('ends_on', {
         header: t.lastDay,
