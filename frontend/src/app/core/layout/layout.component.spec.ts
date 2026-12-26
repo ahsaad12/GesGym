@@ -29,6 +29,24 @@ describe('LayoutComponent', () => {
     expect(navigate).toHaveBeenCalledOnceWith(['/login']);
   });
 
+  it('divides the menu of admins, and keeps short menus without headings', () => {
+    const fixture = open();
+    const groups = (role: User['role']) => {
+      user.set({ role });
+      return fixture.componentInstance.parts().map(({ group, links }) => [group, links.length]);
+    };
+    expect(groups('admin')).toEqual([
+      [undefined, 1],
+      ['people', 4],
+      ['money', 2],
+      ['settings', 3],
+    ]);
+    expect(groups('coach')).toEqual([
+      [undefined, 2],
+      [undefined, 1],
+    ]);
+  });
+
   it('lists only the pages of the role', () => {
     const { componentInstance } = open();
     const paths = (values: Partial<User>) => {

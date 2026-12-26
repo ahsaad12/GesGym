@@ -2,34 +2,42 @@
   margin: 0 0 1rem;
 }
 
-/* One board split by lines, rather than a row of separate cards. */
+/* Each figure keeps its own color of the palette. */
 .figures {
   display: grid;
-  gap: 1px;
-  overflow: hidden;
-  border: 2px solid var(--ink);
-  border-radius: 1rem;
-  background: #dde6ea;
+  gap: 0.75rem;
 
   a {
     container-type: inline-size;
     padding: 1rem 1.25rem;
+    border: 1px solid transparent;
+    border-radius: 1rem;
     color: inherit;
     text-decoration: none;
-    background: #fff;
-
     &:hover {
-      background: #e9fafb;
-    }
-
-    &:focus-visible {
-      outline-offset: -3px;
+      border-color: var(--ink);
     }
   }
 
   /* Money received today is what the owner opens this page for. */
   #today {
-    background: var(--drink);
+    background: var(--drink) border-box;
+  }
+
+  #month {
+    background: #d5f5f8;
+  }
+
+  #active {
+    background: #eefac6;
+  }
+
+  #ending {
+    background: #ffedcc;
+  }
+
+  #owed {
+    background: #ffe3e6;
   }
 
   strong {
@@ -63,6 +71,7 @@
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
   gap: 2rem;
   padding: 1.25rem;
+  border: 1px solid var(--line);
   border-radius: 1rem;
   background: #fff;
 }

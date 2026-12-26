@@ -17,8 +17,21 @@ const wideScreen = matchMedia('(min-width: 64rem)');
 const privateClassesIcon =
   'M8 9.5a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2.5 20v-2a5.5 5.5 0 0 1 11 0v2M14 12.5l2.5 2.5 5-6';
 
+type MenuGroup = 'people' | 'money' | 'settings';
+
+interface MenuLink {
+  path: string;
+  title: TitleKey;
+  icon: string;
+  /** Pages without a group come first. */
+  group?: MenuGroup;
+  roles?: Role[];
+}
+
+const groups: (MenuGroup | undefined)[] = [undefined, 'people', 'money', 'settings'];
+
 /** The pages in the menu, for admins when no roles are given. Each icon is a 24 by 24 drawing. */
-const links: { path: string; title: TitleKey; icon: string; roles?: Role[] }[] = [
+const links: MenuLink[] = [
   {
     path: '/dashboard',
     title: 'dashboard',
@@ -27,48 +40,57 @@ const links: { path: string; title: TitleKey; icon: string; roles?: Role[] }[] =
   {
     path: '/members',
     title: 'members',
+    group: 'people',
     roles: ['admin', 'coach'],
     icon: 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20a6.5 6.5 0 0 1 13 0M16 4.3a3.5 3.5 0 0 1 0 6.4M18 14a6.5 6.5 0 0 1 3.5 6',
   },
   {
     path: '/subscriptions',
     title: 'subscriptions',
+    group: 'people',
     icon: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M8 15l2.5 2 5-4',
   },
   {
     path: '/private-classes',
     title: 'privateClasses',
+    group: 'people',
     icon: privateClassesIcon,
   },
   {
     path: '/private-classes',
     title: 'myClients',
+    group: 'people',
     roles: ['coach'],
     icon: privateClassesIcon,
   },
   {
     path: '/follow-up',
     title: 'followUp',
+    group: 'people',
     icon: 'M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4',
   },
   {
     path: '/plans',
     title: 'plans',
+    group: 'settings',
     icon: 'M3 9v6M6.5 6v12M17.5 6v12M21 9v6M6.5 12h11',
   },
   {
     path: '/payments',
     title: 'payments',
+    group: 'money',
     icon: 'M3 6h18v12H3zM3 10h18M7 14.5h3',
   },
   {
     path: '/reports/daily',
     title: 'dailyReport',
+    group: 'money',
     icon: 'M5 3h14v18H5zM9 8h6M9 12h6M9 16h6',
   },
   {
     path: '/users',
     title: 'users',
+    group: 'settings',
     icon: 'M14.5 10a5 5 0 1 0-4.6 4.6L12 17h2.5v2.5H17V22h5v-4zM8 8h.01',
   },
   {
@@ -80,6 +102,7 @@ const links: { path: string; title: TitleKey; icon: string; roles?: Role[] }[] =
   {
     path: '/account',
     title: 'account',
+    group: 'settings',
     roles: ['admin', 'coach', 'client'],
     icon: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 21a7.5 7.5 0 0 1 15 0',
   },
@@ -110,6 +133,13 @@ export class LayoutComponent {
     // Nothing else opens before they have chosen their own password.
     if (user.must_change_password) return links.filter(({ path }) => path === '/account');
     return links.filter(({ roles = ['admin'] }) => roles.includes(user.role));
+  });
+  /** The links divided into parts. A short menu is clear without headings. */
+  readonly parts = computed(() => {
+    const parts = groups
+      .map((group) => ({ group, links: this.links().filter((link) => link.group === group) }))
+      .filter(({ links }) => links.length);
+    return parts.length > 2 ? parts : parts.map(({ links }) => ({ group: undefined, links }));
   });
   readonly error = signal<unknown>(null);
   /** Beside the page, or in a drawer behind a button. */

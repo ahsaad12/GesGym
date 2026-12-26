@@ -26,19 +26,30 @@
 <ng-template #menu let-drawer>
   <strong>GesGym</strong>
   <nav [attr.aria-label]="t.menu">
-    @for (link of links(); track link.path) {
-      <a
-        [routerLink]="link.path"
-        routerLinkActive="current"
-        ariaCurrentWhenActive="page"
-        (click)="drawer?.close()"
+    @for (part of parts(); track $index) {
+      <div
+        class="part"
+        [attr.role]="part.group ? 'group' : null"
+        [attr.aria-label]="part.group && t.menuGroups[part.group]"
       >
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="link.icon" /></svg>
-        {{ t.titles[link.title] }}
-      </a>
+        @if (part.group; as group) {
+          <span class="heading" aria-hidden="true">{{ t.menuGroups[group] }}</span>
+        }
+        @for (link of part.links; track link.path) {
+          <a
+            [routerLink]="link.path"
+            routerLinkActive="current"
+            ariaCurrentWhenActive="page"
+            (click)="drawer?.close()"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="link.icon" /></svg>
+            {{ t.titles[link.title] }}
+          </a>
+        }
+      </div>
     }
   </nav>
-  <div class="buttons">
+  <div class="buttons on-dark">
     <app-language-toggle />
     <button type="button" class="secondary sign-out" (click)="drawer?.close(); logout()">
       {{ t.signOut }}

@@ -56,22 +56,24 @@ export class PaymentsComponent {
     return column.columns([
       column.accessor('paid_on', {
         header: t.date,
+        meta: { class: 'wrap' },
         cell: (info) => this.i18n.day(info.getValue()),
         footer: t.total,
       }),
       column.accessor('member_name', {
         header: t.titles.member,
+        meta: { class: 'wrap' },
         cell: ({ row: { original } }) =>
           flexRenderComponent(MemberLinkComponent, {
             inputs: { id: original.member_id, name: original.member_name },
           }),
       }),
-      column.accessor('plan_name', { header: t.plan }),
+      column.accessor('plan_name', { header: t.plan, meta: { class: 'wrap' } }),
       column.accessor('method', {
         header: t.method,
         cell: (info) => t.methods[info.getValue()],
       }),
-      column.accessor('recorded_by', { header: t.recordedBy }),
+      column.accessor('recorded_by', { header: t.recordedBy, meta: { class: 'wrap' } }),
       this.amountColumn('USD'),
       this.amountColumn('LBP'),
       column.display({

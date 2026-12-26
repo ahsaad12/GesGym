@@ -39,6 +39,7 @@ export const en = {
   signingIn: 'Lifting…',
   signOut: 'Sign out',
   menu: 'Menu',
+  menuGroups: { people: 'People', money: 'Money', settings: 'Settings' },
   loginTitle: 'Ready to lift?',
   loginHint: 'Sign in to open the gym. Every few letters add a plate to Kilo’s bar.',
   enterEmail: 'Enter a valid email address.',

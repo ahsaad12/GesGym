@@ -6,7 +6,7 @@
 
   @include mat.form-field-overrides(
     (
-      outlined-container-shape: 0.75rem,
+      outlined-container-shape: 0.65rem,
     )
   );
 }
@@ -14,7 +14,14 @@
 .layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 0.75rem;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+}
+
+.tools {
+  padding: 1rem;
 }
 
 .tools,
@@ -61,12 +68,15 @@
 
 .table {
   margin-top: 0;
+  border-width: 1px 0 0;
+  border-radius: 0;
 }
 
 .sort {
   padding: 0;
   border: 0;
   border-radius: 0.25rem;
+  font-weight: inherit;
   color: inherit;
   background: none;
 }
@@ -76,13 +86,14 @@
   grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--card-width)), 1fr));
   gap: 0.75rem;
   margin: 0;
-  padding: 0;
+  padding: 0 1rem 1rem;
   list-style: none;
 }
 
 .card {
   padding: 1rem;
   background: #fff;
+  border: 1px solid var(--line);
   border-radius: 1rem;
 }
 
@@ -100,7 +111,8 @@ dl {
 }
 
 dt {
-  color: #4a5870;
+  font-size: 0.9rem;
+  color: var(--muted);
 }
 
 dd {
@@ -111,6 +123,7 @@ dd {
 
 .totals {
   margin: 0;
+  padding: 0 1rem 1rem;
 }
 
 .message {
@@ -127,7 +140,7 @@ mat-paginator {
 table .row-actions {
   position: sticky;
   inset-inline-end: 0;
-  background: #fff;
+  background: inherit;
 
   /* Not a border: those disappear on right-to-left pages. */
   &::before {
@@ -140,8 +153,40 @@ table .row-actions {
   }
 }
 
-tbody tr:hover .row-actions {
+table tr {
+  background: #fff;
+}
+
+table thead tr {
+  background: var(--chalk);
+}
+
+tbody tr:hover {
   background: #e9fafb;
+}
+
+/* Phones have no room for a box around the cards. */
+@media (max-width: 37.4rem) {
+  .layout {
+    overflow: visible;
+    background: none;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .tools {
+    padding: 0 0 1rem;
+  }
+
+  .cards,
+  .totals {
+    padding-inline: 0;
+  }
+
+  mat-form-field {
+    background: linear-gradient(#fff, #fff) no-repeat 0 0 / 100% 100%;
+    border-radius: 0.65rem;
+  }
 }
 
 /* Long names and emails take more lines instead of pushing other columns away. */

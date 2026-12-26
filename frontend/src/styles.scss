@@ -11,6 +11,12 @@
   --mango: #ffb020;
   --punch: #ff4d5e;
   --punch-dark: #c2183a;
+  --teal: #00798a;
+
+  --muted: #4a5870;
+  --line: #dde6ea;
+  --field-line: #8794a6;
+  --radius: 0.65rem;
 
   /* The sports drink gradient. Always carries ink text. */
   --drink: linear-gradient(100deg, var(--aqua), var(--lime) 60%, var(--mango));
@@ -42,9 +48,9 @@ html {
     (
       primary: var(--ink),
       on-surface: var(--ink),
-      on-surface-variant: #4a5870,
-      outline: #8794a6,
-      outline-variant: #dde6ea,
+      on-surface-variant: var(--muted),
+      outline: var(--field-line),
+      outline-variant: var(--line),
       surface: #fff,
       surface-container: #fff,
       surface-variant: #c9d4dc,
@@ -87,34 +93,100 @@ button,
 .button {
   font: inherit;
   padding: 0.55rem 0.9rem;
-  border-radius: 0.75rem;
+  border-radius: var(--radius);
 }
 
 input,
 select,
 textarea {
   color: inherit;
-  background: #fff;
-  border: 2px solid #8794a6;
+  background-color: #fff;
+  border: 1px solid var(--field-line);
+}
+
+/* Fields of Angular Material draw their own box. */
+input:not([class*='mdc']),
+select,
+textarea {
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+
+  &:hover:not(:disabled) {
+    border-color: var(--ink);
+  }
+
+  &.ng-invalid.ng-touched {
+    border-color: var(--punch-dark);
+  }
+
+  &:focus {
+    border-color: var(--teal);
+    outline: 2px solid transparent; /* seen in high contrast mode */
+    box-shadow:
+      inset 0 0 0 1px var(--teal),
+      0 0 0 4px rgb(25 200 216 / 25%);
+  }
+
+  &.ng-invalid.ng-touched:focus {
+    border-color: var(--punch-dark);
+    box-shadow:
+      inset 0 0 0 1px var(--punch-dark),
+      0 0 0 4px rgb(255 77 94 / 20%);
+  }
+}
+
+select {
+  padding-inline-end: 2.5rem;
+  appearance: none;
+  background: #fff
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2314213d' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")
+    no-repeat right 0.8rem center / 1.1rem;
+
+  [dir='rtl'] & {
+    background-position: left 0.8rem center;
+  }
+}
+
+[type='checkbox'] {
+  flex: none;
+  width: 1.2rem;
+  height: 1.2rem;
+}
+
+label {
+  font-weight: 500;
 }
 
 button,
 .button {
-  border: 2px solid var(--ink);
+  --fill: var(--ink);
+  --fill-hover: #2a3c66;
+
+  border: 1px solid transparent;
+  font-weight: 500;
   color: #fff;
-  background: var(--ink);
+  background: var(--fill);
   cursor: pointer;
   text-decoration: none;
 
+  &:hover {
+    --fill: var(--fill-hover);
+  }
+
   &.secondary {
+    --fill: #fff;
+    --fill-hover: #e2f7f9;
+
+    border-color: var(--field-line);
     color: var(--ink);
-    background: #fff;
   }
 
   &.danger {
+    --fill: #ffeef0;
+    --fill-hover: #ffdade;
+
     color: var(--punch-dark);
-    background: #fff;
-    border-color: currentcolor;
   }
 
   &:disabled {
@@ -123,11 +195,22 @@ button,
   }
 }
 
+/* Quiet buttons in the dark menu. */
+.on-dark button.secondary {
+  --fill: transparent;
+  --fill-hover: rgb(255 255 255 / 12%);
+
+  border-color: rgb(255 255 255 / 45%);
+  color: #fff;
+}
+
 /* Buttons squash under a finger, as if they were heavy. */
 @media (prefers-reduced-motion: no-preference) {
   button,
   .button {
-    transition: transform 0.25s cubic-bezier(0.3, 2.2, 0.5, 1);
+    transition:
+      transform 0.25s cubic-bezier(0.3, 2.2, 0.5, 1),
+      background-color 0.15s;
 
     &:active:not(:disabled) {
       transform: scale(1.05, 0.86);
@@ -152,19 +235,20 @@ a {
 
 h1,
 h2 {
-  font-family: var(--display);
-  font-weight: 400;
   line-height: 1.2;
 }
 
 h1 {
   margin: 1.25rem 0;
-  font-size: 2.6rem;
+  font-family: var(--display);
+  font-size: 2.3rem;
+  font-weight: 400;
 }
 
 h2 {
   margin: 2.25rem 0 0.75rem;
-  font-size: 1.6rem;
+  font-size: 1.25rem;
+  font-weight: 600;
 }
 
 input:not([type='checkbox']),
@@ -201,10 +285,32 @@ select {
 .stacked {
   display: flex;
   flex-direction: column;
-  max-width: 28rem;
+  max-width: 34rem;
+  padding: 1.5rem;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
 
   label {
-    margin: 1rem 0 0.25rem;
+    margin: 1.1rem 0 0.35rem;
+
+    &:first-child {
+      margin-top: 0;
+    }
+  }
+
+  p {
+    margin: 0.35rem 0 0;
+    font-size: 0.9rem;
+
+    + button {
+      margin-top: 0.6rem;
+    }
+  }
+
+  /* The hidden name for password managers comes first. */
+  [hidden] + label {
+    margin-top: 0;
   }
 }
 
@@ -217,11 +323,16 @@ select {
   label {
     display: flex;
     flex-direction: column;
-    gap: 0.25rem;
+  }
+
+  /* Not a gap: that would also count the empty place of an error message. */
+  label:not(.check) :is(input, select) {
+    margin-top: 0.35rem;
   }
 
   .check {
     flex-direction: row;
+    gap: 0.5rem;
     align-items: center;
     padding: 0.6rem 0;
   }
@@ -231,12 +342,25 @@ select {
   }
 }
 
+form.inline {
+  padding: 1.25rem;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+
+  .panel & {
+    padding: 0;
+    border: 0;
+  }
+}
+
 /* A form that opens on top of a page's own content. */
 .panel {
   margin-bottom: 1.5rem;
   padding: 1.25rem;
   background: #fff;
-  border: 2px solid var(--ink);
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--aqua);
   border-radius: 1rem;
 
   h2 {
@@ -261,6 +385,7 @@ select {
   margin-top: 1rem;
   overflow-x: auto;
   background: #fff;
+  border: 1px solid var(--line);
   border-radius: 1rem;
 }
 
@@ -271,17 +396,28 @@ table {
 
 th,
 td {
-  padding: 0.6rem 0.75rem;
+  padding: 0.7rem 0.75rem;
   text-align: start;
   white-space: nowrap;
 }
 
 th {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--muted);
+  background: var(--chalk);
+}
+
+/* Totals */
+tbody th,
+tfoot th {
+  font-size: 1rem;
   font-weight: 600;
+  color: inherit;
 }
 
 td {
-  border-top: 1px solid #dde6ea;
+  border-top: 1px solid var(--line);
 }
 
 tbody tr:hover {
@@ -291,6 +427,8 @@ tbody tr:hover {
 .status {
   padding: 0.15rem 0.6rem;
   border-radius: 99px;
+  font-size: 0.875rem;
+  font-weight: 500;
   background: #e3e8ee;
 
   &.active {
@@ -315,7 +453,7 @@ tbody tr:hover {
   height: 0.7rem;
   overflow: hidden;
   border-radius: 99px;
-  background: #dde6ea;
+  background: var(--line);
 
   span {
     display: block;
@@ -343,7 +481,8 @@ tbody tr:hover {
   button,
   .button {
     margin-inline-start: 0.5rem;
-    padding: 0.3rem 0.6rem;
+    padding: 0.3rem 0.7rem;
+    font-size: 0.875rem;
   }
 }
 
@@ -395,7 +534,8 @@ tbody tr:hover {
   }
 
   body,
-  .table {
+  .table,
+  th {
     background: none;
   }
 
