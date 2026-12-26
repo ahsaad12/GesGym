@@ -43,11 +43,11 @@ describe('WhatsApp receipt', () => {
       'Name: Sara',
       'Plan: Monthly',
       'Dates: Dec 1, 2026 – Dec 31, 2026',
-      'Paid: 895,000 LBP (10.00 USD at 89,500 LBP)',
+      'Paid: 895,000\u00a0LBP (10.00\u00a0USD at 89,500\u00a0LBP)',
       'Method: Cash',
       'Date: Dec 26, 2026',
       '',
-      'Still owed for this subscription: 20.00 USD',
+      'Still owed for this subscription: 20.00\u00a0USD',
     ]);
   });
 

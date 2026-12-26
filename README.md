@@ -37,6 +37,7 @@ npm test
 php backend/tests/auth_test.php
 php backend/tests/gym_test.php
 php backend/tests/follow_up_test.php
+php backend/tests/report_test.php
 ```
 
 Each API test file creates its own temporary database and drops it afterwards, so they can
@@ -49,6 +50,8 @@ src/app/core/        services, guards and models shared by all pages
 src/app/core/i18n/   English and Arabic texts (en.ts, ar.ts), dates and API errors
 src/app/shared/      Kilo the mascot, empty states and success messages
 src/app/auth/        login page
+src/app/dashboard/   figures and income charts, the first page after signing in
+src/app/reports/     daily report, made for printing
 src/app/layout/      header and menu around the signed-in pages
 src/app/members/     member list, form and details (subscriptions, payments)
 src/app/follow-up/   memberships to renew and unpaid balances
@@ -96,6 +99,9 @@ Amounts are in `USD` or `LBP` (whole pounds). A payment may use the other curren
 `GET /api/follow-up?days=7` lists memberships ending within `days` (1 to 90), those that ended
 in the last 30 days without a renewal, and members with unpaid balances. Day passes are left
 out of the first two.
+
+`GET /api/dashboard` returns the figures of the first page. `GET /api/reports/daily?date=` returns
+one day: payments with totals per method, new subscriptions and new members.
 
 Records with history cannot be deleted (409): members with subscriptions, plans in use and
 subscriptions with payments.

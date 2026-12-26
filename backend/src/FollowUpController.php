@@ -25,9 +25,9 @@ final class FollowUpController
         $db = ($this->connect)();
 
         return Response::ok([
-            'expiring' => $this->endingBetween($db, 0, $days, 'ASC'),
-            'expired' => $this->endingBetween($db, -self::EXPIRED_DAYS, -1, 'DESC'),
-            'unpaid' => $this->unpaid($db),
+            'expiring' => self::endingBetween($db, 0, $days, 'ASC'),
+            'expired' => self::endingBetween($db, -self::EXPIRED_DAYS, -1, 'DESC'),
+            'unpaid' => self::unpaid($db),
         ]);
     }
 
@@ -36,7 +36,7 @@ final class FollowUpController
      * the latest one counts, so members who already renewed are left out. Day
      * passes are ignored: they are not meant to be renewed.
      */
-    private function endingBetween(PDO $db, int $from, int $to, string $order): array
+    public static function endingBetween(PDO $db, int $from, int $to, string $order): array
     {
         $query = $db->prepare(
             "SELECT m.id, m.name, m.phone, s.ends_on, DATEDIFF(s.ends_on, CURRENT_DATE) AS days_left
@@ -52,7 +52,7 @@ final class FollowUpController
     }
 
     /** Everyone who owes money, oldest debt first. */
-    private function unpaid(PDO $db): array
+    public static function unpaid(PDO $db): array
     {
         $rows = $db->query(
             "SELECT m.id, m.name, m.phone, MIN(d.starts_on) AS since,

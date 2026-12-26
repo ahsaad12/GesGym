@@ -43,7 +43,7 @@ describe('I18nService', () => {
 
   it('translates API errors', () => {
     const overpaid = { code: 'overpaid', params: { amount: 20.05, currency: 'USD' } };
-    expect(i18n.error(failure(overpaid))).toContain('20.05 USD');
+    expect(i18n.error(failure(overpaid))).toContain('20.05\u00a0USD');
     expect(i18n.error(failure({ code: 'invalid_input', fields: { birth_date: 'x' } }))).toBe(
       'Check these fields: birth date.',
     );

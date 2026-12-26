@@ -9,9 +9,13 @@ export function today(): string {
   return toIsoDate(new Date());
 }
 
-export function dayAfter(isoDate: string): string {
+export function addDays(isoDate: string, days: number): string {
   const [year, month, day] = isoDate.split('-').map(Number);
-  return toIsoDate(new Date(year, month - 1, day + 1));
+  return toIsoDate(new Date(year, month - 1, day + days));
+}
+
+export function dayAfter(isoDate: string): string {
+  return addDays(isoDate, 1);
 }
 
 /** Whole days from one day to another. UTC avoids the 23 and 25 hour days of clock changes. */

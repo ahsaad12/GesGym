@@ -3,12 +3,18 @@
 <header>
   <strong>GesGym</strong>
   <nav>
+    <a routerLink="/dashboard" routerLinkActive="current" ariaCurrentWhenActive="page">{{
+      t.titles.dashboard
+    }}</a>
     <a routerLink="/members" routerLinkActive="current" ariaCurrentWhenActive="page">{{ t.titles.members }}</a>
     <a routerLink="/follow-up" routerLinkActive="current" ariaCurrentWhenActive="page">{{
       t.titles.followUp
     }}</a>
     <a routerLink="/plans" routerLinkActive="current" ariaCurrentWhenActive="page">{{ t.titles.plans }}</a>
     <a routerLink="/payments" routerLinkActive="current" ariaCurrentWhenActive="page">{{ t.titles.payments }}</a>
+    <a routerLink="/reports/daily" routerLinkActive="current" ariaCurrentWhenActive="page">{{
+      t.titles.dailyReport
+    }}</a>
   </nav>
   <bdi>{{ user()?.name }}</bdi>
   <app-language-toggle />

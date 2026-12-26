@@ -15,7 +15,19 @@ export const routes: Routes = [
     canActivate: [authGuard],
     loadComponent: () => import('./layout/layout.component').then((m) => m.LayoutComponent),
     children: [
-      { path: '', redirectTo: 'members', pathMatch: 'full' },
+      { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
+      {
+        path: 'dashboard',
+        title: 'dashboard' satisfies TitleKey,
+        loadComponent: () =>
+          import('./dashboard/dashboard.component').then((m) => m.DashboardComponent),
+      },
+      {
+        path: 'reports/daily',
+        title: 'dailyReport' satisfies TitleKey,
+        loadComponent: () =>
+          import('./reports/daily-report.component').then((m) => m.DailyReportComponent),
+      },
       {
         path: 'members',
         title: 'members' satisfies TitleKey,

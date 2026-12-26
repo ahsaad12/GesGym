@@ -1,0 +1,160 @@
+@let t = i18n.texts();
+
+<div class="toolbar">
+  <h1>{{ t.titles.dailyReport }}</h1>
+  <button type="button" class="no-print" [disabled]="!report()" (click)="print()">
+    {{ t.print }}
+  </button>
+</div>
+
+<div class="inline no-print">
+  <button type="button" class="secondary" (click)="move(-1)">{{ t.dayBefore }}</button>
+  <label>
+    {{ t.date }}
+    <input #picker id="day" type="date" [value]="day()" (change)="open(picker.value)" />
+  </label>
+  <button type="button" class="secondary" [disabled]="isToday()" (click)="move(1)">
+    {{ t.dayAfter }}
+  </button>
+</div>
+
+@if (error()) {
+  <p class="error" role="alert">{{ error() }}</p>
+}
+
+@if (report(); as report) {
+  <p class="print-only"><bdi>GesGym</bdi> – <bdi>{{ i18n.day(day()) }}</bdi></p>
+
+  @if (isEmpty()) {
+    <app-empty-state [title]="t.nothingHappened" [hint]="t.restDay" />
+  } @else {
+    <h2>{{ t.moneyReceived }}</h2>
+    <div class="table">
+      <table id="methods">
+        <thead>
+          <tr>
+            <th>{{ t.method }}</th>
+            <th class="number">USD</th>
+            <th class="number">LBP</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (method of methods; track method) {
+            <tr>
+              <td>{{ t.methods[method] }}</td>
+              <td class="number">{{ report.methods[method].USD | money: 'USD' }}</td>
+              <td class="number">{{ report.methods[method].LBP | money: 'LBP' }}</td>
+            </tr>
+          }
+        </tbody>
+        <tfoot>
+          <tr>
+            <th>{{ t.total }}</th>
+            <th class="number">{{ report.totals.USD | money: 'USD' }}</th>
+            <th class="number">{{ report.totals.LBP | money: 'LBP' }}</th>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+
+    <h2>{{ t.titles.payments }} ({{ report.payments.length }})</h2>
+    @if (report.payments.length) {
+      <div class="table">
+        <table id="payments">
+          <thead>
+            <tr>
+              <th>{{ t.titles.member }}</th>
+              <th>{{ t.plan }}</th>
+              <th>{{ t.method }}</th>
+              <th>{{ t.recordedBy }}</th>
+              <th class="number">{{ t.amount }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (payment of report.payments; track payment.id) {
+              <tr>
+                <td>
+                  <a [routerLink]="['/members', payment.member_id]" dir="auto">{{
+                    payment.member_name
+                  }}</a>
+                </td>
+                <td>
+                  <bdi>{{ payment.plan_name }}</bdi>
+                </td>
+                <td>{{ t.methods[payment.method] }}</td>
+                <td>
+                  <bdi>{{ payment.recorded_by }}</bdi>
+                </td>
+                <td class="number">{{ payment.paid_amount | money: payment.paid_currency }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <p>{{ t.noPaymentsThisDay }}</p>
+    }
+
+    <h2>{{ t.newSubscriptions }} ({{ report.new_subscriptions.length }})</h2>
+    @if (report.new_subscriptions.length) {
+      <div class="table">
+        <table id="subscriptions">
+          <thead>
+            <tr>
+              <th>{{ t.titles.member }}</th>
+              <th>{{ t.plan }}</th>
+              <th>{{ t.dates }}</th>
+              <th class="number">{{ t.price }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of report.new_subscriptions; track item.id) {
+              <tr>
+                <td>
+                  <a [routerLink]="['/members', item.member_id]" dir="auto">{{
+                    item.member_name
+                  }}</a>
+                </td>
+                <td>
+                  <bdi>{{ item.plan_name }}</bdi>
+                </td>
+                <td>{{ i18n.day(item.starts_on) }} – {{ i18n.day(item.ends_on) }}</td>
+                <td class="number">{{ item.price | money: item.currency }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <p>{{ t.noNewSubscriptions }}</p>
+    }
+
+    <h2>{{ t.newMembers }} ({{ report.new_members.length }})</h2>
+    @if (report.new_members.length) {
+      <div class="table">
+        <table id="members">
+          <thead>
+            <tr>
+              <th>{{ t.name }}</th>
+              <th>{{ t.phone }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (member of report.new_members; track member.id) {
+              <tr>
+                <td>
+                  <a [routerLink]="['/members', member.id]" dir="auto">{{ member.name }}</a>
+                </td>
+                <td>
+                  <bdi dir="ltr">{{ member.phone }}</bdi>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <p>{{ t.noNewMembers }}</p>
+    }
+  }
+}

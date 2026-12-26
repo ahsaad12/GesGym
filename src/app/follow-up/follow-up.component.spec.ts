@@ -22,7 +22,7 @@ describe('FollowUpComponent', () => {
     fixture.detectChanges();
     expect(page.querySelector('#expiring')?.textContent).toContain('Sara');
     expect(page.querySelector('#expired')).toBeNull();
-    expect(page.querySelector('#unpaid')?.textContent).toContain('5.00 USD');
+    expect(page.querySelector('#unpaid')?.textContent).toContain('5.00\u00a0USD');
 
     const days = page.querySelector<HTMLSelectElement>('#days')!;
     days.value = '30';

@@ -9,9 +9,12 @@ const formats: Record<Currency, Intl.NumberFormat> = {
   LBP: new Intl.NumberFormat('en', { maximumFractionDigits: 0 }),
 };
 
-/** Such as "30.10 USD", wrapped in marks that keep its order inside Arabic text. */
+/**
+ * Such as "30.10 USD", wrapped in marks that keep its order inside Arabic text.
+ * The space does not break, so an amount never loses its currency to the next line.
+ */
 export function formatMoney(amount: number, currency: Currency): string {
-  return `\u2066${formats[currency].format(amount)} ${currency}\u2069`;
+  return `\u2066${formats[currency].format(amount)}\u00a0${currency}\u2069`;
 }
 
 /**

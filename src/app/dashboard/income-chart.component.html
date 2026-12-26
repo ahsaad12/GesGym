@@ -1,0 +1,26 @@
+<figure>
+  <figcaption>{{ currency() }}</figcaption>
+  <div class="plot">
+    @for (tick of ticks(); track tick.share) {
+      <div class="tick" [style.bottom.%]="tick.share * 100">
+        <span>{{ tick.label }}</span>
+      </div>
+    }
+    <div class="bars">
+      @for (bar of bars(); track bar.day) {
+        <a
+          routerLink="/reports/daily"
+          [queryParams]="{ date: bar.day }"
+          [attr.aria-label]="i18n.day(bar.day) + ': ' + (bar.amount | money: currency())"
+        >
+          <span class="bar" [style.height.%]="bar.height"></span>
+          <span class="date">{{ bar.date }}</span>
+          <span class="tip" [class]="bar.side">
+            <strong>{{ bar.amount | money: currency() }}</strong>
+            {{ i18n.day(bar.day) }}
+          </span>
+        </a>
+      }
+    </div>
+  </div>
+</figure>
