@@ -1,0 +1,76 @@
+<div class="toolbar">
+  <h1>Members</h1>
+  <a class="button" routerLink="/members/new">Add member</a>
+</div>
+
+<input
+  #box
+  type="search"
+  aria-label="Search members"
+  placeholder="Search by name, phone or email"
+  [value]="search()"
+  (input)="onSearch(box.value)"
+/>
+
+@if (error()) {
+  <p class="error" role="alert">{{ error() }}</p>
+}
+
+@if (result(); as result) {
+  @if (result.items.length) {
+    <div class="table">
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Phone</th>
+            <th>Membership</th>
+            <th class="number">Owes</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (member of result.items; track member.id) {
+            <tr>
+              <td>
+                <a [routerLink]="['/members', member.id]" dir="auto">{{ member.name }}</a>
+              </td>
+              <td>{{ member.phone }}</td>
+              <td>
+                @if (member.ends_on) {
+                  {{ member.is_active ? 'Active' : 'Not active' }}, last day
+                  {{ member.ends_on | date: 'mediumDate' }}
+                } @else {
+                  None
+                }
+              </td>
+              <td class="number">{{ member.balance | number: '1.2-2' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    @if (pageCount() > 1) {
+      <div class="actions">
+        <button
+          type="button"
+          class="secondary"
+          [disabled]="page() === 1"
+          (click)="goTo(page() - 1)"
+        >
+          Previous
+        </button>
+        <span>Page {{ page() }} of {{ pageCount() }}</span>
+        <button
+          type="button"
+          class="secondary"
+          [disabled]="page() >= pageCount()"
+          (click)="goTo(page() + 1)"
+        >
+          Next
+        </button>
+      </div>
+    }
+  } @else {
+    <p>{{ search() ? 'No members match your search.' : 'No members yet.' }}</p>
+  }
+}

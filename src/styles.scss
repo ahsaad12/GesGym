@@ -1,1 +1,175 @@
-/* You can add global styles to this file, and also import other style files */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  color: #1c2430;
+  background: #fff;
+}
+
+input,
+select,
+textarea,
+button,
+.button {
+  font: inherit;
+  padding: 0.6rem 0.75rem;
+  border-radius: 6px;
+}
+
+input,
+select,
+textarea {
+  background: #fff;
+  border: 1px solid #7b8592;
+}
+
+button,
+.button {
+  border: 1px solid transparent;
+  color: #fff;
+  background: #1f5fbf;
+  cursor: pointer;
+  text-decoration: none;
+
+  &.secondary {
+    color: #1c2430;
+    background: #fff;
+    border-color: #7b8592;
+  }
+
+  &.danger {
+    color: #b3261e;
+    background: #fff;
+    border-color: #b3261e;
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: default;
+  }
+}
+
+.error {
+  margin: 0.35rem 0 0;
+  color: #b3261e;
+}
+
+a {
+  color: #1f5fbf;
+}
+
+h1 {
+  font-size: 1.6rem;
+}
+
+h2 {
+  margin-top: 2rem;
+  font-size: 1.15rem;
+}
+
+[type='search'] {
+  width: 100%;
+  max-width: 24rem;
+}
+
+.toolbar,
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.toolbar h1 {
+  margin-right: auto;
+}
+
+.actions {
+  margin-top: 1rem;
+}
+
+.notes {
+  white-space: pre-line;
+}
+
+/* Forms: one field per line, or a single wrapping row. */
+.stacked {
+  display: flex;
+  flex-direction: column;
+  max-width: 28rem;
+
+  label {
+    margin: 1rem 0 0.25rem;
+  }
+}
+
+.inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem;
+
+  label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .check {
+    flex-direction: row;
+    align-items: center;
+    padding: 0.6rem 0;
+  }
+
+  [type='number'] {
+    width: 7rem;
+  }
+}
+
+/* Wide tables scroll inside their own box on phones. */
+.table {
+  position: relative; /* keeps .hidden headings inside the scroll box */
+  margin-top: 1rem;
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 0.6rem 0.75rem;
+  text-align: left;
+  white-space: nowrap;
+  border-bottom: 1px solid #d5d9de;
+}
+
+.number {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.row-actions {
+  text-align: right;
+
+  button {
+    margin-left: 0.5rem;
+    padding: 0.3rem 0.6rem;
+  }
+}
+
+/* Read by screen readers only. */
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}

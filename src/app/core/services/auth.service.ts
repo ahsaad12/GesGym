@@ -1,26 +1,46 @@
-import { Injectable } from '@angular/core';
-import { Observable, of } from 'rxjs';
-import { delay, tap } from 'rxjs/operators';
+import { HttpClient } from '@angular/common/http';
+import { Injectable, computed, inject, signal } from '@angular/core';
+import { Observable, catchError, map, of, tap } from 'rxjs';
 
-@Injectable({
-  providedIn: 'root',
-})
+import { User } from '../models/user';
+
+interface SessionResponse {
+  user: User | null;
+}
+
+/**
+ * Tracks who is signed in. The session itself lives in an HttpOnly cookie that
+ * scripts cannot read, so there is no token to store here.
+ */
+@Injectable({ providedIn: 'root' })
 export class AuthService {
-  login(email: string, password: string): Observable<boolean> {
-    // You'd typically post to an API here
-    return of(email === 'admin@test.com' && password === '1234').pipe(
-      delay(1000), // simulate API delay
-      tap(isAuth => {
-        if (isAuth) localStorage.setItem('token', 'FAKE_TOKEN');
-      })
+  private readonly http = inject(HttpClient);
+  private readonly currentUser = signal<User | null>(null);
+
+  readonly user = this.currentUser.asReadonly();
+  readonly isAuthenticated = computed(() => this.currentUser() !== null);
+
+  /** Never fails: if the API is unreachable the visitor is treated as signed out. */
+  restoreSession(): Observable<void> {
+    return this.http.get<SessionResponse>('/api/auth/session').pipe(
+      catchError(() => of({ user: null })),
+      map(({ user }) => this.currentUser.set(user)),
     );
   }
 
-  logout() {
-    localStorage.removeItem('token');
+  login(email: string, password: string): Observable<void> {
+    return this.http
+      .post<SessionResponse>('/api/auth/login', { email, password })
+      .pipe(map(({ user }) => this.currentUser.set(user)));
   }
 
-  isAuthenticated(): boolean {
-    return !!localStorage.getItem('token');
+  sessionExpired(): void {
+    this.currentUser.set(null);
+  }
+
+  logout(): Observable<unknown> {
+    return this.http
+      .post<SessionResponse>('/api/auth/logout', {})
+      .pipe(tap(() => this.currentUser.set(null)));
   }
 }

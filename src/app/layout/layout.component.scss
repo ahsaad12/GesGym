@@ -1,0 +1,31 @@
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid #d5d9de;
+}
+
+nav {
+  display: flex;
+  gap: 1rem;
+  margin-right: auto;
+
+  a {
+    padding: 0.4rem 0;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .current {
+    font-weight: 600;
+    box-shadow: 0 2px #1f5fbf;
+  }
+}
+
+main {
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: 1rem;
+}

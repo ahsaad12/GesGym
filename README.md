@@ -1,59 +1,93 @@
 # GesGym
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 19.2.11.
+Angular 19 frontend with a plain PHP 8.2 / MySQL backend. The backend has no
+Composer dependencies and runs on a stock XAMPP install.
 
-## Development server
+## Setup
 
-To start a local development server, run:
-
-```bash
-ng serve
-```
-
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+`php` below means `C:\xampp\php\php.exe` if PHP is not on your PATH. MySQL must be running.
 
 ```bash
-ng generate component component-name
+npm install
+php backend/bin/setup-database.php
+php backend/bin/create-user.php "Your Name" you@example.com
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+Run `setup-database.php` again after updating the code: it adds missing tables and keeps
+your data.
+
+The defaults are XAMPP's (`root`, no password, database `gesgym`). To change them, copy
+`backend/config/config.local.example.php` to `backend/config/config.local.php`.
+
+## Development
+
+Run each in its own terminal, then open http://localhost:4201:
 
 ```bash
-ng generate --help
+php -S 127.0.0.1:8090 -t backend/public backend/public/index.php
+npm start
 ```
 
-## Building
+The Angular dev server forwards `/api` to PHP (`proxy.conf.json`).
 
-To build the project run:
+## Tests
 
 ```bash
-ng build
+npm test
+php backend/tests/auth_test.php
+php backend/tests/gym_test.php
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+Each API test file creates its own temporary database and drops it afterwards, so they can
+run at the same time.
 
-## Running unit tests
+## Structure
 
-To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:
-
-```bash
-ng test
+```
+src/app/core/        services, guards and models shared by all pages
+src/app/auth/        login page
+src/app/layout/      header and menu around the signed-in pages
+src/app/members/     member list, form and details (subscriptions, payments)
+src/app/plans/       subscription plans
+src/app/payments/    payments of a period
+backend/public/      web root: index.php declares the routes
+backend/src/         application code
+backend/database/    schema.sql
+backend/bin/         command-line scripts
 ```
 
-## Running end-to-end tests
+Only `backend/public` may be reachable from the web.
 
-For end-to-end (e2e) testing, run:
+## API
 
-```bash
-ng e2e
-```
+All bodies are JSON. Errors look like `{ "error": { "message": "...", "fields": { } } }`.
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+| Method | Path                | Body                  | Result                          |
+| ------ | ------------------- | --------------------- | ------------------------------- |
+| GET    | `/api/auth/session` |                       | `{ "user": User or null }`      |
+| POST   | `/api/auth/login`   | `{ email, password }` | `{ "user": User }`, 401 or 429  |
+| POST   | `/api/auth/logout`  | `{}`                  | `{ "user": null }`              |
 
-## Additional Resources
+Everything below needs a signed-in user (401 otherwise). Writes, including DELETE, must be
+sent as `application/json`. They return `{ "id": number }`. Dates are `YYYY-MM-DD`.
 
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+| Method      | Path                              | Body or query                                                 |
+| ----------- | --------------------------------- | ------------------------------------------------------------- |
+| GET         | `/api/members`                    | `?search=&page=`                                              |
+| POST        | `/api/members`                    | `name, phone, email?, birth_date?, notes?`                    |
+| GET         | `/api/members/{id}`               | includes subscriptions and payments                           |
+| PUT, DELETE | `/api/members/{id}`               | PUT: same as POST                                             |
+| POST        | `/api/members/{id}/subscriptions` | `plan_id, starts_on`                                          |
+| DELETE      | `/api/subscriptions/{id}`         |                                                               |
+| GET, POST   | `/api/plans`                      | `name, price, duration_count, duration_unit, is_active`       |
+| PUT, DELETE | `/api/plans/{id}`                 | PUT: same as POST                                             |
+| GET         | `/api/payments`                   | `?from=&to=`                                                  |
+| POST        | `/api/subscriptions/{id}/payments`| `amount, method` (cash, card or transfer)`, paid_on`          |
+| DELETE      | `/api/payments/{id}`              |                                                               |
+
+Records with history cannot be deleted (409): members with subscriptions, plans in use and
+subscriptions with payments.
+
+## Hosting on Apache
+
+Run `npm run build`, then use `backend/apache-vhost.example.conf`. Use HTTPS on a public server.

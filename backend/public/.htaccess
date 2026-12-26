@@ -1,0 +1,2 @@
+# Send every request to the front controller. Assumes this folder is served at /api.
+FallbackResource /api/index.php

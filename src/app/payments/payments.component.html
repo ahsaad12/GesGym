@@ -1,0 +1,59 @@
+<h1>Payments</h1>
+
+<div class="inline">
+  <label>
+    From
+    <input #start type="date" [value]="from()" (change)="from.set(start.value); load()" />
+  </label>
+  <label>
+    To
+    <input #end type="date" [value]="to()" (change)="to.set(end.value); load()" />
+  </label>
+</div>
+
+@if (error()) {
+  <p class="error" role="alert">{{ error() }}</p>
+}
+
+@if (result(); as result) {
+  @if (result.items.length) {
+    <div class="table">
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Member</th>
+            <th>Plan</th>
+            <th>Method</th>
+            <th>Recorded by</th>
+            <th class="number">Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (payment of result.items; track payment.id) {
+            <tr>
+              <td>{{ payment.paid_on | date: 'mediumDate' }}</td>
+              <td>
+                <a [routerLink]="['/members', payment.member_id]" dir="auto">{{
+                  payment.member_name
+                }}</a>
+              </td>
+              <td dir="auto">{{ payment.plan_name }}</td>
+              <td>{{ payment.method | titlecase }}</td>
+              <td>{{ payment.recorded_by }}</td>
+              <td class="number">{{ payment.amount | number: '1.2-2' }}</td>
+            </tr>
+          }
+        </tbody>
+        <tfoot>
+          <tr>
+            <th colspan="5">Total</th>
+            <td class="number">{{ result.total | number: '1.2-2' }}</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  } @else {
+    <p>No payments in this period.</p>
+  }
+}

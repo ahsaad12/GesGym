@@ -1,0 +1,17 @@
+<header>
+  <strong>GesGym</strong>
+  <nav>
+    <a routerLink="/members" routerLinkActive="current" ariaCurrentWhenActive="page">Members</a>
+    <a routerLink="/plans" routerLinkActive="current" ariaCurrentWhenActive="page">Plans</a>
+    <a routerLink="/payments" routerLinkActive="current" ariaCurrentWhenActive="page">Payments</a>
+  </nav>
+  <span>{{ user()?.name }}</span>
+  <button type="button" class="secondary" (click)="logout()">Sign out</button>
+</header>
+
+<main>
+  @if (error()) {
+    <p class="error" role="alert">{{ error() }}</p>
+  }
+  <router-outlet />
+</main>

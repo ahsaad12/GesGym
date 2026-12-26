@@ -1,40 +1,43 @@
-import { Component, OnInit } from '@angular/core';
-import { FormGroup, FormBuilder, Validators } from '@angular/forms';
-import { AuthService } from '../../core/services/auth.service';
+import { Component, inject, signal } from '@angular/core';
+import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
+
+import { apiErrorMessage } from '../../core/api-error';
+import { AuthService } from '../../core/services/auth.service';
 
 @Component({
   selector: 'app-login',
-  templateUrl: './login.component.html', // ✅ this must match your HTML file
-  styleUrls: ['./login.component.scss']  // optional
+  imports: [ReactiveFormsModule],
+  templateUrl: './login.component.html',
+  styleUrl: './login.component.scss',
 })
-export class LoginComponent implements OnInit {
-  form!: FormGroup;
-  loading = false;
-  error: string = '';
+export class LoginComponent {
+  private readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
 
-  constructor(private fb: FormBuilder, private auth: AuthService, private router: Router) {}
+  readonly form = inject(NonNullableFormBuilder).group({
+    email: ['', [Validators.required, Validators.email]],
+    password: ['', Validators.required],
+  });
+  readonly loading = signal(false);
+  readonly error = signal('');
 
-  ngOnInit(): void {
-    this.form = this.fb.group({
-      email: ['', [Validators.required, Validators.email]],
-      password: ['', Validators.required]
-    });
-    console.log("in login");
-  }
+  onSubmit(): void {
+    if (this.loading()) return;
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      return;
+    }
 
-  onSubmit() {
-    if (this.form.invalid) return;
-
-    this.loading = true;
-    const { email, password } = this.form.value;
-    this.auth.login(email, password).subscribe(success => {
-      this.loading = false;
-      if (success) {
-        this.router.navigate(['/dashboard']);
-      } else {
-        this.error = 'Invalid credentials';
-      }
+    this.loading.set(true);
+    this.error.set('');
+    const { email, password } = this.form.getRawValue();
+    this.auth.login(email, password).subscribe({
+      next: () => this.router.navigate(['/']),
+      error: (error: unknown) => {
+        this.loading.set(false);
+        this.error.set(apiErrorMessage(error));
+      },
     });
   }
 }
