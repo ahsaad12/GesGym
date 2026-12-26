@@ -15,8 +15,10 @@
     <a routerLink="/reports/daily" routerLinkActive="current" ariaCurrentWhenActive="page">{{
       t.titles.dailyReport
     }}</a>
+    <a routerLink="/account" routerLinkActive="current" ariaCurrentWhenActive="page">{{
+      t.titles.account
+    }}</a>
   </nav>
-  <bdi>{{ user()?.name }}</bdi>
   <app-language-toggle />
   <button type="button" class="secondary" (click)="logout()">{{ t.signOut }}</button>
 </header>

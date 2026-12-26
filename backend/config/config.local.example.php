@@ -4,4 +4,5 @@
 return [
     'db_user' => 'gesgym',
     'db_password' => 'change-me',
+    'backup_dir' => 'E:/GesGym-backups',
 ];

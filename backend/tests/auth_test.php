@@ -5,6 +5,9 @@
 
 declare(strict_types=1);
 
+use GesGym\Config;
+use GesGym\Database;
+
 require __DIR__ . '/harness.php';
 
 testApi(static function (): void {
@@ -39,6 +42,33 @@ testApi(static function (): void {
     check('logout succeeds', call('POST', '/api/auth/logout')['status'] === 200);
     $cookie = $old;
     check('old cookie is dead after logout', call('GET', '/api/auth/session')['body']['user'] === null);
+    $cookie = null;
+
+    $change = static fn (mixed $current, mixed $new) => call('POST', '/api/auth/password', ['current_password' => $current, 'new_password' => $new]);
+    check('changing the password needs a login', $change('correct horse', 'battery staple')['status'] === 401);
+    login('admin@example.com', 'correct horse');
+    $other = $cookie;
+    $cookie = null;
+    login('admin@example.com', 'correct horse');
+    $old = $cookie;
+    $r = $change('', 'short');
+    check('both passwords are checked', $r['status'] === 422 && array_keys($r['body']['error']['fields']) === ['current_password', 'new_password']);
+    check('too long or not text is refused', $change('correct horse', str_repeat('x', 73))['status'] === 422 && $change(['x'], 1)['status'] === 422);
+    $r = $change('wrong', 'battery staple');
+    check('the current password must be right', $r['status'] === 403 && $r['body']['error']['code'] === 'wrong_password');
+    check('the password changes', $change('correct horse', 'battery staple')['status'] === 200);
+    check('this browser stays signed in, with a new cookie', $cookie !== $old && call('GET', '/api/members')['status'] === 200);
+    $current = $cookie;
+    $cookie = $other;
+    check('other browsers are signed out', call('GET', '/api/members')['status'] === 401);
+    $cookie = null;
+    check('only the new password works', login('admin@example.com', 'correct horse')['status'] === 401 && login('admin@example.com', 'battery staple')['status'] === 200);
+    for ($i = 0; $i < 5; $i++) {
+        $change('wrong', 'correct horse');
+    }
+    check('guessing the current password is locked out', $change('battery staple', 'correct horse')['status'] === 429);
+    Database::connect(Config::load())->exec('DELETE FROM login_failures');
+    check('and the password can be changed back', $change('battery staple', 'correct horse')['status'] === 200);
     $cookie = null;
 
     for ($i = 0; $i < 5; $i++) {

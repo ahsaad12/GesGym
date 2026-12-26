@@ -5,6 +5,7 @@
 
 declare(strict_types=1);
 
+use GesGym\AuthController;
 use GesGym\Config;
 use GesGym\Database;
 
@@ -28,8 +29,7 @@ if ($name === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
 
 echo 'Password (at least 8 characters, visible while typing): ';
 $password = rtrim((string) fgets(STDIN), "\r\n");
-// bcrypt ignores everything after 72 bytes.
-if (strlen($password) < 8 || strlen($password) > 72) {
+if (!AuthController::isAcceptablePassword($password)) {
     fail("\nThe password must be 8 to 72 characters long.");
 }
 

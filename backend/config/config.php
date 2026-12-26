@@ -9,4 +9,7 @@ return [
     'db_user' => 'root',
     'db_password' => '',
     'session_idle_seconds' => 8 * 60 * 60,
+    'mysql_bin' => 'C:/xampp/mysql/bin',
+    // Better on another disk: see "Backups" in the README.
+    'backup_dir' => dirname(__DIR__) . '/storage/backups',
 ];

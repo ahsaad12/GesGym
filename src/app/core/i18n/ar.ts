@@ -21,6 +21,7 @@ export const ar: Texts = {
     followUp: 'المتابعة',
     dashboard: 'الرئيسية',
     dailyReport: 'التقرير اليومي',
+    account: 'الحساب',
   },
 
   save: 'حفظ',
@@ -40,6 +41,15 @@ export const ar: Texts = {
   loginHint: 'سجّل الدخول لفتح النادي. كل بضعة أحرف تزيد الوزن على كيلو.',
   enterEmail: 'أدخل بريدًا إلكترونيًا صحيحًا.',
   enterPassword: 'أدخل كلمة المرور.',
+
+  changePassword: 'تغيير كلمة المرور',
+  currentPassword: 'كلمة المرور الحالية',
+  newPassword: 'كلمة المرور الجديدة',
+  repeatPassword: 'كلمة المرور الجديدة مرة أخرى',
+  passwordTooShort: 'استخدم 8 أحرف على الأقل.',
+  passwordTooLong: 'كلمة المرور هذه طويلة جدًا.',
+  passwordsDiffer: 'كلمتا المرور غير متطابقتين.',
+  changePasswordHint: 'ستبقى مسجّل الدخول هنا. الأجهزة الأخرى ستحتاج إلى كلمة المرور الجديدة.',
 
   name: 'الاسم',
   phone: 'الهاتف',
@@ -128,6 +138,9 @@ export const ar: Texts = {
   to: 'إلى',
   total: 'المجموع',
 
+  lastBackup: (day) => `آخر نسخة احتياطية: ${day}.`,
+  noBackup: 'لا توجد نسخة احتياطية لبياناتك بعد.',
+  backupHelp: 'راجع قسم Backups في ملف README لتشغيل النسخ الاحتياطي اليومي.',
   receivedToday: 'المقبوض اليوم',
   receivedThisMonth: 'المقبوض هذا الشهر',
   activeMembers: 'الأعضاء الفعّالون',
@@ -178,6 +191,7 @@ export const ar: Texts = {
     plan: 'تم حفظ الباقة. شغل ثقيل!',
     subscription: 'أُضيف الاشتراك. ممنوع الهروب من تمرين الأرجل!',
     payment: 'تم حفظ الدفعة. محفظتك تكبر كالعضلات!',
+    password: 'تم تغيير كلمة المرور. كيلو يحرس الباب!',
   },
 
   confirmDelete: (what) => `هل تريد حذف ${what}؟`,
@@ -188,6 +202,7 @@ export const ar: Texts = {
   errors: {
     sign_in_required: () => 'يرجى تسجيل الدخول.',
     invalid_credentials: () => 'البريد الإلكتروني أو كلمة المرور غير صحيحة.',
+    wrong_password: () => 'كلمة المرور الحالية غير صحيحة.',
     too_many_attempts: (p: ErrorParams) =>
       `محاولات فاشلة كثيرة. حاول مرة أخرى بعد ${p['minutes']} دقيقة.`,
     not_found: () => 'هذا السجل لم يعد موجودًا.',
@@ -201,6 +216,8 @@ export const ar: Texts = {
     phone: 'الهاتف',
     email: 'البريد الإلكتروني',
     password: 'كلمة المرور',
+    current_password: 'كلمة المرور الحالية',
+    new_password: 'كلمة المرور الجديدة',
     birth_date: 'تاريخ الميلاد',
     notes: 'الملاحظات',
     price: 'السعر',

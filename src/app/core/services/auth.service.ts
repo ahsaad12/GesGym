@@ -34,6 +34,14 @@ export class AuthService {
       .pipe(map(({ user }) => this.currentUser.set(user)));
   }
 
+  /** Other browsers of this user are signed out. */
+  changePassword(current: string, password: string): Observable<unknown> {
+    return this.http.post('/api/auth/password', {
+      current_password: current,
+      new_password: password,
+    });
+  }
+
   sessionExpired(): void {
     this.currentUser.set(null);
   }

@@ -13,10 +13,14 @@ final class ReportController
 {
     private const CHART_DAYS = 14;
     private const ENDING_SOON_DAYS = 7;
+    /** Backups are made daily, but a gym may close for a long weekend. */
+    private const BACKUP_OLD_DAYS = 3;
 
     /** @param Closure(): PDO $connect */
-    public function __construct(private readonly Closure $connect)
-    {
+    public function __construct(
+        private readonly Closure $connect,
+        private readonly Backup $backup,
+    ) {
     }
 
     public function dashboard(): Response
@@ -65,8 +69,12 @@ final class ReportController
             }
         }
 
+        $lastBackup = $this->backup->lastDay();
+        $oldest = (new DateTimeImmutable($today))->modify('-' . self::BACKUP_OLD_DAYS . ' days')->format('Y-m-d');
+
         return Response::ok([
             'today' => $today,
+            'backup' => ['last_day' => $lastBackup, 'is_old' => $lastBackup === null || $lastBackup < $oldest],
             'received_today' => $days[$today],
             'received_month' => $month,
             'days' => array_map(

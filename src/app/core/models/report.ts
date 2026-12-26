@@ -7,6 +7,8 @@ export interface DayTotals extends Balance {
 
 export interface Dashboard {
   today: string;
+  /** `last_day` is null when no backup was found. */
+  backup: { last_day: string | null; is_old: boolean };
   received_today: Balance;
   received_month: Balance;
   /** The last 14 days, oldest first. */

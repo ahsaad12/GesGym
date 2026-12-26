@@ -35,11 +35,17 @@ final class Session
         return $_SESSION['user_id'];
     }
 
-    public function signIn(int $userId): void
+    /** Tells which password the user signed in with. Call userId() first. */
+    public function stamp(): ?string
+    {
+        return $_SESSION['stamp'] ?? null;
+    }
+
+    public function signIn(int $userId, string $stamp): void
     {
         $this->start();
         session_regenerate_id(true); // prevents session fixation
-        $_SESSION = ['user_id' => $userId, 'last_seen' => time()];
+        $_SESSION = ['user_id' => $userId, 'stamp' => $stamp, 'last_seen' => time()];
     }
 
     public function signOut(): void

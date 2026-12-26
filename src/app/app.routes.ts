@@ -64,6 +64,11 @@ export const routes: Routes = [
         loadComponent: () => import('./plans/plans.component').then((m) => m.PlansComponent),
       },
       {
+        path: 'account',
+        title: 'account' satisfies TitleKey,
+        loadComponent: () => import('./account/account.component').then((m) => m.AccountComponent),
+      },
+      {
         path: 'payments',
         title: 'payments' satisfies TitleKey,
         loadComponent: () =>

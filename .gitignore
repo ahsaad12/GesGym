@@ -43,3 +43,4 @@ Thumbs.db
 
 # PHP backend
 /backend/config/config.local.php
+/backend/storage/backups

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use GesGym\AuthController;
+use GesGym\Backup;
 use GesGym\Config;
 use GesGym\Database;
 use GesGym\FollowUpController;
@@ -38,12 +39,13 @@ try {
     $subscriptions = new SubscriptionController($connect);
     $payments = new PaymentController($connect, $session);
     $followUp = new FollowUpController($connect);
-    $reports = new ReportController($connect);
+    $reports = new ReportController($connect, new Backup($config));
 
     $router = new Router($auth->requireUser(...));
     $router->add('GET', '/api/auth/session', $auth->session(...), public: true);
     $router->add('POST', '/api/auth/login', $auth->login(...), public: true);
     $router->add('POST', '/api/auth/logout', $auth->logout(...), public: true);
+    $router->add('POST', '/api/auth/password', $auth->changePassword(...));
 
     $router->add('GET', '/api/members', $members->list(...));
     $router->add('POST', '/api/members', $members->create(...));

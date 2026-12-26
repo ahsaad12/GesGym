@@ -47,16 +47,12 @@ final class AuthController
         $valid = $user
             ? password_verify($password, $user['password_hash'])
             : password_hash($password, PASSWORD_DEFAULT) === '';
-
+        $this->recordAttempt($db, $email, $request->ip, $valid);
         if (!$valid) {
-            $db->prepare('INSERT INTO login_failures (email, ip) VALUES (?, ?)')
-                ->execute([$email, $request->ip]);
             throw new HttpException(401, 'invalid_credentials', 'Incorrect email or password.');
         }
 
-        $db->prepare('DELETE FROM login_failures WHERE email = ? AND ip = ?')
-            ->execute([$email, $request->ip]);
-        $this->session->signIn($user['id']);
+        $this->session->signIn($user['id'], self::stamp($user['password_hash']));
         unset($user['password_hash']);
 
         return Response::ok(['user' => $user]);
@@ -69,7 +65,52 @@ final class AuthController
         return Response::ok(['user' => null]);
     }
 
-    /** Read from the database each time, so a deleted account loses access at once. */
+    /** Signs out every other browser of this user. */
+    public function changePassword(Request $request): Response
+    {
+        $input = $request->json();
+        $current = $input['current_password'] ?? null;
+        $new = $input['new_password'] ?? null;
+        $fields = [];
+        if (!is_string($current) || $current === '' || str_contains($current, "\0")) {
+            $fields['current_password'] = 'Enter your current password.';
+        }
+        if (!is_string($new) || !self::isAcceptablePassword($new)) {
+            $fields['new_password'] = 'The password must be 8 to 72 characters long.';
+        }
+        if ($fields !== []) {
+            throw new HttpException(422, 'invalid_input', 'Check the highlighted fields.', $fields);
+        }
+
+        // Counted like logins, so a browser left open cannot be used to guess the password.
+        $user = $this->currentUser();
+        $db = ($this->connect)();
+        $this->assertNotLockedOut($db, $user['email'], $request->ip);
+        $query = $db->prepare('SELECT password_hash FROM users WHERE id = ?');
+        $query->execute([$user['id']]);
+        $valid = password_verify($current, $query->fetchColumn());
+        $this->recordAttempt($db, $user['email'], $request->ip, $valid);
+        if (!$valid) {
+            throw new HttpException(403, 'wrong_password', 'The current password is incorrect.');
+        }
+
+        $hash = password_hash($new, PASSWORD_DEFAULT);
+        $db->prepare('UPDATE users SET password_hash = ? WHERE id = ?')->execute([$hash, $user['id']]);
+        $this->session->signIn($user['id'], self::stamp($hash));
+
+        return Response::ok(['user' => $user]);
+    }
+
+    public static function isAcceptablePassword(string $password): bool
+    {
+        // bcrypt ignores everything after 72 bytes and rejects NUL bytes.
+        return mb_strlen($password) >= 8 && strlen($password) <= 72 && !str_contains($password, "\0");
+    }
+
+    /**
+     * Read from the database each time, so that a deleted account or a changed
+     * password ends its sessions at once.
+     */
     private function currentUser(): ?array
     {
         $userId = $this->session->userId();
@@ -77,10 +118,29 @@ final class AuthController
             return null;
         }
 
-        $query = ($this->connect)()->prepare('SELECT id, name, email FROM users WHERE id = ?');
+        $query = ($this->connect)()->prepare('SELECT id, name, email, password_hash FROM users WHERE id = ?');
         $query->execute([$userId]);
+        $user = $query->fetch();
+        if (!$user || self::stamp($user['password_hash']) !== $this->session->stamp()) {
+            return null;
+        }
+        unset($user['password_hash']);
 
-        return $query->fetch() ?: null;
+        return $user;
+    }
+
+    /** Identifies a password in the session without storing its hash there. */
+    private static function stamp(string $passwordHash): string
+    {
+        return hash('sha256', $passwordHash);
+    }
+
+    private function recordAttempt(PDO $db, string $email, string $ip, bool $succeeded): void
+    {
+        $db->prepare($succeeded
+            ? 'DELETE FROM login_failures WHERE email = ? AND ip = ?'
+            : 'INSERT INTO login_failures (email, ip) VALUES (?, ?)')
+            ->execute([$email, $ip]);
     }
 
     /** @return array{string, string} */

@@ -11,6 +11,7 @@ use GesGym\Database;
 require __DIR__ . '/../src/autoload.php';
 
 putenv('DB_NAME=gesgym_test_' . bin2hex(random_bytes(4)));
+putenv('BACKUP_DIR=' . sys_get_temp_dir() . '/' . getenv('DB_NAME'));
 
 // Port 0 asks the system for any free port.
 $probe = stream_socket_server('tcp://127.0.0.1:0');
@@ -96,6 +97,8 @@ function testApi(Closure $tests): never
         }
         Database::connect(Config::load(), selectDatabase: false)
             ->exec('DROP DATABASE IF EXISTS `' . getenv('DB_NAME') . '`');
+        array_map('unlink', glob(getenv('BACKUP_DIR') . '/*'));
+        @rmdir(getenv('BACKUP_DIR'));
     }
 
     echo $failures === 0 ? "\nAll passed.\n" : "\n$failures failed.\n";

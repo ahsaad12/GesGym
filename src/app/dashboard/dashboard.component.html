@@ -7,6 +7,12 @@
 }
 
 @if (data(); as data) {
+  <p id="backup" [class.error]="data.backup.is_old">
+    {{ data.backup.last_day ? t.lastBackup(i18n.day(data.backup.last_day)) : t.noBackup }}
+    @if (data.backup.is_old) {
+      {{ t.backupHelp }}
+    }
+  </p>
   <div class="figures">
     <a routerLink="/reports/daily" id="today">
       {{ t.receivedToday }}

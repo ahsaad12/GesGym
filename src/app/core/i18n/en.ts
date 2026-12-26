@@ -12,6 +12,7 @@ export const en = {
     followUp: 'Follow-up',
     dashboard: 'Dashboard',
     dailyReport: 'Daily report',
+    account: 'Account',
   },
 
   save: 'Save',
@@ -31,6 +32,15 @@ export const en = {
   loginHint: 'Sign in to open the gym. Every few letters add a plate to Kilo’s bar.',
   enterEmail: 'Enter a valid email address.',
   enterPassword: 'Enter your password.',
+
+  changePassword: 'Change password',
+  currentPassword: 'Current password',
+  newPassword: 'New password',
+  repeatPassword: 'New password again',
+  passwordTooShort: 'Use at least 8 characters.',
+  passwordTooLong: 'This password is too long.',
+  passwordsDiffer: 'The two passwords are not the same.',
+  changePasswordHint: 'You stay signed in here. Other devices will need the new password.',
 
   name: 'Name',
   phone: 'Phone',
@@ -117,6 +127,9 @@ export const en = {
   to: 'To',
   total: 'Total',
 
+  lastBackup: (day: string) => `Last backup: ${day}.`,
+  noBackup: 'Your data has no backup yet.',
+  backupHelp: 'See “Backups” in the README file to turn on daily backups.',
   receivedToday: 'Received today',
   receivedThisMonth: 'Received this month',
   activeMembers: 'Active members',
@@ -168,6 +181,7 @@ export const en = {
     plan: 'Plan saved. Heavy stuff.',
     subscription: 'Subscription added. No skipping leg day.',
     payment: 'Payment saved. Your wallet is bulking.',
+    password: 'Password changed. Kilo is guarding the door.',
   },
 
   confirmDelete: (what: string) => `Delete ${what}?`,
@@ -179,6 +193,7 @@ export const en = {
   errors: {
     sign_in_required: () => 'Please sign in.',
     invalid_credentials: () => 'Incorrect email or password.',
+    wrong_password: () => 'Your current password is incorrect.',
     too_many_attempts: (p: ErrorParams) =>
       `Too many failed attempts. Try again in ${p['minutes']} minutes.`,
     not_found: () => 'This record no longer exists.',
@@ -193,6 +208,8 @@ export const en = {
     phone: 'phone',
     email: 'email',
     password: 'password',
+    current_password: 'current password',
+    new_password: 'new password',
     birth_date: 'birth date',
     notes: 'notes',
     price: 'price',

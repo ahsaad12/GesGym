@@ -18,7 +18,6 @@ export class LayoutComponent {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
 
-  readonly user = this.auth.user;
   readonly error = signal('');
 
   logout(): void {

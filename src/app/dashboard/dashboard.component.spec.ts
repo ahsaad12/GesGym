@@ -7,7 +7,7 @@ import { DashboardComponent } from './dashboard.component';
 import { roundUp } from './income-chart.component';
 
 describe('DashboardComponent', () => {
-  function open(days: object[]): HTMLElement {
+  function open(days: object[], backup: object = { last_day: '2026-12-26', is_old: false }) {
     TestBed.configureTestingModule({
       providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
     });
@@ -16,6 +16,7 @@ describe('DashboardComponent', () => {
       .expectOne('/api/dashboard')
       .flush({
         today: '2026-12-26',
+        backup,
         received_today: { USD: 60, LBP: 0 },
         received_month: { USD: 60, LBP: 0 },
         days,
@@ -24,7 +25,7 @@ describe('DashboardComponent', () => {
         unpaid: { members: 1, balance: { USD: 0, LBP: 2000000 } },
       });
     fixture.detectChanges();
-    return fixture.nativeElement;
+    return fixture.nativeElement as HTMLElement;
   }
 
   it('shows the figures and one chart per currency that has income', () => {
@@ -48,6 +49,13 @@ describe('DashboardComponent', () => {
     const page = open([{ day: '2026-12-26', USD: 0, LBP: 0 }]);
     expect(page.querySelector('app-income-chart')).toBeNull();
     expect(page.querySelector('app-empty-state')).not.toBeNull();
+  });
+
+  it('warns when backups have stopped', () => {
+    expect(open([]).querySelector('#backup.error')).toBeNull();
+    TestBed.resetTestingModule();
+    const page = open([], { last_day: null, is_old: true });
+    expect(page.querySelector('#backup.error')).not.toBeNull();
   });
 
   it('rounds the axis up', () => {

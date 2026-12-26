@@ -30,6 +30,30 @@ npm start
 
 The Angular dev server forwards `/api` to PHP (`proxy.conf.json`).
 
+## Backups
+
+```bash
+powershell -ExecutionPolicy Bypass -File backend\bin\schedule-backup.ps1
+```
+
+This saves the database every hour while you are signed in to Windows and MySQL is running. There
+is one file per day, updated by each run, and the newest 90 are kept. The dashboard shows the day
+of the last backup and warns when it is more than 3 days old. `php backend/bin/backup.php` makes a
+backup right away and explains what is wrong if it cannot.
+
+Set the folder with `backup_dir` in `backend/config/config.local.php`. Choose a USB drive or a
+synced folder: a copy on the same disk is lost with it. The files hold members' names and phone
+numbers, so keep them private.
+
+To go back to a backup:
+
+```bash
+php backend/bin/restore-backup.php D:/GesGym-backups/gesgym-2026-12-31.sql.gz
+```
+
+It asks before replacing anything and first saves the current data to a file ending in
+`-before-restore-<time>`. It also works on a new computer where the database does not exist yet.
+
 ## Tests
 
 ```bash
@@ -38,6 +62,7 @@ php backend/tests/auth_test.php
 php backend/tests/gym_test.php
 php backend/tests/follow_up_test.php
 php backend/tests/report_test.php
+php backend/tests/backup_test.php
 ```
 
 Each API test file creates its own temporary database and drops it afterwards, so they can
@@ -50,6 +75,7 @@ src/app/core/        services, guards and models shared by all pages
 src/app/core/i18n/   English and Arabic texts (en.ts, ar.ts), dates and API errors
 src/app/shared/      Kilo the mascot, empty states, success messages and WhatsApp buttons
 src/app/auth/        login page
+src/app/account/     change password
 src/app/dashboard/   figures and income charts, the first page after signing in
 src/app/reports/     daily report, made for printing
 src/app/layout/      header and menu around the signed-in pages
@@ -62,6 +88,7 @@ backend/public/      web root: index.php declares the routes
 backend/src/         application code
 backend/database/    migrations, applied in order by setup-database.php
 backend/bin/         command-line scripts
+backend/storage/     sessions, and backups unless another folder is set
 ```
 
 Only `backend/public` may be reachable from the web.
@@ -75,6 +102,7 @@ All bodies are JSON. Errors look like `{ "error": { "code": "...", "message": ".
 | GET    | `/api/auth/session` |                       | `{ "user": User or null }`      |
 | POST   | `/api/auth/login`   | `{ email, password }` | `{ "user": User }`, 401 or 429  |
 | POST   | `/api/auth/logout`  | `{}`                  | `{ "user": null }`              |
+| POST   | `/api/auth/password`| `{ current_password, new_password }` | `{ "user": User }`, 403 or 429. Signs out the user's other browsers |
 
 Everything below needs a signed-in user (401 otherwise). Writes, including DELETE, must be
 sent as `application/json`. They return `{ "id": number }`. Dates are `YYYY-MM-DD`.
