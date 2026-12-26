@@ -9,7 +9,6 @@ import {
 } from '@angular/cdk/drag-drop';
 import { BreakpointObserver } from '@angular/cdk/layout';
 import {
-  ChangeDetectionStrategy,
   Component,
   WritableSignal,
   computed,
@@ -87,7 +86,6 @@ const EMPTY: never[] = [];
   ],
   providers: [{ provide: MatPaginatorIntl, useClass: TablePaginatorIntl }],
   hostDirectives: [CdkDropListGroup],
-  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './data-table.component.html',
   styleUrl: './data-table.component.scss',
 })

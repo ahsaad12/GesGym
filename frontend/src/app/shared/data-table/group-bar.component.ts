@@ -18,7 +18,6 @@ import { I18nService } from '../../core/i18n/i18n.service';
     MatMenuItem,
     MatMenuTrigger,
   ],
-  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let t = i18n.texts().table;
     <mat-chip-set
