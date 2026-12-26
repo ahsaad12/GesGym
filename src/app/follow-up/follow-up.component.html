@@ -28,6 +28,7 @@
             <th>{{ t.name }}</th>
             <th>{{ t.phone }}</th>
             <th>{{ t.lastDay }}</th>
+            <th><span class="hidden">{{ t.actions }}</span></th>
           </tr>
         </thead>
         <tbody>
@@ -40,6 +41,11 @@
                 <a [href]="'tel:' + member.phone" dir="ltr">{{ member.phone }}</a>
               </td>
               <td>{{ i18n.day(member.ends_on) }} ({{ i18n.relativeDay(member.days_left) }})</td>
+              <td class="row-actions">
+                <app-whatsapp-link [phone]="member.phone" [text]="list.reminder(member.name, i18n.day(member.ends_on))" [label]="t.remind">
+                  <a [routerLink]="['/members', member.id, 'edit']">{{ t.fixPhone }}</a>
+                </app-whatsapp-link>
+              </td>
             </tr>
           }
         </tbody>
@@ -61,6 +67,7 @@
             <th>{{ t.phone }}</th>
             <th>{{ t.unpaidSince }}</th>
             <th class="number">{{ t.owes }}</th>
+            <th><span class="hidden">{{ t.actions }}</span></th>
           </tr>
         </thead>
         <tbody>
@@ -74,6 +81,11 @@
               </td>
               <td>{{ i18n.day(member.since) }}</td>
               <td class="number">{{ member.balance | balance }}</td>
+              <td class="row-actions">
+                <app-whatsapp-link [phone]="member.phone" [text]="t.reminders.unpaid(member.name, member.balance | balance)" [label]="t.remind">
+                  <a [routerLink]="['/members', member.id, 'edit']">{{ t.fixPhone }}</a>
+                </app-whatsapp-link>
+              </td>
             </tr>
           }
         </tbody>

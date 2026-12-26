@@ -3,37 +3,24 @@ import { Component, computed, inject, input } from '@angular/core';
 import { I18nService } from '../core/i18n/i18n.service';
 import { Payment } from '../core/models/payment';
 import { formatMoney } from '../core/money';
-import { whatsAppNumber, whatsAppUrl } from '../core/whatsapp';
+import { WhatsAppLinkComponent } from '../shared/whatsapp-link.component';
 
 /** Opens WhatsApp with a payment's receipt, or shows nothing without a usable number. */
 @Component({
   selector: 'app-receipt-link',
+  imports: [WhatsAppLinkComponent],
   template: `
-    @if (url(); as url) {
-      <a
-        class="button secondary"
-        target="_blank"
-        rel="noopener noreferrer"
-        [href]="url"
-        [title]="i18n.texts().sendOnWhatsApp"
-        >{{ label() }}</a
-      >
-    }
+    <app-whatsapp-link [phone]="payment().member_phone" [text]="receipt()" [label]="label()" />
   `,
 })
 export class ReceiptLinkComponent {
-  readonly i18n = inject(I18nService);
+  private readonly i18n = inject(I18nService);
 
   readonly payment = input.required<Payment>();
   readonly label = input.required<string>();
 
-  readonly url = computed(() => {
-    const number = whatsAppNumber(this.payment().member_phone);
-    return number && whatsAppUrl(number, this.receipt());
-  });
-
   /** Written in the language the app is showing. */
-  private readonly receipt = computed(() => {
+  readonly receipt = computed(() => {
     const t = this.i18n.texts();
     const p = this.payment();
     const paid = formatMoney(p.paid_amount, p.paid_currency);

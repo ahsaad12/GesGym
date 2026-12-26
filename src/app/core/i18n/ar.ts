@@ -161,6 +161,17 @@ export const ar: Texts = {
   noneUnpaid: 'لا توجد مبالغ مستحقة.',
   noneUnpaidHint: 'هذا رقم قياسي!',
   unpaidSince: 'غير مدفوع منذ',
+  remind: 'تذكير',
+  fixPhone: 'تصحيح الرقم',
+  // Worded to suit both men and women.
+  reminders: {
+    ending: (name, day) =>
+      `مرحبًا ${name}، آخر يوم في عضويتك في GesGym هو ${day}. يسعدنا تجديدها لمواصلة التمرين دون انقطاع. نراك في النادي!`,
+    ended: (name, day) =>
+      `مرحبًا ${name}، انتهت عضويتك في GesGym بتاريخ ${day}. اشتقنا إليك! يمكنك تجديدها في أي وقت.`,
+    unpaid: (name, money) =>
+      `مرحبًا ${name}، تذكير ودّي من GesGym: المبلغ المستحق عليك هو ${money}. يمكنك الدفع في زيارتك القادمة. إذا كان المبلغ مدفوعًا، فنرجو إبلاغنا بذلك.`,
+  },
 
   cheers: {
     member: 'تم حفظ العضو. عضلات جديدة وصلت!',

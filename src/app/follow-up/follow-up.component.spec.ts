@@ -3,6 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
+import { I18nService } from '../core/i18n/i18n.service';
 import { FollowUpComponent } from './follow-up.component';
 
 describe('FollowUpComponent', () => {
@@ -30,5 +31,44 @@ describe('FollowUpComponent', () => {
     http.expectOne('/api/follow-up?days=30').flush({ expiring: [], expired: [], unpaid: [] });
     fixture.detectChanges();
     expect(page.querySelector('table')).toBeNull();
+  });
+
+  it('writes a reminder for each kind of list', () => {
+    TestBed.configureTestingModule({
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
+    });
+    const fixture = TestBed.createComponent(FollowUpComponent);
+    const i18n = TestBed.inject(I18nService);
+    i18n.language.set('en');
+    const sara = { id: 7, name: 'Sara', phone: '03 123 456' };
+    TestBed.inject(HttpTestingController)
+      .expectOne('/api/follow-up?days=7')
+      .flush({
+        expiring: [{ ...sara, ends_on: '2026-12-29', days_left: 3 }],
+        expired: [{ ...sara, ends_on: '2026-12-20', days_left: -6 }],
+        unpaid: [
+          { ...sara, since: '2026-12-01', balance: { USD: 5, LBP: 1000 } },
+          { ...sara, id: 8, phone: 'none', since: '2026-12-01', balance: { USD: 5, LBP: 0 } },
+        ],
+      });
+    fixture.detectChanges();
+    const page: HTMLElement = fixture.nativeElement;
+    const reminder = (list: string) => {
+      const link = page.querySelector<HTMLAnchorElement>(`#${list} .row-actions a.button`)!;
+      const url = new URL(link.href);
+      expect(url.pathname).toBe('/9613123456');
+      return url.searchParams.get('text')!.replace(/[\u2066\u2069]/g, '');
+    };
+
+    expect(reminder('expiring')).toContain('Hello Sara, the last day of your GesGym membership is Dec 29, 2026.');
+    expect(reminder('expired')).toContain('ended on Dec 20, 2026.');
+    expect(reminder('unpaid')).toContain('balance is 5.00\u00a0USD + 1,000\u00a0LBP.');
+    const unusable = page.querySelectorAll('#unpaid .row-actions')[1];
+    expect(unusable.querySelector('a.button')).toBeNull();
+    expect(unusable.querySelector('a')?.getAttribute('href')).toBe('/members/8/edit');
+
+    i18n.language.set('ar');
+    fixture.detectChanges();
+    expect(reminder('expiring')).toContain('مرحبًا Sara، آخر يوم في عضويتك في GesGym هو 29 كانون الأول 2026.');
   });
 });

@@ -7,12 +7,14 @@ import { FollowUp } from '../core/models/follow-up';
 import { BalancePipe } from '../core/money';
 import { FollowUpService } from '../core/services/follow-up.service';
 import { EmptyStateComponent } from '../shared/empty-state.component';
+import { WhatsAppLinkComponent } from '../shared/whatsapp-link.component';
 
 /** Members to contact: memberships to renew and debts to collect. */
 @Component({
   selector: 'app-follow-up',
-  imports: [BalancePipe, EmptyStateComponent, RouterLink],
+  imports: [BalancePipe, EmptyStateComponent, RouterLink, WhatsAppLinkComponent],
   templateUrl: './follow-up.component.html',
+  styleUrl: './follow-up.component.scss',
 })
 export class FollowUpComponent {
   readonly i18n = inject(I18nService);
@@ -28,8 +30,20 @@ export class FollowUpComponent {
     const t = this.i18n.texts();
     if (!result) return [];
     return [
-      { id: 'expiring', title: t.endingSoon, empty: t.noneEnding, members: result.expiring },
-      { id: 'expired', title: t.endedRecently, empty: t.noneEnded, members: result.expired },
+      {
+        id: 'expiring',
+        title: t.endingSoon,
+        empty: t.noneEnding,
+        reminder: t.reminders.ending,
+        members: result.expiring,
+      },
+      {
+        id: 'expired',
+        title: t.endedRecently,
+        empty: t.noneEnded,
+        reminder: t.reminders.ended,
+        members: result.expired,
+      },
     ];
   });
 

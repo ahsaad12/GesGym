@@ -48,13 +48,13 @@ run at the same time.
 ```
 src/app/core/        services, guards and models shared by all pages
 src/app/core/i18n/   English and Arabic texts (en.ts, ar.ts), dates and API errors
-src/app/shared/      Kilo the mascot, empty states and success messages
+src/app/shared/      Kilo the mascot, empty states, success messages and WhatsApp buttons
 src/app/auth/        login page
 src/app/dashboard/   figures and income charts, the first page after signing in
 src/app/reports/     daily report, made for printing
 src/app/layout/      header and menu around the signed-in pages
 src/app/members/     member list, form and details (subscriptions, payments)
-src/app/follow-up/   memberships to renew and unpaid balances
+src/app/follow-up/   memberships to renew and unpaid balances, with WhatsApp reminders
 src/app/plans/       subscription plans
 src/app/payments/    payments of a period, and the form that records one
 src/app/receipts/    receipts that open in WhatsApp (names and texts are in core/i18n)

@@ -150,6 +150,17 @@ export const en = {
   noneUnpaid: 'Nobody owes money.',
   noneUnpaidHint: 'That is a personal record.',
   unpaidSince: 'Unpaid since',
+  remind: 'Remind',
+  fixPhone: 'Fix number',
+  /** The messages that are sent to the member. */
+  reminders: {
+    ending: (name: string, day: string) =>
+      `Hello ${name}, the last day of your GesGym membership is ${day}. Renew it to keep training without a break. See you at the gym!`,
+    ended: (name: string, day: string) =>
+      `Hello ${name}, your GesGym membership ended on ${day}. We miss you! You can renew it at any time.`,
+    unpaid: (name: string, money: string) =>
+      `Hello ${name}, a friendly reminder from GesGym: your unpaid balance is ${money}. You can pay on your next visit. If you have already paid, please let us know.`,
+  },
 
   /** Shown after a change was saved. */
   cheers: {
