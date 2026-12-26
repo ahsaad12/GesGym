@@ -1,13 +1,15 @@
+@let t = i18n.texts();
+
 <div class="toolbar">
-  <h1>Members</h1>
-  <a class="button" routerLink="/members/new">Add member</a>
+  <h1>{{ t.titles.members }}</h1>
+  <a class="button" routerLink="/members/new">{{ t.addMember }}</a>
 </div>
 
 <input
   #box
   type="search"
-  aria-label="Search members"
-  placeholder="Search by name, phone or email"
+  [attr.aria-label]="t.searchMembers"
+  [placeholder]="t.searchHint"
   [value]="search()"
   (input)="onSearch(box.value)"
 />
@@ -22,10 +24,10 @@
       <table>
         <thead>
           <tr>
-            <th>Name</th>
-            <th>Phone</th>
-            <th>Membership</th>
-            <th class="number">Owes</th>
+            <th>{{ t.name }}</th>
+            <th>{{ t.phone }}</th>
+            <th>{{ t.membership }}</th>
+            <th class="number">{{ t.owes }}</th>
           </tr>
         </thead>
         <tbody>
@@ -34,16 +36,15 @@
               <td>
                 <a [routerLink]="['/members', member.id]" dir="auto">{{ member.name }}</a>
               </td>
-              <td>{{ member.phone }}</td>
+              <td><bdi dir="ltr">{{ member.phone }}</bdi></td>
               <td>
                 @if (member.ends_on) {
-                  {{ member.is_active ? 'Active' : 'Not active' }}, last day
-                  {{ member.ends_on | date: 'mediumDate' }}
+                  {{ t.membershipUntil(member.is_active, i18n.day(member.ends_on)) }}
                 } @else {
-                  None
+                  {{ t.noMembership }}
                 }
               </td>
-              <td class="number">{{ member.balance | number: '1.2-2' }}</td>
+              <td class="number">{{ member.balance | balance }}</td>
             </tr>
           }
         </tbody>
@@ -57,20 +58,20 @@
           [disabled]="page() === 1"
           (click)="goTo(page() - 1)"
         >
-          Previous
+          {{ t.previous }}
         </button>
-        <span>Page {{ page() }} of {{ pageCount() }}</span>
+        <span>{{ t.pageOf(page(), pageCount()) }}</span>
         <button
           type="button"
           class="secondary"
           [disabled]="page() >= pageCount()"
           (click)="goTo(page() + 1)"
         >
-          Next
+          {{ t.next }}
         </button>
       </div>
     }
   } @else {
-    <p>{{ search() ? 'No members match your search.' : 'No members yet.' }}</p>
+    <p>{{ search() ? t.noMatches : t.noMembers }}</p>
   }
 }

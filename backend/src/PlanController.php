@@ -17,7 +17,7 @@ final class PlanController
     public function list(): Response
     {
         $rows = ($this->connect)()
-            ->query('SELECT id, name, price, duration_count, duration_unit, is_active FROM plans
+            ->query('SELECT id, name, price, currency, duration_count, duration_unit, is_active FROM plans
                      ORDER BY is_active DESC, name, id')
             ->fetchAll();
 
@@ -31,7 +31,7 @@ final class PlanController
     {
         $values = $this->values($request);
         $db = ($this->connect)();
-        $db->prepare('INSERT INTO plans (name, price, duration_count, duration_unit, is_active) VALUES (?, ?, ?, ?, ?)')
+        $db->prepare('INSERT INTO plans (name, price, currency, duration_count, duration_unit, is_active) VALUES (?, ?, ?, ?, ?, ?)')
             ->execute($values);
 
         return Response::ok(['id' => (int) $db->lastInsertId()]);
@@ -42,7 +42,7 @@ final class PlanController
         $values = $this->values($request);
         $db = ($this->connect)();
         Database::requireRow($db, 'plans', $id, 'Plan');
-        $db->prepare('UPDATE plans SET name = ?, price = ?, duration_count = ?, duration_unit = ?, is_active = ?
+        $db->prepare('UPDATE plans SET name = ?, price = ?, currency = ?, duration_count = ?, duration_unit = ?, is_active = ?
                       WHERE id = ?')
             ->execute([...$values, $id]);
 
@@ -65,9 +65,11 @@ final class PlanController
     private function values(Request $request): array
     {
         $input = new Input($request->json());
+        [$price, $currency] = $input->money('price', 'currency', 0);
         $values = [
             $input->text('name', 100),
-            Money::toDecimal($input->cents('price', 0)),
+            Money::toDecimal($price),
+            $currency,
             $input->integer('duration_count', 1, 1000),
             $input->choice('duration_unit', ['day', 'month']),
             (int) $input->boolean('is_active'),

@@ -2,7 +2,7 @@ import { Component, OnInit, inject, input, numberAttribute, signal } from '@angu
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 
-import { apiErrorMessage } from '../core/api-error';
+import { I18nService } from '../core/i18n/i18n.service';
 import { MemberService } from '../core/services/member.service';
 
 /** Adds a member, or edits one when the route has an id. */
@@ -12,6 +12,7 @@ import { MemberService } from '../core/services/member.service';
   templateUrl: './member-form.component.html',
 })
 export class MemberFormComponent implements OnInit {
+  readonly i18n = inject(I18nService);
   private readonly members = inject(MemberService);
   private readonly router = inject(Router);
 
@@ -38,7 +39,7 @@ export class MemberFormComponent implements OnInit {
       return;
     }
     this.members.get(id).subscribe({
-      next: ({ name, phone, email, birth_date, notes }) => {
+      next: ({ member: { name, phone, email, birth_date, notes } }) => {
         this.form.setValue({
           name,
           phone,
@@ -48,7 +49,7 @@ export class MemberFormComponent implements OnInit {
         });
         this.ready.set(true);
       },
-      error: (error: unknown) => this.error.set(apiErrorMessage(error)),
+      error: (error: unknown) => this.error.set(this.i18n.error(error)),
     });
   }
 
@@ -63,7 +64,7 @@ export class MemberFormComponent implements OnInit {
       next: ({ id }) => this.router.navigate(['/members', id]),
       error: (error: unknown) => {
         this.saving.set(false);
-        this.error.set(apiErrorMessage(error));
+        this.error.set(this.i18n.error(error));
       },
     });
   }

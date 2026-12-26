@@ -1,43 +1,52 @@
-<h1>Plans</h1>
+@let t = i18n.texts();
+
+<h1>{{ t.titles.plans }}</h1>
 
 @if (error()) {
   <p class="error" role="alert">{{ error() }}</p>
 }
 
-<h2>{{ editing() ? 'Edit plan' : 'New plan' }}</h2>
+<h2>{{ editing() ? t.editPlan : t.newPlan }}</h2>
 <form class="inline" [formGroup]="form" (ngSubmit)="save()">
   <label>
-    Name
+    {{ t.name }}
     <input id="plan-name" formControlName="name" dir="auto" autocomplete="off" />
   </label>
   <label>
-    Price
+    {{ t.price }}
     <input id="plan-price" type="number" step="0.01" min="0" formControlName="price" />
   </label>
   <label>
-    Lasts
+    {{ t.currency }}
+    <select formControlName="currency">
+      <option value="USD">USD</option>
+      <option value="LBP">LBP</option>
+    </select>
+  </label>
+  <label>
+    {{ t.lasts }}
     <input type="number" step="1" min="1" max="1000" formControlName="duration_count" />
   </label>
   <label>
-    Unit
+    {{ t.unit }}
     <select formControlName="duration_unit">
-      <option value="day">Days</option>
-      <option value="month">Months</option>
+      <option value="day">{{ t.units.day }}</option>
+      <option value="month">{{ t.units.month }}</option>
     </select>
   </label>
   <label class="check">
     <input type="checkbox" formControlName="is_active" />
-    For sale
+    {{ t.forSale }}
   </label>
   <button type="submit" [disabled]="busy() || form.invalid">
-    {{ editing() ? 'Save' : 'Add plan' }}
+    {{ editing() ? t.save : t.addPlan }}
   </button>
   @if (editing()) {
-    <button type="button" class="secondary" (click)="cancel()">Cancel</button>
+    <button type="button" class="secondary" (click)="cancel()">{{ t.cancel }}</button>
   }
 </form>
 @if (editing()) {
-  <p>A new price or duration applies to future subscriptions only.</p>
+  <p>{{ t.planChangeNote }}</p>
 }
 
 @if (plans(); as plans) {
@@ -46,27 +55,24 @@
       <table>
         <thead>
           <tr>
-            <th>Name</th>
-            <th>Lasts</th>
-            <th>For sale</th>
-            <th class="number">Price</th>
-            <th><span class="hidden">Actions</span></th>
+            <th>{{ t.name }}</th>
+            <th>{{ t.lasts }}</th>
+            <th>{{ t.forSale }}</th>
+            <th class="number">{{ t.price }}</th>
+            <th><span class="hidden">{{ t.actions }}</span></th>
           </tr>
         </thead>
         <tbody>
           @for (plan of plans; track plan.id) {
             <tr>
-              <td dir="auto">{{ plan.name }}</td>
-              <td>
-                {{ plan.duration_count }}
-                {{ plan.duration_unit }}{{ plan.duration_count === 1 ? '' : 's' }}
-              </td>
-              <td>{{ plan.is_active ? 'Yes' : 'No' }}</td>
-              <td class="number">{{ plan.price | number: '1.2-2' }}</td>
+              <td><bdi>{{ plan.name }}</bdi></td>
+              <td>{{ t.duration(plan.duration_count, plan.duration_unit) }}</td>
+              <td>{{ plan.is_active ? t.yes : t.no }}</td>
+              <td class="number">{{ plan.price | money: plan.currency }}</td>
               <td class="row-actions">
-                <button type="button" class="secondary" (click)="edit(plan)">Edit</button>
+                <button type="button" class="secondary" (click)="edit(plan)">{{ t.edit }}</button>
                 <button type="button" class="danger" [disabled]="busy()" (click)="delete(plan)">
-                  Delete
+                  {{ t.delete }}
                 </button>
               </td>
             </tr>
@@ -75,6 +81,6 @@
       </table>
     </div>
   } @else {
-    <p>No plans yet.</p>
+    <p>{{ t.noPlans }}</p>
   }
 }

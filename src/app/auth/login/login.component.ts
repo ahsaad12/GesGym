@@ -2,16 +2,18 @@ import { Component, inject, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 
-import { apiErrorMessage } from '../../core/api-error';
+import { I18nService } from '../../core/i18n/i18n.service';
+import { LanguageToggleComponent } from '../../core/i18n/language-toggle.component';
 import { AuthService } from '../../core/services/auth.service';
 
 @Component({
   selector: 'app-login',
-  imports: [ReactiveFormsModule],
+  imports: [LanguageToggleComponent, ReactiveFormsModule],
   templateUrl: './login.component.html',
   styleUrl: './login.component.scss',
 })
 export class LoginComponent {
+  readonly i18n = inject(I18nService);
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
 
@@ -36,7 +38,7 @@ export class LoginComponent {
       next: () => this.router.navigate(['/']),
       error: (error: unknown) => {
         this.loading.set(false);
-        this.error.set(apiErrorMessage(error));
+        this.error.set(this.i18n.error(error));
       },
     });
   }

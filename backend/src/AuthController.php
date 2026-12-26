@@ -28,7 +28,7 @@ final class AuthController
     public function requireUser(): void
     {
         if ($this->currentUser() === null) {
-            throw new HttpException(401, 'Please sign in.');
+            throw new HttpException(401, 'sign_in_required', 'Please sign in.');
         }
     }
 
@@ -51,7 +51,7 @@ final class AuthController
         if (!$valid) {
             $db->prepare('INSERT INTO login_failures (email, ip) VALUES (?, ?)')
                 ->execute([$email, $request->ip]);
-            throw new HttpException(401, 'Incorrect email or password.');
+            throw new HttpException(401, 'invalid_credentials', 'Incorrect email or password.');
         }
 
         $db->prepare('DELETE FROM login_failures WHERE email = ? AND ip = ?')
@@ -98,7 +98,7 @@ final class AuthController
             $fields['password'] = 'Enter your password.';
         }
         if ($fields !== []) {
-            throw new HttpException(422, 'Check the highlighted fields.', $fields);
+            throw new HttpException(422, 'invalid_input', 'Check the highlighted fields.', $fields);
         }
 
         return [$email, $password];
@@ -115,7 +115,9 @@ final class AuthController
         if ($query->fetchColumn() >= self::MAX_FAILURES) {
             throw new HttpException(
                 429,
+                'too_many_attempts',
                 'Too many failed attempts. Try again in ' . self::LOCKOUT_MINUTES . ' minutes.',
+                params: ['minutes' => self::LOCKOUT_MINUTES],
             );
         }
     }

@@ -29,7 +29,7 @@ final class Database
         $query = $db->prepare("SELECT 1 FROM $table WHERE id = ?");
         $query->execute([$id]);
         if ($query->fetchColumn() === false) {
-            throw new HttpException(404, "$label not found.");
+            throw new HttpException(404, 'not_found', "$label not found.");
         }
     }
 
@@ -41,7 +41,7 @@ final class Database
             $db->prepare("DELETE FROM $table WHERE id = ?")->execute([$id]);
         } catch (PDOException $e) {
             if (($e->errorInfo[1] ?? null) === 1451) { // foreign key constraint
-                throw new HttpException(409, $inUseMessage);
+                throw new HttpException(409, 'in_use', $inUseMessage);
             }
             throw $e;
         }

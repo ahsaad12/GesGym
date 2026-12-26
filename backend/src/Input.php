@@ -82,17 +82,32 @@ final class Input
         return $value;
     }
 
-    /** An amount in cents, so that sums and comparisons are exact. */
-    public function cents(string $field, int $min): int
+    public function optionalInteger(string $field, int $min, int $max): ?int
     {
-        $value = $this->data[$field] ?? null;
+        return isset($this->data[$field]) ? $this->integer($field, $min, $max) : null;
+    }
+
+    /**
+     * An amount in hundredths, so that sums and comparisons are exact, and its
+     * currency. LBP amounts must be whole.
+     *
+     * @return array{int, string}
+     */
+    public function money(string $amountField, string $currencyField, int $min): array
+    {
+        $currency = $this->choice($currencyField, Currency::ALL);
+        $step = $currency === 'LBP' ? 100 : 1;
+        $value = $this->data[$amountField] ?? null;
         $cents = is_int($value) || is_float($value) ? round($value * 100) : -1;
-        if ($cents < $min || $cents > 9_999_999_999 || abs($value * 100 - $cents) > 0.0001) {
-            $least = number_format($min / 100, 2, '.', '');
-            return $this->fail($field, "must be an amount of at least $least with up to 2 decimals", $min);
+
+        // The limit is 10 billion, which leaves room for exact currency conversion.
+        if ($cents < $min || $cents > 1e12 || abs($value * 100 - $cents) > 0.001 || $cents % $step !== 0) {
+            $decimals = $step === 1 ? 'with up to 2 decimals' : 'without decimals';
+            $limit = $min > 0 ? 'above zero' : 'of zero or more';
+            return [$this->fail($amountField, "must be an amount $limit, $decimals", $min), $currency];
         }
 
-        return (int) $cents;
+        return [(int) $cents, $currency];
     }
 
     public function boolean(string $field): bool
@@ -115,7 +130,7 @@ final class Input
     public function validate(): void
     {
         if ($this->errors !== []) {
-            throw new HttpException(422, 'Some information is missing or invalid.', $this->errors);
+            throw new HttpException(422, 'invalid_input', 'Some information is missing or invalid.', $this->errors);
         }
     }
 

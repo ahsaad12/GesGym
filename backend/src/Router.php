@@ -33,12 +33,12 @@ final class Router
                 continue;
             }
 
-            $route = $methods[$request->method] ?? throw new HttpException(405, 'Method not allowed.');
+            $route = $methods[$request->method] ?? throw new HttpException(405, 'method_not_allowed', 'Method not allowed.');
 
             // CSRF protection: another site cannot send JSON here without a CORS
             // preflight, and this API never approves one.
             if ($request->method !== 'GET' && !$request->isJson()) {
-                throw new HttpException(415, 'Content-Type must be application/json.');
+                throw new HttpException(415, 'json_required', 'Content-Type must be application/json.');
             }
             if (!$route['public']) {
                 ($this->requireUser)();
@@ -47,6 +47,6 @@ final class Router
             return $route['handler']($request, ...array_map('intval', array_slice($match, 1)));
         }
 
-        throw new HttpException(404, 'Not found.');
+        throw new HttpException(404, 'not_found', 'Not found.');
     }
 }

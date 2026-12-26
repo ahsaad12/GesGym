@@ -61,10 +61,10 @@ try {
 
     $response = $router->dispatch($request);
 } catch (HttpException $e) {
-    $response = Response::error($e->status, $e->getMessage(), $e->fields);
+    $response = Response::error($e);
 } catch (Throwable $e) {
     error_log((string) $e);
-    $response = Response::error(500, 'Unexpected server error.');
+    $response = Response::error(new HttpException(500, 'server_error', 'Unexpected server error.'));
 }
 
 $response->send();

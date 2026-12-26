@@ -86,7 +86,7 @@ h2 {
 }
 
 .toolbar h1 {
-  margin-right: auto;
+  margin-inline-end: auto;
 }
 
 .actions {
@@ -127,7 +127,7 @@ h2 {
   }
 
   [type='number'] {
-    width: 7rem;
+    width: 9rem;
   }
 }
 
@@ -146,21 +146,21 @@ table {
 th,
 td {
   padding: 0.6rem 0.75rem;
-  text-align: left;
+  text-align: start;
   white-space: nowrap;
   border-bottom: 1px solid #d5d9de;
 }
 
 .number {
-  text-align: right;
+  text-align: end;
   font-variant-numeric: tabular-nums;
 }
 
 .row-actions {
-  text-align: right;
+  text-align: end;
 
   button {
-    margin-left: 0.5rem;
+    margin-inline-start: 0.5rem;
     padding: 0.3rem 0.6rem;
   }
 }

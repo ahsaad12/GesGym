@@ -41,7 +41,7 @@ final class Request
     {
         $data = json_decode($this->body, true);
         if (!is_array($data)) {
-            throw new HttpException(400, 'The request body must be a JSON object.');
+            throw new HttpException(400, 'bad_request', 'The request body must be a JSON object.');
         }
 
         return $data;

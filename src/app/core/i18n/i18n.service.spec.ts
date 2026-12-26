@@ -1,0 +1,47 @@
+import { HttpErrorResponse } from '@angular/common/http';
+import { TestBed } from '@angular/core/testing';
+
+import { ar } from './ar';
+import { I18nService } from './i18n.service';
+
+describe('I18nService', () => {
+  let i18n: I18nService;
+
+  beforeEach(() => {
+    localStorage.setItem('gesgym_language', 'en');
+    i18n = TestBed.inject(I18nService);
+    TestBed.flushEffects();
+  });
+
+  afterEach(() => {
+    localStorage.removeItem('gesgym_language');
+    document.documentElement.dir = 'ltr';
+  });
+
+  const failure = (error: object) => new HttpErrorResponse({ status: 422, error: { error } });
+
+  it('switches texts, dates and direction, and remembers the choice', () => {
+    expect(i18n.day('2026-12-26')).toBe('Dec 26, 2026');
+    i18n.toggle();
+    TestBed.flushEffects();
+    expect(i18n.texts().save).toBe('حفظ');
+    expect(i18n.day('2026-12-26')).toContain('كانون الأول');
+    expect(document.documentElement.dir).toBe('rtl');
+    expect(localStorage.getItem('gesgym_language')).toBe('ar');
+  });
+
+  it('translates API errors', () => {
+    const overpaid = { code: 'overpaid', params: { amount: 20.05, currency: 'USD' } };
+    expect(i18n.error(failure(overpaid))).toContain('20.05 USD');
+    expect(i18n.error(failure({ code: 'invalid_input', fields: { birth_date: 'x' } }))).toBe(
+      'Check these fields: birth date.',
+    );
+    expect(i18n.error(failure({ code: 'something_new' }))).toBe(i18n.texts().unexpected);
+    expect(i18n.error(new ProgressEvent('error'))).toBe(i18n.texts().unreachable);
+  });
+
+  it('uses the right Arabic plural', () => {
+    const forms = [1, 2, 3, 12, 100].map((count) => ar.duration(count, 'month'));
+    expect(forms).toEqual(['شهر واحد', 'شهران', '3 أشهر', '12 شهرًا', '100 شهر']);
+  });
+});

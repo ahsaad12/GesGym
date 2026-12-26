@@ -27,16 +27,23 @@ final class PaymentController
 
         $items = self::find(($this->connect)(), 'p.paid_on BETWEEN ? AND ?', [$from, $to]);
 
+        // Money received, kept apart by currency.
+        $totals = ['USD' => 0, 'LBP' => 0];
+        foreach ($items as $item) {
+            $totals[$item['paid_currency']] += $item['paid_amount'];
+        }
+
         return Response::ok([
             'items' => $items,
-            'total' => round(array_sum(array_column($items, 'amount')), 2),
+            'totals' => array_map(static fn (float|int $total) => round($total, 2), $totals),
         ]);
     }
 
     public function create(Request $request, int $subscriptionId): Response
     {
         $input = new Input($request->json());
-        $cents = $input->cents('amount', 1);
+        [$paid, $paidCurrency] = $input->money('amount', 'currency', 1);
+        $rate = $input->optionalInteger('exchange_rate', 1, Currency::MAX_RATE);
         $method = $input->choice('method', ['cash', 'card', 'transfer']);
         $paidOn = $input->date('paid_on');
         $input->validate();
@@ -45,23 +52,53 @@ final class PaymentController
         $db->beginTransaction();
         try {
             // The lock makes simultaneous payments wait, so they cannot overpay together.
-            $query = $db->prepare('SELECT price FROM subscriptions WHERE id = ? FOR UPDATE');
+            $query = $db->prepare('SELECT price, currency FROM subscriptions WHERE id = ? FOR UPDATE');
             $query->execute([$subscriptionId]);
-            $price = $query->fetchColumn();
-            if ($price === false) {
-                throw new HttpException(404, 'Subscription not found.');
+            $subscription = $query->fetch() ?: throw new HttpException(404, 'not_found', 'Subscription not found.');
+            $currency = $subscription['currency'];
+
+            if ($currency === $paidCurrency) {
+                $rate = null;
+            } elseif ($rate === null) {
+                throw new HttpException(422, 'invalid_input', 'An exchange rate is needed.', [
+                    'exchange_rate' => 'Exchange rate is required.',
+                ]);
             }
 
             $query = $db->prepare('SELECT COALESCE(SUM(amount), 0) FROM payments WHERE subscription_id = ?');
             $query->execute([$subscriptionId]);
-            $due = Money::toCents($price) - Money::toCents($query->fetchColumn());
-            if ($cents > $due) {
-                throw new HttpException(422, 'Only ' . Money::toDecimal($due) . ' is still due.');
+            $due = Money::toCents($subscription['price']) - Money::toCents($query->fetchColumn());
+
+            $dueInPaidCurrency = Currency::cover($due, $currency, $paidCurrency, $rate);
+            if ($paid > $dueInPaidCurrency) {
+                $amount = Money::toDecimal($dueInPaidCurrency);
+                throw new HttpException(
+                    422,
+                    'overpaid',
+                    "Only $amount $paidCurrency is still due.",
+                    params: ['amount' => (float) $amount, 'currency' => $paidCurrency],
+                );
             }
 
-            $db->prepare('INSERT INTO payments (subscription_id, amount, method, paid_on, recorded_by)
-                          VALUES (?, ?, ?, ?, ?)')
-                ->execute([$subscriptionId, Money::toDecimal($cents), $method, $paidOn, $this->session->userId()]);
+            // Paying the rounded-up total settles the debt exactly, never more.
+            $credited = min($due, Currency::convert($paid, $paidCurrency, $currency, $rate));
+            if ($credited < 1) {
+                throw new HttpException(422, 'payment_too_small', 'This payment is worth less than one cent.');
+            }
+
+            $db->prepare('INSERT INTO payments (subscription_id, amount, paid_amount, paid_currency, exchange_rate,
+                                                method, paid_on, recorded_by)
+                          VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+                ->execute([
+                    $subscriptionId,
+                    Money::toDecimal($credited),
+                    Money::toDecimal($paid),
+                    $paidCurrency,
+                    $rate,
+                    $method,
+                    $paidOn,
+                    $this->session->userId(),
+                ]);
             $id = (int) $db->lastInsertId();
             $db->commit();
         } catch (Throwable $e) {
@@ -83,7 +120,7 @@ final class PaymentController
     public static function find(PDO $db, string $where, array $params): array
     {
         $query = $db->prepare(
-            "SELECT p.id, p.amount, p.method, p.paid_on, m.id AS member_id, m.name AS member_name,
+            "SELECT p.id, p.amount, s.currency, p.paid_amount, p.paid_currency, p.exchange_rate, p.method, p.paid_on, m.id AS member_id, m.name AS member_name,
                     pl.name AS plan_name, u.name AS recorded_by
              FROM payments p
              JOIN subscriptions s ON s.id = p.subscription_id
@@ -94,6 +131,6 @@ final class PaymentController
         );
         $query->execute($params);
 
-        return array_map(static fn (array $row) => Money::castRow($row, 'amount'), $query->fetchAll());
+        return array_map(static fn (array $row) => Money::castRow($row, 'amount', 'paid_amount'), $query->fetchAll());
     }
 }

@@ -1,11 +1,12 @@
 import { Routes } from '@angular/router';
 
 import { authGuard, guestGuard } from './core/guards/auth.guard';
+import { TitleKey } from './core/i18n/translated-title.strategy';
 
 export const routes: Routes = [
   {
     path: 'login',
-    title: 'Sign in | GesGym',
+    title: 'signIn' satisfies TitleKey,
     canActivate: [guestGuard],
     loadComponent: () => import('./auth/login/login.component').then((m) => m.LoginComponent),
   },
@@ -17,36 +18,36 @@ export const routes: Routes = [
       { path: '', redirectTo: 'members', pathMatch: 'full' },
       {
         path: 'members',
-        title: 'Members | GesGym',
+        title: 'members' satisfies TitleKey,
         loadComponent: () =>
           import('./members/member-list.component').then((m) => m.MemberListComponent),
       },
       {
         path: 'members/new',
-        title: 'New member | GesGym',
+        title: 'newMember' satisfies TitleKey,
         loadComponent: () =>
           import('./members/member-form.component').then((m) => m.MemberFormComponent),
       },
       {
         path: 'members/:id',
-        title: 'Member | GesGym',
+        title: 'member' satisfies TitleKey,
         loadComponent: () =>
           import('./members/member-detail.component').then((m) => m.MemberDetailComponent),
       },
       {
         path: 'members/:id/edit',
-        title: 'Edit member | GesGym',
+        title: 'editMember' satisfies TitleKey,
         loadComponent: () =>
           import('./members/member-form.component').then((m) => m.MemberFormComponent),
       },
       {
         path: 'plans',
-        title: 'Plans | GesGym',
+        title: 'plans' satisfies TitleKey,
         loadComponent: () => import('./plans/plans.component').then((m) => m.PlansComponent),
       },
       {
         path: 'payments',
-        title: 'Payments | GesGym',
+        title: 'payments' satisfies TitleKey,
         loadComponent: () =>
           import('./payments/payments.component').then((m) => m.PaymentsComponent),
       },

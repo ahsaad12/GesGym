@@ -1,17 +1,19 @@
 import { Component, inject, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
-import { apiErrorMessage } from '../core/api-error';
+import { I18nService } from '../core/i18n/i18n.service';
+import { LanguageToggleComponent } from '../core/i18n/language-toggle.component';
 import { AuthService } from '../core/services/auth.service';
 
 /** Header and menu around every signed-in page. */
 @Component({
   selector: 'app-layout',
-  imports: [RouterLink, RouterLinkActive, RouterOutlet],
+  imports: [LanguageToggleComponent, RouterLink, RouterLinkActive, RouterOutlet],
   templateUrl: './layout.component.html',
   styleUrl: './layout.component.scss',
 })
 export class LayoutComponent {
+  readonly i18n = inject(I18nService);
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
 
@@ -22,7 +24,7 @@ export class LayoutComponent {
     this.error.set('');
     this.auth.logout().subscribe({
       next: () => this.router.navigate(['/login']),
-      error: (error: unknown) => this.error.set(apiErrorMessage(error)),
+      error: (error: unknown) => this.error.set(this.i18n.error(error)),
     });
   }
 }

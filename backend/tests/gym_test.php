@@ -31,11 +31,11 @@ testApi(static function (): void {
     check('odd query values are handled', call('GET', '/api/members?page[]=x')['status'] === 200 && call('GET', '/api/members?search[]=x')['status'] === 422);
 
     // Plans
-    $plan = ['name' => 'Monthly', 'price' => 30.10, 'duration_count' => 1, 'duration_unit' => 'month', 'is_active' => true];
+    $plan = ['name' => 'Monthly', 'price' => 30.10, 'currency' => 'USD', 'duration_count' => 1, 'duration_unit' => 'month', 'is_active' => true];
     $monthly = call('POST', '/api/plans', $plan)['body']['id'];
     $day = call('POST', '/api/plans', ['name' => 'Day pass', 'price' => 5, 'duration_unit' => 'day'] + $plan)['body']['id'];
     check('plans are listed', array_column(call('GET', '/api/plans')['body']['items'], 'price') === [5, 30.1]);
-    foreach (['price' => -1, 'duration_count' => 0, 'duration_unit' => 'year', 'is_active' => 1] as $field => $bad) {
+    foreach (['price' => -1, 'currency' => 'EUR', 'duration_count' => 0, 'duration_unit' => 'year', 'is_active' => 1] as $field => $bad) {
         check("bad plan $field is 422", call('POST', '/api/plans', [$field => $bad] + $plan)['status'] === 422);
     }
     check('three decimals are 422', call('POST', '/api/plans', ['price' => 1.005] + $plan)['status'] === 422);
@@ -56,19 +56,41 @@ testApi(static function (): void {
     check('retired plan cannot be sold', $subscribe($monthly, $today)['status'] === 422);
     check('used plan cannot be deleted', call('DELETE', "/api/plans/$monthly")['status'] === 409);
     $row = call('GET', '/api/members?search=haddad')['body']['items'][0];
-    check('list shows status and balance', $row['is_active'] === true && $row['ends_on'] === $today && $row['balance'] === 65.2);
+    check('list shows status and balance', $row['is_active'] === true && $row['ends_on'] === $today && $row['balance'] === ['USD' => 65.2, 'LBP' => 0]);
 
     // Payments
-    $pay = fn (int $subscription, mixed $amount, string $on = '2023-02-01') => call('POST', "/api/subscriptions/$subscription/payments", ['amount' => $amount, 'method' => 'cash', 'paid_on' => $on]);
+    $pay = fn (int $subscription, mixed $amount, string $on = '2023-02-01', string $currency = 'USD', ?int $rate = null) => call('POST', "/api/subscriptions/$subscription/payments", ['amount' => $amount, 'currency' => $currency, 'exchange_rate' => $rate, 'method' => 'cash', 'paid_on' => $on]);
     check('partial payment is accepted', ($first = $pay($jan, 10.05))['status'] === 200);
     check('overpaying is refused', $pay($jan, 20.06)['status'] === 422);
     check('exact remainder is accepted', $pay($jan, 20.05, '2023-02-28')['status'] === 200);
     check('zero is refused', $pay($mid, 0)['status'] === 422);
     check('unknown subscription is 404', $pay(999, 1)['status'] === 404);
     $r = call('GET', '/api/payments?from=2023-02-01&to=2023-02-28')['body'];
-    check('range includes both ends', count($r['items']) === 2 && $r['total'] === 30.1 && $r['items'][0]['recorded_by'] === 'Test Admin');
+    check('range includes both ends', count($r['items']) === 2 && $r['totals'] === ['USD' => 30.1, 'LBP' => 0] && $r['items'][0]['recorded_by'] === 'Test Admin');
     check('range excludes other days', call('GET', '/api/payments?from=2023-02-02&to=2023-02-27')['body']['items'] === []);
     check('range is required', call('GET', '/api/payments')['status'] === 422);
+
+    // Two currencies
+    check('LBP must be whole', call('POST', '/api/plans', ['currency' => 'LBP', 'price' => 1000.5] + $plan)['status'] === 422);
+    check('a rate is needed to convert', array_keys($pay($mid, 100000, '2024-01-01', 'LBP')['body']['error']['fields']) === ['exchange_rate']);
+    $r = $pay($mid, 2_693_951, '2024-01-01', 'LBP', 89500);
+    check('overpaying in LBP is refused in LBP', $r['body']['error']['code'] === 'overpaid' && $r['body']['error']['params'] === ['amount' => 2_693_950, 'currency' => 'LBP']);
+    check('too small to count is refused', $pay($mid, 100, '2024-01-01', 'LBP', 89500)['body']['error']['code'] === 'payment_too_small');
+    check('USD debt is paid in LBP', $pay($mid, 895_000, '2024-01-01', 'LBP', 89500)['status'] === 200 && $subscriptions()[$mid]['paid'] === 10);
+    check('and the rest in USD', $pay($mid, 20.1, '2024-01-01')['status'] === 200 && $subscriptions()[$mid]['paid'] === 30.1);
+    $r = call('GET', '/api/payments?from=2024-01-01&to=2024-01-01')['body'];
+    check('totals keep currencies apart', $r['totals'] === ['USD' => 20.1, 'LBP' => 895_000]);
+    $pounds = call('POST', '/api/plans', ['currency' => 'LBP', 'price' => 2_000_000] + $plan)['body']['id'];
+    $lbp = $subscribe($pounds, '2024-02-01')['body']['id'];
+    check('large LBP prices are stored', $subscriptions()[$lbp]['price'] === 2_000_000 && $subscriptions()[$lbp]['currency'] === 'LBP');
+    // 2,000,000 / 89,500 = 22.346..., so 22.34 is short and 22.35 settles it exactly.
+    check('LBP debt is refused above the rounded-up USD', $pay($lbp, 22.36, '2024-02-01', 'USD', 89500)['status'] === 422);
+    check('rounded-up USD settles an LBP debt', $pay($lbp, 22.35, '2024-02-01', 'USD', 89500)['status'] === 200 && $subscriptions()[$lbp]['paid'] === 2_000_000);
+    check('last rate is remembered', call('GET', "/api/members/$id")['body']['last_exchange_rate'] === 89500);
+    foreach (call('GET', '/api/payments?from=2024-01-01&to=2024-02-28')['body']['items'] as $payment) {
+        call('DELETE', "/api/payments/{$payment['id']}");
+    }
+
     check('paid subscription cannot be deleted', call('DELETE', "/api/subscriptions/$jan")['status'] === 409);
     check('payment can be deleted', call('DELETE', "/api/payments/{$first['body']['id']}")['status'] === 200 && $subscriptions()[$jan]['paid'] === 20.05);
     check('unpaid subscription can be deleted', call('DELETE', "/api/subscriptions/$mid")['status'] === 200);

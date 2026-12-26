@@ -17,15 +17,17 @@ final class Response
         return new self(200, $body);
     }
 
-    /** @param array<string, string> $fields */
-    public static function error(int $status, string $message, array $fields = []): self
+    public static function error(HttpException $e): self
     {
-        $error = ['message' => $message];
-        if ($fields !== []) {
-            $error['fields'] = $fields;
+        $error = ['code' => $e->errorCode, 'message' => $e->getMessage()];
+        if ($e->fields !== []) {
+            $error['fields'] = $e->fields;
+        }
+        if ($e->params !== []) {
+            $error['params'] = $e->params;
         }
 
-        return new self($status, ['error' => $error]);
+        return new self($e->status, ['error' => $error]);
     }
 
     public function send(): void

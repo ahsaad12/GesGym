@@ -24,15 +24,16 @@ final class SubscriptionController
         $db = ($this->connect)();
         Database::requireRow($db, 'members', $memberId, 'Member');
 
-        $query = $db->prepare('SELECT price, duration_count, duration_unit FROM plans WHERE id = ? AND is_active');
+        $query = $db->prepare('SELECT price, currency, duration_count, duration_unit FROM plans WHERE id = ? AND is_active');
         $query->execute([$planId]);
-        $plan = $query->fetch() ?: throw new HttpException(422, 'This plan is not for sale.');
+        $plan = $query->fetch() ?: throw new HttpException(422, 'plan_not_for_sale', 'This plan is not for sale.');
 
         // MySQL keeps month ends in range: one month from January 31 is February 28.
         // The unit comes from an ENUM column, so it is safe to place in the SQL.
-        $db->prepare("INSERT INTO subscriptions (member_id, plan_id, price, starts_on, ends_on)
-                      VALUES (?, ?, ?, ?, DATE_ADD(?, INTERVAL ? {$plan['duration_unit']}) - INTERVAL 1 DAY)")
-            ->execute([$memberId, $planId, $plan['price'], $startsOn, $startsOn, $plan['duration_count']]);
+        $db->prepare("INSERT INTO subscriptions (member_id, plan_id, price, currency, starts_on, ends_on)
+                      VALUES (?, ?, ?, ?, ?, DATE_ADD(?, INTERVAL ? {$plan['duration_unit']}) - INTERVAL 1 DAY)")
+            ->execute([$memberId, $planId, $plan['price'], $plan['currency'], $startsOn, $startsOn,
+                $plan['duration_count']]);
 
         return Response::ok(['id' => (int) $db->lastInsertId()]);
     }

@@ -1,12 +1,14 @@
-<h1>Payments</h1>
+@let t = i18n.texts();
+
+<h1>{{ t.titles.payments }}</h1>
 
 <div class="inline">
   <label>
-    From
+    {{ t.from }}
     <input #start type="date" [value]="from()" (change)="from.set(start.value); load()" />
   </label>
   <label>
-    To
+    {{ t.to }}
     <input #end type="date" [value]="to()" (change)="to.set(end.value); load()" />
   </label>
 </div>
@@ -21,39 +23,39 @@
       <table>
         <thead>
           <tr>
-            <th>Date</th>
-            <th>Member</th>
-            <th>Plan</th>
-            <th>Method</th>
-            <th>Recorded by</th>
-            <th class="number">Amount</th>
+            <th>{{ t.date }}</th>
+            <th>{{ t.titles.member }}</th>
+            <th>{{ t.plan }}</th>
+            <th>{{ t.method }}</th>
+            <th>{{ t.recordedBy }}</th>
+            <th class="number">{{ t.amount }}</th>
           </tr>
         </thead>
         <tbody>
           @for (payment of result.items; track payment.id) {
             <tr>
-              <td>{{ payment.paid_on | date: 'mediumDate' }}</td>
+              <td>{{ i18n.day(payment.paid_on) }}</td>
               <td>
                 <a [routerLink]="['/members', payment.member_id]" dir="auto">{{
                   payment.member_name
                 }}</a>
               </td>
-              <td dir="auto">{{ payment.plan_name }}</td>
-              <td>{{ payment.method | titlecase }}</td>
-              <td>{{ payment.recorded_by }}</td>
-              <td class="number">{{ payment.amount | number: '1.2-2' }}</td>
+              <td><bdi>{{ payment.plan_name }}</bdi></td>
+              <td>{{ t.methods[payment.method] }}</td>
+              <td><bdi>{{ payment.recorded_by }}</bdi></td>
+              <td class="number">{{ payment.paid_amount | money: payment.paid_currency }}</td>
             </tr>
           }
         </tbody>
         <tfoot>
           <tr>
-            <th colspan="5">Total</th>
-            <td class="number">{{ result.total | number: '1.2-2' }}</td>
+            <th colspan="5">{{ t.total }}</th>
+            <td class="number">{{ result.totals | balance }}</td>
           </tr>
         </tfoot>
       </table>
     </div>
   } @else {
-    <p>No payments in this period.</p>
+    <p>{{ t.noPaymentsInPeriod }}</p>
   }
 }

@@ -1,18 +1,19 @@
-import { DecimalPipe } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Observable } from 'rxjs';
 
-import { apiErrorMessage } from '../core/api-error';
+import { I18nService } from '../core/i18n/i18n.service';
 import { DurationUnit, Plan } from '../core/models/plan';
+import { Currency, MoneyPipe } from '../core/money';
 import { PlanService } from '../core/services/plan.service';
 
 @Component({
   selector: 'app-plans',
-  imports: [DecimalPipe, ReactiveFormsModule],
+  imports: [MoneyPipe, ReactiveFormsModule],
   templateUrl: './plans.component.html',
 })
 export class PlansComponent {
+  readonly i18n = inject(I18nService);
   private readonly service = inject(PlanService);
   private readonly fb = inject(NonNullableFormBuilder);
 
@@ -24,6 +25,7 @@ export class PlansComponent {
   readonly form = this.fb.group({
     name: ['', [Validators.required, Validators.maxLength(100)]],
     price: [0, [Validators.required, Validators.min(0)]],
+    currency: this.fb.control<Currency>('USD'),
     duration_count: [1, [Validators.required, Validators.min(1), Validators.max(1000)]],
     duration_unit: this.fb.control<DurationUnit>('month'),
     is_active: true,
@@ -49,7 +51,7 @@ export class PlansComponent {
   }
 
   delete(plan: Plan): void {
-    if (confirm(`Delete the ${plan.name} plan?`)) {
+    if (confirm(this.i18n.texts().confirmDelete(plan.name))) {
       this.run(this.service.delete(plan.id));
     }
   }
@@ -65,7 +67,7 @@ export class PlansComponent {
       },
       error: (error: unknown) => {
         this.busy.set(false);
-        this.error.set(apiErrorMessage(error));
+        this.error.set(this.i18n.error(error));
       },
     });
   }
@@ -73,7 +75,7 @@ export class PlansComponent {
   private load(): void {
     this.service.list().subscribe({
       next: (plans) => this.plans.set(plans),
-      error: (error: unknown) => this.error.set(apiErrorMessage(error)),
+      error: (error: unknown) => this.error.set(this.i18n.error(error)),
     });
   }
 }

@@ -1,20 +1,21 @@
-import { DatePipe, DecimalPipe, TitleCasePipe } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
 
-import { apiErrorMessage } from '../core/api-error';
+import { I18nService } from '../core/i18n/i18n.service';
 import { today } from '../core/dates';
 import { PaymentList } from '../core/models/payment';
+import { BalancePipe, MoneyPipe } from '../core/money';
 import { PaymentService } from '../core/services/payment.service';
 
 /** Payments of a period, by default this month so far. */
 @Component({
   selector: 'app-payments',
-  imports: [DatePipe, DecimalPipe, RouterLink, TitleCasePipe],
+  imports: [BalancePipe, MoneyPipe, RouterLink],
   templateUrl: './payments.component.html',
 })
 export class PaymentsComponent {
+  readonly i18n = inject(I18nService);
   private readonly service = inject(PaymentService);
   private request?: Subscription;
 
@@ -34,7 +35,7 @@ export class PaymentsComponent {
     this.error.set('');
     this.request = this.service.list(this.from(), this.to()).subscribe({
       next: (result) => this.result.set(result),
-      error: (error: unknown) => this.error.set(apiErrorMessage(error)),
+      error: (error: unknown) => this.error.set(this.i18n.error(error)),
     });
   }
 }

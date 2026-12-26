@@ -1,9 +1,9 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable, map } from 'rxjs';
+import { Observable } from 'rxjs';
 
 import { jsonBody } from '../json-body';
-import { Member, MemberInput, MemberPage } from '../models/member';
+import { MemberDetails, MemberInput, MemberPage } from '../models/member';
 
 @Injectable({ providedIn: 'root' })
 export class MemberService {
@@ -13,8 +13,8 @@ export class MemberService {
     return this.http.get<MemberPage>('/api/members', { params: { search, page } });
   }
 
-  get(id: number): Observable<Member> {
-    return this.http.get<{ member: Member }>(`/api/members/${id}`).pipe(map((r) => r.member));
+  get(id: number): Observable<MemberDetails> {
+    return this.http.get<MemberDetails>(`/api/members/${id}`);
   }
 
   /** Creates a member, or updates one when an id is given. */

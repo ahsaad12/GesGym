@@ -1,19 +1,20 @@
-import { DatePipe, DecimalPipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { Subject, catchError, debounce, of, switchMap, timer } from 'rxjs';
 
-import { apiErrorMessage } from '../core/api-error';
+import { I18nService } from '../core/i18n/i18n.service';
 import { MemberPage } from '../core/models/member';
+import { BalancePipe } from '../core/money';
 import { MemberService } from '../core/services/member.service';
 
 @Component({
   selector: 'app-member-list',
-  imports: [DatePipe, DecimalPipe, RouterLink],
+  imports: [BalancePipe, RouterLink],
   templateUrl: './member-list.component.html',
 })
 export class MemberListComponent {
+  readonly i18n = inject(I18nService);
   private readonly members = inject(MemberService);
   private readonly requests = new Subject<{ delay: number }>();
 
@@ -34,7 +35,7 @@ export class MemberListComponent {
         switchMap(() =>
           this.members.list(this.search(), this.page()).pipe(
             catchError((error: unknown) => {
-              this.error.set(apiErrorMessage(error));
+              this.error.set(this.i18n.error(error));
               return of(null);
             }),
           ),

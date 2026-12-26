@@ -37,15 +37,22 @@ final class MemberController
                     (SELECT MAX(s.ends_on) FROM subscriptions s WHERE s.member_id = m.id) AS ends_on,
                     EXISTS (SELECT 1 FROM subscriptions s WHERE s.member_id = m.id
                             AND CURRENT_DATE BETWEEN s.starts_on AND s.ends_on) AS is_active,
-                    (SELECT COALESCE(SUM(s.price), 0) FROM subscriptions s WHERE s.member_id = m.id)
-                    - (SELECT COALESCE(SUM(p.amount), 0) FROM payments p
-                       JOIN subscriptions s ON s.id = p.subscription_id WHERE s.member_id = m.id) AS balance
+                    {$this->balanceSql('USD')} AS balance_usd,
+                    {$this->balanceSql('LBP')} AS balance_lbp
              FROM members m WHERE $where ORDER BY m.name, m.id LIMIT ? OFFSET ?",
         );
         $query->execute([$like, $like, $like, self::PAGE_SIZE, ($page - 1) * self::PAGE_SIZE]);
 
         $items = array_map(
-            static fn (array $row) => ['is_active' => (bool) $row['is_active']] + Money::castRow($row, 'balance'),
+            static fn (array $row) => [
+                'id' => $row['id'],
+                'name' => $row['name'],
+                'phone' => $row['phone'],
+                'email' => $row['email'],
+                'is_active' => (bool) $row['is_active'],
+                'ends_on' => $row['ends_on'],
+                'balance' => ['USD' => (float) $row['balance_usd'], 'LBP' => (float) $row['balance_lbp']],
+            ],
             $query->fetchAll(),
         );
 
@@ -58,10 +65,10 @@ final class MemberController
         $db = ($this->connect)();
         $query = $db->prepare('SELECT id, name, phone, email, birth_date, notes FROM members WHERE id = ?');
         $query->execute([$id]);
-        $member = $query->fetch() ?: throw new HttpException(404, 'Member not found.');
+        $member = $query->fetch() ?: throw new HttpException(404, 'not_found', 'Member not found.');
 
         $query = $db->prepare(
-            "SELECT s.id, pl.name AS plan_name, s.price, s.starts_on, s.ends_on,
+            "SELECT s.id, pl.name AS plan_name, s.price, s.currency, s.starts_on, s.ends_on,
                     (SELECT COALESCE(SUM(p.amount), 0) FROM payments p WHERE p.subscription_id = s.id) AS paid,
                     CASE WHEN CURRENT_DATE < s.starts_on THEN 'upcoming'
                          WHEN CURRENT_DATE > s.ends_on THEN 'expired'
@@ -76,7 +83,11 @@ final class MemberController
         );
         $member['payments'] = PaymentController::find($db, 's.member_id = ?', [$id]);
 
-        return Response::ok(['member' => $member]);
+        // Suggested when the next payment needs a rate.
+        $rate = $db->query('SELECT exchange_rate FROM payments WHERE exchange_rate IS NOT NULL
+                            ORDER BY id DESC LIMIT 1')->fetchColumn();
+
+        return Response::ok(['member' => $member, 'last_exchange_rate' => $rate === false ? null : $rate]);
     }
 
     public function create(Request $request): Response
@@ -111,6 +122,16 @@ final class MemberController
         );
 
         return Response::ok(['id' => $id]);
+    }
+
+    /** What member m still owes in one currency. */
+    private function balanceSql(string $currency): string
+    {
+        return "(SELECT COALESCE(SUM(s.price), 0) FROM subscriptions s
+                 WHERE s.member_id = m.id AND s.currency = '$currency')
+                - (SELECT COALESCE(SUM(p.amount), 0) FROM payments p
+                   JOIN subscriptions s ON s.id = p.subscription_id
+                   WHERE s.member_id = m.id AND s.currency = '$currency')";
     }
 
     private function values(Request $request): array

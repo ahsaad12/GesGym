@@ -13,8 +13,8 @@ php backend/bin/setup-database.php
 php backend/bin/create-user.php "Your Name" you@example.com
 ```
 
-Run `setup-database.php` again after updating the code: it adds missing tables and keeps
-your data.
+Run `setup-database.php` again after updating the code: it applies new
+migrations and keeps your data.
 
 The defaults are XAMPP's (`root`, no password, database `gesgym`). To change them, copy
 `backend/config/config.local.example.php` to `backend/config/config.local.php`.
@@ -45,6 +45,7 @@ run at the same time.
 
 ```
 src/app/core/        services, guards and models shared by all pages
+src/app/core/i18n/   English and Arabic texts (en.ts, ar.ts), dates and API errors
 src/app/auth/        login page
 src/app/layout/      header and menu around the signed-in pages
 src/app/members/     member list, form and details (subscriptions, payments)
@@ -52,7 +53,7 @@ src/app/plans/       subscription plans
 src/app/payments/    payments of a period
 backend/public/      web root: index.php declares the routes
 backend/src/         application code
-backend/database/    schema.sql
+backend/database/    migrations, applied in order by setup-database.php
 backend/bin/         command-line scripts
 ```
 
@@ -60,7 +61,7 @@ Only `backend/public` may be reachable from the web.
 
 ## API
 
-All bodies are JSON. Errors look like `{ "error": { "message": "...", "fields": { } } }`.
+All bodies are JSON. Errors look like `{ "error": { "code": "...", "message": "...", "fields": { }, "params": { } } }`.
 
 | Method | Path                | Body                  | Result                          |
 | ------ | ------------------- | --------------------- | ------------------------------- |
@@ -79,11 +80,14 @@ sent as `application/json`. They return `{ "id": number }`. Dates are `YYYY-MM-D
 | PUT, DELETE | `/api/members/{id}`               | PUT: same as POST                                             |
 | POST        | `/api/members/{id}/subscriptions` | `plan_id, starts_on`                                          |
 | DELETE      | `/api/subscriptions/{id}`         |                                                               |
-| GET, POST   | `/api/plans`                      | `name, price, duration_count, duration_unit, is_active`       |
+| GET, POST   | `/api/plans`                      | `name, price, currency, duration_count, duration_unit, is_active`       |
 | PUT, DELETE | `/api/plans/{id}`                 | PUT: same as POST                                             |
 | GET         | `/api/payments`                   | `?from=&to=`                                                  |
-| POST        | `/api/subscriptions/{id}/payments`| `amount, method` (cash, card or transfer)`, paid_on`          |
+| POST        | `/api/subscriptions/{id}/payments`| `amount, currency, exchange_rate?, method, paid_on`           |
 | DELETE      | `/api/payments/{id}`              |                                                               |
+
+Amounts are in `USD` or `LBP` (whole pounds). A payment may use the other currency: send
+`exchange_rate` in LBP per USD, and the converted value is taken off the debt.
 
 Records with history cannot be deleted (409): members with subscriptions, plans in use and
 subscriptions with payments.

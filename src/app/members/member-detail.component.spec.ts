@@ -19,13 +19,14 @@ describe('MemberDetailComponent', () => {
       id: 3,
       plan_name: 'Monthly',
       price: 30.1,
+      currency: 'USD',
       paid: 10.05,
       starts_on: '2026-01-01',
       ends_on: endsOn,
       status: 'active',
     };
     const member = { id: 7, name: 'Sara', phone: '1', subscriptions: [subscription], payments: [] };
-    http.expectOne('/api/members/7').flush({ member });
+    http.expectOne('/api/members/7').flush({ member, last_exchange_rate: 89500 });
     http.expectOne('/api/plans').flush({ items: [] });
     fixture.detectChanges();
     return { fixture, http };
@@ -47,6 +48,25 @@ describe('MemberDetailComponent', () => {
     fixture.detectChanges();
     fixture.nativeElement.querySelector('#payment button[type=submit]').click();
     const request = http.expectOne('/api/subscriptions/3/payments');
-    expect(request.request.body).toEqual({ amount: 20.05, method: 'cash', paid_on: today() });
+    expect(request.request.body).toEqual({
+      amount: 20.05,
+      currency: 'USD',
+      exchange_rate: null,
+      method: 'cash',
+      paid_on: today(),
+    });
+  });
+
+  it('converts the remaining amount with the last rate when paying in LBP', () => {
+    const { fixture, http } = open('2090-05-31');
+    fixture.nativeElement.querySelector('#subscriptions button').click();
+    fixture.detectChanges();
+    const currency = fixture.nativeElement.querySelector('#payment select');
+    currency.value = 'LBP';
+    currency.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    fixture.nativeElement.querySelector('#payment button[type=submit]').click();
+    const { body } = http.expectOne('/api/subscriptions/3/payments').request;
+    expect([body.amount, body.currency, body.exchange_rate]).toEqual([1794475, 'LBP', 89500]);
   });
 });

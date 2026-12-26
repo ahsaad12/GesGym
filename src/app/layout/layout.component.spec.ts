@@ -20,7 +20,7 @@ describe('LayoutComponent', () => {
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('Admin');
 
-    fixture.nativeElement.querySelector('button').click();
+    fixture.nativeElement.querySelector('header > button').click();
     expect(navigate).toHaveBeenCalledOnceWith(['/login']);
   });
 });
