@@ -97,6 +97,18 @@ export const ar: Texts = {
   subscription: 'الاشتراك',
   addPaymentHint:
     'تظهر هنا أسماء الأعضاء الذين عليهم مبالغ مستحقة فقط. لغيرهم، أضف اشتراكًا من صفحة العضو أولًا.',
+  offerReceipt: (name) => `تم حفظ الدفعة. هل تريد إرسال الإيصال إلى ${name}؟`,
+  noWhatsApp: (name) =>
+    `تم حفظ الدفعة. لا يوجد رقم هاتف صحيح لـ ${name}، لذلك لا يمكن إرسال الإيصال عبر واتساب.`,
+  sendOnWhatsApp: 'إرسال عبر واتساب',
+  close: 'إغلاق',
+  receipt: {
+    short: 'إيصال',
+    title: (id) => `GesGym - إيصال رقم ${id}`,
+    paid: 'المدفوع',
+    remaining: (money) => `المتبقي من هذا الاشتراك: ${money}`,
+    settled: 'تم الدفع بالكامل. شكرًا لك!',
+  },
   recordPayment: 'تسجيل دفعة',
   paymentFor: (plan) => `دفعة عن ${plan}`,
   savePayment: 'حفظ الدفعة',

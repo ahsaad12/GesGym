@@ -47,7 +47,7 @@
   <app-payment-form
     [subscription]="subscription"
     [lastRate]="details()?.last_exchange_rate ?? null"
-    (saved)="saved.emit()"
+    (saved)="saved.emit($event)"
     (cancelled)="cancelled.emit()"
   />
 }

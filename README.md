@@ -53,7 +53,8 @@ src/app/layout/      header and menu around the signed-in pages
 src/app/members/     member list, form and details (subscriptions, payments)
 src/app/follow-up/   memberships to renew and unpaid balances
 src/app/plans/       subscription plans
-src/app/payments/    payments of a period
+src/app/payments/    payments of a period, and the form that records one
+src/app/receipts/    receipts that open in WhatsApp (names and texts are in core/i18n)
 backend/public/      web root: index.php declares the routes
 backend/src/         application code
 backend/database/    migrations, applied in order by setup-database.php

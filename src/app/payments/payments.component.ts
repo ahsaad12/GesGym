@@ -4,16 +4,26 @@ import { Subscription } from 'rxjs';
 
 import { I18nService } from '../core/i18n/i18n.service';
 import { today } from '../core/dates';
-import { PaymentList } from '../core/models/payment';
+import { Payment, PaymentList } from '../core/models/payment';
 import { BalancePipe, MoneyPipe } from '../core/money';
 import { PaymentService } from '../core/services/payment.service';
+import { ReceiptLinkComponent } from '../receipts/receipt-link.component';
+import { ReceiptPromptComponent } from '../receipts/receipt-prompt.component';
 import { EmptyStateComponent } from '../shared/empty-state.component';
 import { AddPaymentComponent } from './add-payment.component';
 
 /** Payments of a period, by default this month so far. */
 @Component({
   selector: 'app-payments',
-  imports: [AddPaymentComponent, BalancePipe, EmptyStateComponent, MoneyPipe, RouterLink],
+  imports: [
+    AddPaymentComponent,
+    BalancePipe,
+    EmptyStateComponent,
+    MoneyPipe,
+    ReceiptLinkComponent,
+    ReceiptPromptComponent,
+    RouterLink,
+  ],
   templateUrl: './payments.component.html',
 })
 export class PaymentsComponent {
@@ -26,13 +36,16 @@ export class PaymentsComponent {
   readonly result = signal<PaymentList | null>(null);
   readonly error = signal('');
   readonly adding = signal(false);
+  /** The payment whose receipt is being offered. */
+  readonly justPaid = signal<Payment | null>(null);
 
   constructor() {
     this.load();
   }
 
-  paymentAdded(): void {
+  paymentAdded(payment: Payment): void {
     this.adding.set(false);
+    this.justPaid.set(payment);
     this.load();
   }
 

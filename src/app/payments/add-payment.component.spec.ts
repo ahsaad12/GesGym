@@ -58,7 +58,7 @@ describe('AddPaymentComponent', () => {
     expect(amount()).toBe('30');
 
     page.querySelector<HTMLButtonElement>('#payment [type=submit]')!.click();
-    http.expectOne('/api/subscriptions/3/payments').flush({ id: 1 });
+    http.expectOne('/api/subscriptions/3/payments').flush({ id: 1, payment: { id: 1 } });
     expect(saved).toBeTrue();
   });
 });

@@ -13,11 +13,21 @@ import { MemberService } from '../core/services/member.service';
 import { PaymentService } from '../core/services/payment.service';
 import { PlanService } from '../core/services/plan.service';
 import { PaymentFormComponent } from '../payments/payment-form.component';
+import { ReceiptLinkComponent } from '../receipts/receipt-link.component';
+import { ReceiptPromptComponent } from '../receipts/receipt-prompt.component';
 import { CheerService } from '../shared/cheer.service';
 
 @Component({
   selector: 'app-member-detail',
-  imports: [BalancePipe, MoneyPipe, PaymentFormComponent, ReactiveFormsModule, RouterLink],
+  imports: [
+    BalancePipe,
+    MoneyPipe,
+    PaymentFormComponent,
+    ReactiveFormsModule,
+    ReceiptLinkComponent,
+    ReceiptPromptComponent,
+    RouterLink,
+  ],
   templateUrl: './member-detail.component.html',
 })
 export class MemberDetailComponent implements OnInit {
@@ -34,6 +44,8 @@ export class MemberDetailComponent implements OnInit {
   readonly plansForSale = signal<Plan[]>([]);
   /** The subscription whose payment form is open. */
   readonly paying = signal<Subscription | null>(null);
+  /** The payment whose receipt is being offered. */
+  readonly justPaid = signal<Payment | null>(null);
   readonly busy = signal(false);
   readonly error = signal('');
   readonly balance = computed(() => {
@@ -81,8 +93,9 @@ export class MemberDetailComponent implements OnInit {
       );
   }
 
-  paid(): void {
+  paid(payment: Payment): void {
     this.paying.set(null);
+    this.justPaid.set(payment);
     this.load();
   }
 
@@ -110,6 +123,7 @@ export class MemberDetailComponent implements OnInit {
   private run(change: Observable<unknown>, done: () => void = () => this.load()): void {
     this.busy.set(true);
     this.error.set('');
+    this.justPaid.set(null);
     change.subscribe({
       next: () => {
         this.busy.set(false);

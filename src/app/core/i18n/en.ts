@@ -85,6 +85,19 @@ export const en = {
   subscription: 'Subscription',
   addPaymentHint:
     'Only members who owe money are listed. For anyone else, add a subscription on their page first.',
+  offerReceipt: (name: string) => `Payment saved. Send the receipt to ${name}?`,
+  noWhatsApp: (name: string) =>
+    `Payment saved. ${name} has no valid phone number, so the receipt cannot be sent on WhatsApp.`,
+  sendOnWhatsApp: 'Send on WhatsApp',
+  close: 'Close',
+  /** The message that is sent to the member. */
+  receipt: {
+    short: 'Receipt',
+    title: (id: number) => `GesGym receipt no. ${id}`,
+    paid: 'Paid',
+    remaining: (money: string) => `Still owed for this subscription: ${money}`,
+    settled: 'Fully paid. Thank you!',
+  },
   recordPayment: 'Record payment',
   paymentFor: (plan: string) => `Payment for ${plan}`,
   savePayment: 'Save payment',

@@ -4,6 +4,7 @@ import { Subscription as Request } from 'rxjs';
 import { I18nService } from '../core/i18n/i18n.service';
 import { MemberDetails, Subscription, amountDue } from '../core/models/member';
 import { UnpaidMember } from '../core/models/follow-up';
+import { Payment } from '../core/models/payment';
 import { BalancePipe, MoneyPipe } from '../core/money';
 import { FollowUpService } from '../core/services/follow-up.service';
 import { MemberService } from '../core/services/member.service';
@@ -20,7 +21,7 @@ export class AddPaymentComponent {
   private readonly members = inject(MemberService);
   private request?: Request;
 
-  readonly saved = output<void>();
+  readonly saved = output<Payment>();
   readonly cancelled = output<void>();
 
   readonly debtors = signal<UnpaidMember[] | null>(null);

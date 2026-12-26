@@ -4,7 +4,7 @@ import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angula
 import { I18nService } from '../core/i18n/i18n.service';
 import { today } from '../core/dates';
 import { Subscription, amountDue } from '../core/models/member';
-import { PaymentMethod } from '../core/models/payment';
+import { Payment, PaymentMethod } from '../core/models/payment';
 import { Currency, coverAmount } from '../core/money';
 import { PaymentService } from '../core/services/payment.service';
 import { CheerService } from '../shared/cheer.service';
@@ -24,7 +24,7 @@ export class PaymentFormComponent {
   readonly subscription = input.required<Subscription>();
   /** Suggested when the payment is in the other currency. */
   readonly lastRate = input<number | null>(null);
-  readonly saved = output<void>();
+  readonly saved = output<Payment>();
   readonly cancelled = output<void>();
 
   readonly busy = signal(false);
@@ -85,11 +85,11 @@ export class PaymentFormComponent {
       exchange_rate: this.needsRate() ? values.exchange_rate : null,
     };
     this.payments.create(this.subscription().id, payment).subscribe({
-      next: () => {
+      next: (saved) => {
         this.busy.set(false);
         this.cheer.show('payment');
         // The payment is saved even if the user has left the page meanwhile.
-        if (!this.destroyed) this.saved.emit();
+        if (!this.destroyed) this.saved.emit(saved);
       },
       error: (error: unknown) => {
         this.busy.set(false);

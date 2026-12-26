@@ -296,7 +296,8 @@ tbody tr:hover {
 .row-actions {
   text-align: end;
 
-  button {
+  button,
+  .button {
     margin-inline-start: 0.5rem;
     padding: 0.3rem 0.6rem;
   }

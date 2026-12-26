@@ -117,9 +117,13 @@
     <app-payment-form
       [subscription]="subscription"
       [lastRate]="lastRate()"
-      (saved)="paid()"
+      (saved)="paid($event)"
       (cancelled)="paying.set(null)"
     />
+  }
+
+  @if (justPaid(); as payment) {
+    <app-receipt-prompt [payment]="payment" (closed)="justPaid.set(null)" />
   }
 
   <h2>{{ t.titles.payments }}</h2>
@@ -147,6 +151,7 @@
                 {{ payment.paid_amount | money: payment.paid_currency }} {{ conversion(payment) }}
               </td>
               <td class="row-actions">
+                <app-receipt-link [payment]="payment" [label]="t.receipt.short" />
                 <button
                   type="button"
                   class="danger"

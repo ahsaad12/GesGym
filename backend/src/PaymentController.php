@@ -106,7 +106,8 @@ final class PaymentController
             throw $e;
         }
 
-        return Response::ok(['id' => $id]);
+        // Returned in full, so the client can offer a receipt.
+        return Response::ok(['id' => $id, 'payment' => self::find($db, 'p.id = ?', [$id])[0]]);
     }
 
     public function delete(Request $request, int $id): Response
@@ -120,8 +121,11 @@ final class PaymentController
     public static function find(PDO $db, string $where, array $params): array
     {
         $query = $db->prepare(
-            "SELECT p.id, p.amount, s.currency, p.paid_amount, p.paid_currency, p.exchange_rate, p.method, p.paid_on, m.id AS member_id, m.name AS member_name,
-                    pl.name AS plan_name, u.name AS recorded_by
+            "SELECT p.id, p.amount, s.currency, p.paid_amount, p.paid_currency, p.exchange_rate, p.method, p.paid_on,
+                    m.id AS member_id, m.name AS member_name, m.phone AS member_phone,
+                    pl.name AS plan_name, s.starts_on, s.ends_on,
+                    s.price - (SELECT SUM(other.amount) FROM payments other
+                               WHERE other.subscription_id = s.id) AS subscription_due, u.name AS recorded_by
              FROM payments p
              JOIN subscriptions s ON s.id = p.subscription_id
              JOIN members m ON m.id = s.member_id
@@ -131,6 +135,6 @@ final class PaymentController
         );
         $query->execute($params);
 
-        return array_map(static fn (array $row) => Money::castRow($row, 'amount', 'paid_amount'), $query->fetchAll());
+        return array_map(static fn (array $row) => Money::castRow($row, 'amount', 'paid_amount', 'subscription_due'), $query->fetchAll());
     }
 }

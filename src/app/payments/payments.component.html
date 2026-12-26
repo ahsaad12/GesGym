@@ -3,14 +3,17 @@
 <div class="toolbar">
   <h1>{{ t.titles.payments }}</h1>
   @if (!adding()) {
-    <button type="button" (click)="adding.set(true)">{{ t.addPayment }}</button>
+    <button type="button" (click)="adding.set(true); justPaid.set(null)">{{ t.addPayment }}</button>
   }
 </div>
 
 @if (adding()) {
   <section class="panel">
-    <app-add-payment (saved)="paymentAdded()" (cancelled)="adding.set(false)" />
+    <app-add-payment (saved)="paymentAdded($event)" (cancelled)="adding.set(false)" />
   </section>
+}
+@if (justPaid(); as payment) {
+  <app-receipt-prompt [payment]="payment" (closed)="justPaid.set(null)" />
 }
 
 <div class="inline">
@@ -40,6 +43,7 @@
             <th>{{ t.method }}</th>
             <th>{{ t.recordedBy }}</th>
             <th class="number">{{ t.amount }}</th>
+            <th><span class="hidden">{{ t.actions }}</span></th>
           </tr>
         </thead>
         <tbody>
@@ -55,6 +59,9 @@
               <td>{{ t.methods[payment.method] }}</td>
               <td><bdi>{{ payment.recorded_by }}</bdi></td>
               <td class="number">{{ payment.paid_amount | money: payment.paid_currency }}</td>
+              <td class="row-actions">
+                <app-receipt-link [payment]="payment" [label]="t.receipt.short" />
+              </td>
             </tr>
           }
         </tbody>
@@ -62,6 +69,7 @@
           <tr>
             <th colspan="5">{{ t.total }}</th>
             <td class="number">{{ result.totals | balance }}</td>
+            <td></td>
           </tr>
         </tfoot>
       </table>

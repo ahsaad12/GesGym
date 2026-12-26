@@ -61,6 +61,8 @@ testApi(static function (): void {
     // Payments
     $pay = fn (int $subscription, mixed $amount, string $on = '2023-02-01', string $currency = 'USD', ?int $rate = null) => call('POST', "/api/subscriptions/$subscription/payments", ['amount' => $amount, 'currency' => $currency, 'exchange_rate' => $rate, 'method' => 'cash', 'paid_on' => $on]);
     check('partial payment is accepted', ($first = $pay($jan, 10.05))['status'] === 200);
+    $receipt = $first['body']['payment'];
+    check('payment comes back with its receipt details', $receipt['id'] === $first['body']['id'] && $receipt['member_phone'] === '0999' && $receipt['starts_on'] === '2023-01-31' && $receipt['subscription_due'] === 20.05);
     check('overpaying is refused', $pay($jan, 20.06)['status'] === 422);
     check('exact remainder is accepted', $pay($jan, 20.05, '2023-02-28')['status'] === 200);
     check('zero is refused', $pay($mid, 0)['status'] === 422);
