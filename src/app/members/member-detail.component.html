@@ -67,7 +67,20 @@
                 {{ i18n.day(subscription.starts_on) }} –
                 {{ i18n.day(subscription.ends_on) }}
               </td>
-              <td>{{ t.statuses[subscription.status] }}</td>
+              <td>
+                <span class="status" [class]="subscription.status">
+                  {{ t.statuses[subscription.status] }}
+                </span>
+                @if (subscription.status === 'active') {
+                  @let left = timeLeft(subscription);
+                  <div class="time-left">
+                    <span class="fuel">
+                      <span [style.--left]="left.percent"></span>
+                    </span>
+                    {{ t.timeLeft(left.days) }}
+                  </div>
+                }
+              </td>
               <td class="number">{{ subscription.price | money: subscription.currency }}</td>
               <td class="number">{{ due(subscription) | money: subscription.currency }}</td>
               <td class="row-actions">

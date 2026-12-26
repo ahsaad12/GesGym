@@ -6,14 +6,17 @@ import { I18nService } from '../core/i18n/i18n.service';
 import { DurationUnit, Plan } from '../core/models/plan';
 import { Currency, MoneyPipe } from '../core/money';
 import { PlanService } from '../core/services/plan.service';
+import { CheerKey, CheerService } from '../shared/cheer.service';
+import { EmptyStateComponent } from '../shared/empty-state.component';
 
 @Component({
   selector: 'app-plans',
-  imports: [MoneyPipe, ReactiveFormsModule],
+  imports: [EmptyStateComponent, MoneyPipe, ReactiveFormsModule],
   templateUrl: './plans.component.html',
 })
 export class PlansComponent {
   readonly i18n = inject(I18nService);
+  private readonly cheer = inject(CheerService);
   private readonly service = inject(PlanService);
   private readonly fb = inject(NonNullableFormBuilder);
 
@@ -47,7 +50,7 @@ export class PlansComponent {
   }
 
   save(): void {
-    this.run(this.service.save(this.form.getRawValue(), this.editing()?.id));
+    this.run(this.service.save(this.form.getRawValue(), this.editing()?.id), 'plan');
   }
 
   delete(plan: Plan): void {
@@ -56,12 +59,13 @@ export class PlansComponent {
     }
   }
 
-  private run(change: Observable<unknown>): void {
+  private run(change: Observable<unknown>, cheer?: CheerKey): void {
     this.busy.set(true);
     this.error.set('');
     change.subscribe({
       next: () => {
         this.busy.set(false);
+        if (cheer) this.cheer.show(cheer);
         this.cancel();
         this.load();
       },

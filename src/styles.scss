@@ -1,3 +1,27 @@
+@import '@fontsource/lalezar/index.css';
+@import '@fontsource-variable/readex-pro/index.css';
+
+:root {
+  --ink: #14213d;
+  --chalk: #f3f8f9;
+  --aqua: #19c8d8;
+  --lime: #c4ee3b;
+  --mango: #ffb020;
+  --punch: #ff4d5e;
+  --punch-dark: #c2183a;
+
+  /* The sports drink gradient. Always carries ink text. */
+  --drink: linear-gradient(100deg, var(--aqua), var(--lime) 60%, var(--mango));
+
+  /* Both families have Latin and Arabic letters. */
+  --display: 'Lalezar', sans-serif;
+  --text: 'Readex Pro Variable', system-ui, sans-serif;
+}
+
+[dir='rtl'] {
+  --drink: linear-gradient(-100deg, var(--aqua), var(--lime) 60%, var(--mango));
+}
+
 *,
 *::before,
 *::after {
@@ -6,9 +30,11 @@
 
 body {
   margin: 0;
-  font-family: system-ui, sans-serif;
-  color: #1c2430;
-  background: #fff;
+  font-family: var(--text);
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--chalk);
+  accent-color: var(--ink);
 }
 
 input,
@@ -17,35 +43,35 @@ textarea,
 button,
 .button {
   font: inherit;
-  padding: 0.6rem 0.75rem;
-  border-radius: 6px;
+  padding: 0.55rem 0.9rem;
+  border-radius: 0.75rem;
 }
 
 input,
 select,
 textarea {
+  color: inherit;
   background: #fff;
-  border: 1px solid #7b8592;
+  border: 2px solid #8794a6;
 }
 
 button,
 .button {
-  border: 1px solid transparent;
+  border: 2px solid var(--ink);
   color: #fff;
-  background: #1f5fbf;
+  background: var(--ink);
   cursor: pointer;
   text-decoration: none;
 
   &.secondary {
-    color: #1c2430;
+    color: var(--ink);
     background: #fff;
-    border-color: #7b8592;
   }
 
   &.danger {
-    color: #b3261e;
+    color: var(--punch-dark);
     background: #fff;
-    border-color: #b3261e;
+    border-color: currentcolor;
   }
 
   &:disabled {
@@ -54,22 +80,53 @@ button,
   }
 }
 
+/* Buttons squash under a finger, as if they were heavy. */
+@media (prefers-reduced-motion: no-preference) {
+  button,
+  .button {
+    transition: transform 0.25s cubic-bezier(0.3, 2.2, 0.5, 1);
+
+    &:active:not(:disabled) {
+      transform: scale(1.05, 0.86);
+      transition-duration: 0.05s;
+    }
+  }
+}
+
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
 .error {
   margin: 0.35rem 0 0;
-  color: #b3261e;
+  color: var(--punch-dark);
 }
 
 a {
-  color: #1f5fbf;
+  color: #00626e;
+}
+
+h1,
+h2 {
+  font-family: var(--display);
+  font-weight: 400;
+  line-height: 1.2;
 }
 
 h1 {
-  font-size: 1.6rem;
+  margin: 1.25rem 0;
+  font-size: 2.6rem;
 }
 
 h2 {
-  margin-top: 2rem;
-  font-size: 1.15rem;
+  margin: 2.25rem 0 0.75rem;
+  font-size: 1.6rem;
+}
+
+input:not([type='checkbox']),
+select {
+  height: 2.75rem;
 }
 
 [type='search'] {
@@ -136,6 +193,8 @@ h2 {
   position: relative; /* keeps .hidden headings inside the scroll box */
   margin-top: 1rem;
   overflow-x: auto;
+  background: #fff;
+  border-radius: 1rem;
 }
 
 table {
@@ -148,7 +207,61 @@ td {
   padding: 0.6rem 0.75rem;
   text-align: start;
   white-space: nowrap;
-  border-bottom: 1px solid #d5d9de;
+}
+
+th {
+  font-weight: 600;
+}
+
+td {
+  border-top: 1px solid #dde6ea;
+}
+
+tbody tr:hover {
+  background: #e9fafb;
+}
+
+.status {
+  padding: 0.15rem 0.6rem;
+  border-radius: 99px;
+  background: #e3e8ee;
+
+  &.active {
+    background: var(--lime);
+  }
+
+  &.upcoming {
+    background: #b5eef3;
+  }
+}
+
+.time-left {
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+}
+
+/* Time left on a subscription. The whole gradient belongs to a full bar, so an
+   almost empty one only shows its red end. */
+.fuel {
+  display: block;
+  width: 7rem;
+  height: 0.7rem;
+  overflow: hidden;
+  border-radius: 99px;
+  background: #dde6ea;
+
+  span {
+    display: block;
+    width: calc(var(--left) * 1%);
+    height: 100%;
+    background: linear-gradient(to right, var(--punch), var(--mango), var(--lime), var(--aqua)) left /
+      7rem 100%;
+  }
+
+  [dir='rtl'] & span {
+    background: linear-gradient(to left, var(--punch), var(--mango), var(--lime), var(--aqua)) right /
+      7rem 100%;
+  }
 }
 
 .number {

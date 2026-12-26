@@ -13,3 +13,8 @@ export function dayAfter(isoDate: string): string {
   const [year, month, day] = isoDate.split('-').map(Number);
   return toIsoDate(new Date(year, month - 1, day + 1));
 }
+
+/** Whole days from one day to another. UTC avoids the 23 and 25 hour days of clock changes. */
+export function daysBetween(from: string, to: string): number {
+  return (Date.parse(to) - Date.parse(from)) / 86_400_000;
+}

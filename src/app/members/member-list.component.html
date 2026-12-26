@@ -72,6 +72,10 @@
       </div>
     }
   } @else {
-    <p>{{ search() ? t.noMatches : t.noMembers }}</p>
+    @if (search()) {
+      <p>{{ t.noMatches }}</p>
+    } @else {
+      <app-empty-state [title]="t.noMembers" [hint]="t.napping" />
+    }
   }
 }

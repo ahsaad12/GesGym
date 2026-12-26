@@ -4,11 +4,12 @@ import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/rou
 import { I18nService } from '../core/i18n/i18n.service';
 import { LanguageToggleComponent } from '../core/i18n/language-toggle.component';
 import { AuthService } from '../core/services/auth.service';
+import { CheerComponent } from '../shared/cheer.component';
 
 /** Header and menu around every signed-in page. */
 @Component({
   selector: 'app-layout',
-  imports: [LanguageToggleComponent, RouterLink, RouterLinkActive, RouterOutlet],
+  imports: [CheerComponent, LanguageToggleComponent, RouterLink, RouterLinkActive, RouterOutlet],
   templateUrl: './layout.component.html',
   styleUrl: './layout.component.scss',
 })

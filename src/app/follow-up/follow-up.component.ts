@@ -6,11 +6,12 @@ import { I18nService } from '../core/i18n/i18n.service';
 import { FollowUp } from '../core/models/follow-up';
 import { BalancePipe } from '../core/money';
 import { FollowUpService } from '../core/services/follow-up.service';
+import { EmptyStateComponent } from '../shared/empty-state.component';
 
 /** Members to contact: memberships to renew and debts to collect. */
 @Component({
   selector: 'app-follow-up',
-  imports: [BalancePipe, RouterLink],
+  imports: [BalancePipe, EmptyStateComponent, RouterLink],
   templateUrl: './follow-up.component.html',
 })
 export class FollowUpComponent {

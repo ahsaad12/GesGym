@@ -1,12 +1,19 @@
 @let t = i18n.texts();
 
+<section class="stage">
+  <h1>{{ t.loginTitle }}</h1>
+  <app-kilo [mood]="mood()" [plates]="plates()" />
+</section>
+
 <main>
   <div class="toolbar">
-    <h1>GesGym</h1>
+    <span class="brand">GesGym</span>
     <app-language-toggle />
   </div>
 
-  <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+  <form class="stacked" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+    <p>{{ t.loginHint }}</p>
+
     <label for="email">{{ t.email }}</label>
     <input dir="ltr" id="email" type="email" formControlName="email" autocomplete="username" />
     @if (form.controls.email.touched && form.controls.email.invalid) {

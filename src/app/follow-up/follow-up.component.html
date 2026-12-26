@@ -80,6 +80,6 @@
       </table>
     </div>
   } @else {
-    <p>{{ t.noneUnpaid }}</p>
+    <app-empty-state mood="proud" [title]="t.noneUnpaid" [hint]="t.noneUnpaidHint" />
   }
 }

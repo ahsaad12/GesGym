@@ -1,0 +1,198 @@
+:host {
+  display: block;
+}
+
+svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+path {
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.bell,
+.shoe,
+.headband,
+.plate rect,
+.moustache,
+.teeth,
+.tongue {
+  stroke: var(--ink);
+  stroke-width: 3;
+}
+
+.bell {
+  fill: var(--punch);
+}
+
+.handle {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 17;
+}
+
+.shine,
+.line,
+.leg,
+.arm,
+.bar {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 4;
+}
+
+.shine {
+  stroke: #ffc2c8;
+  stroke-width: 6;
+}
+
+.leg,
+.arm {
+  stroke: var(--punch-dark);
+  stroke-width: 13;
+}
+
+.bar {
+  stroke: #6b7a90;
+  stroke-width: 6;
+}
+
+.headband {
+  fill: var(--lime);
+}
+
+.eye,
+.shoe,
+.teeth {
+  fill: #fff;
+}
+
+.pupil,
+.moustache,
+.mouth {
+  fill: var(--ink);
+}
+
+.tongue {
+  fill: #ffc2c8;
+}
+
+.sweat path {
+  fill: #fff;
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+
+.snore text {
+  font: 26px var(--display);
+  fill: var(--ink);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .body {
+    transform-origin: 160px 280px;
+    animation: breathe 2.6s ease-in-out infinite;
+  }
+
+  .lifting .body {
+    animation: strain 0.16s linear infinite;
+  }
+
+  .eyes {
+    transform-origin: 160px 186px;
+    animation: blink 4.2s infinite;
+  }
+
+  /* A new plate is slammed onto the bar. */
+  .plate {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: slam 0.35s cubic-bezier(0.3, 1.8, 0.5, 1);
+  }
+
+  .heavy.ready .barbell {
+    animation: strain 0.2s linear infinite;
+  }
+
+  .sweat path {
+    animation: drip 1.1s ease-in infinite;
+  }
+
+  .sweat path + path {
+    animation-delay: 0.5s;
+  }
+
+  .snore text {
+    animation: snore 3s ease-in-out infinite;
+  }
+
+  .snore text:nth-child(2) {
+    animation-delay: 0.4s;
+  }
+
+  .snore text:nth-child(3) {
+    animation-delay: 0.8s;
+  }
+}
+
+@keyframes breathe {
+  50% {
+    transform: scale(1.02, 0.97);
+  }
+}
+
+@keyframes strain {
+  25% {
+    transform: translateX(-1.5px);
+  }
+
+  75% {
+    transform: translateX(1.5px);
+  }
+}
+
+@keyframes blink {
+  0%,
+  94%,
+  100% {
+    transform: none;
+  }
+
+  97% {
+    transform: scaleY(0.1);
+  }
+}
+
+@keyframes slam {
+  from {
+    transform: scaleX(1.5);
+    opacity: 0;
+  }
+}
+
+@keyframes drip {
+  from {
+    transform: none;
+    opacity: 1;
+  }
+
+  to {
+    transform: translateY(34px);
+    opacity: 0;
+  }
+}
+
+@keyframes snore {
+  0%,
+  100% {
+    opacity: 0;
+  }
+
+  50% {
+    opacity: 1;
+    transform: translateY(-8px);
+  }
+}

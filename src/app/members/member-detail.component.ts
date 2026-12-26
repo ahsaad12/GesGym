@@ -4,7 +4,7 @@ import { Router, RouterLink } from '@angular/router';
 import { Observable } from 'rxjs';
 
 import { I18nService } from '../core/i18n/i18n.service';
-import { dayAfter, today } from '../core/dates';
+import { dayAfter, daysBetween, today } from '../core/dates';
 import { Member, Subscription } from '../core/models/member';
 import { Payment, PaymentMethod } from '../core/models/payment';
 import { Plan } from '../core/models/plan';
@@ -12,6 +12,7 @@ import { Balance, BalancePipe, Currency, MoneyPipe, coverAmount, formatMoney } f
 import { MemberService } from '../core/services/member.service';
 import { PaymentService } from '../core/services/payment.service';
 import { PlanService } from '../core/services/plan.service';
+import { CheerService } from '../shared/cheer.service';
 
 @Component({
   selector: 'app-member-detail',
@@ -20,6 +21,7 @@ import { PlanService } from '../core/services/plan.service';
 })
 export class MemberDetailComponent implements OnInit {
   readonly i18n = inject(I18nService);
+  private readonly cheer = inject(CheerService);
   private readonly members = inject(MemberService);
   private readonly plans = inject(PlanService);
   private readonly payments = inject(PaymentService);
@@ -65,9 +67,18 @@ export class MemberDetailComponent implements OnInit {
     return Math.round((subscription.price - subscription.paid) * 100) / 100;
   }
 
+  /** Days left including today, and the share of the subscription they make up. */
+  timeLeft({ starts_on, ends_on }: Subscription): { days: number; percent: number } {
+    const days = daysBetween(today(), ends_on) + 1;
+    return { days, percent: (days / (daysBetween(starts_on, ends_on) + 1)) * 100 };
+  }
+
   subscribe(): void {
     const { plan_id, starts_on } = this.subscriptionForm.getRawValue();
-    this.run(this.members.subscribe(this.id(), plan_id, starts_on));
+    this.run(this.members.subscribe(this.id(), plan_id, starts_on), () => {
+      this.cheer.show('subscription');
+      this.load();
+    });
   }
 
   openPayment(subscription: Subscription): void {
@@ -120,6 +131,10 @@ export class MemberDetailComponent implements OnInit {
         amount: values.amount,
         exchange_rate: this.needsRate(subscription) ? values.exchange_rate : null,
       }),
+      () => {
+        this.cheer.show('payment');
+        this.load();
+      },
     );
   }
 

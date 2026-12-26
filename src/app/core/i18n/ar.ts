@@ -32,8 +32,10 @@ export const ar: Texts = {
   email: 'البريد الإلكتروني',
   password: 'كلمة المرور',
   signIn: 'تسجيل الدخول',
-  signingIn: 'جارٍ تسجيل الدخول…',
+  signingIn: 'جارٍ رفع الوزن…',
   signOut: 'تسجيل الخروج',
+  loginTitle: 'جاهز للتمرين؟',
+  loginHint: 'سجّل الدخول لفتح النادي. كل بضعة أحرف تزيد الوزن على كيلو.',
   enterEmail: 'أدخل بريدًا إلكترونيًا صحيحًا.',
   enterPassword: 'أدخل كلمة المرور.',
 
@@ -50,6 +52,7 @@ export const ar: Texts = {
   searchHint: 'ابحث بالاسم أو الهاتف أو البريد',
   noMatches: 'لا يوجد أعضاء يطابقون بحثك.',
   noMembers: 'لا يوجد أعضاء بعد.',
+  napping: 'كيلو نائم. أضف أول عضو لإيقاظه.',
   membership: 'العضوية',
   noMembership: 'لا يوجد',
   membershipUntil: (active, day) => `${active ? 'فعّالة' : 'غير فعّالة'}، آخر يوم ${day}`,
@@ -67,6 +70,7 @@ export const ar: Texts = {
   dates: 'التواريخ',
   status: 'الحالة',
   statuses: { upcoming: 'قادم', active: 'فعّال', expired: 'منتهٍ' },
+  timeLeft: (days) => `المتبقي: ${ar.duration(days, 'day')}`,
   totalOwed: 'إجمالي المستحق:',
 
   plan: 'الباقة',
@@ -74,6 +78,7 @@ export const ar: Texts = {
   editPlan: 'تعديل الباقة',
   addPlan: 'إضافة باقة',
   noPlans: 'لا توجد باقات بعد.',
+  noPlansHint: 'لا شيء يبيعه كيلو، فنام. أضف باقة من الأعلى.',
   planChangeNote: 'السعر الجديد أو المدة الجديدة يطبَّقان على الاشتراكات المقبلة فقط.',
   price: 'السعر',
   currency: 'العملة',
@@ -92,6 +97,7 @@ export const ar: Texts = {
   savePayment: 'حفظ الدفعة',
   noPayments: 'لا توجد دفعات بعد.',
   noPaymentsInPeriod: 'لا توجد دفعات في هذه الفترة.',
+  tryOtherDates: 'ملّ كيلو من الانتظار. جرّب تواريخ أخرى.',
   amount: 'المبلغ',
   exchangeRate: 'سعر الدولار بالليرة',
   convertedAt: (value, rate) => `(${value} بسعر صرف ${rate})`,
@@ -111,7 +117,15 @@ export const ar: Texts = {
   lastDay: 'آخر يوم',
   unpaidBalances: 'المبالغ غير المدفوعة',
   noneUnpaid: 'لا توجد مبالغ مستحقة.',
+  noneUnpaidHint: 'هذا رقم قياسي!',
   unpaidSince: 'غير مدفوع منذ',
+
+  cheers: {
+    member: 'تم حفظ العضو. عضلات جديدة وصلت!',
+    plan: 'تم حفظ الباقة. شغل ثقيل!',
+    subscription: 'أُضيف الاشتراك. ممنوع الهروب من تمرين الأرجل!',
+    payment: 'تم حفظ الدفعة. محفظتك تكبر كالعضلات!',
+  },
 
   confirmDelete: (what) => `هل تريد حذف ${what}؟`,
 

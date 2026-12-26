@@ -5,7 +5,8 @@ import { Router, RouterLink } from '@angular/router';
 import { I18nService } from '../core/i18n/i18n.service';
 import { MemberService } from '../core/services/member.service';
 
-/** Adds a member, or edits one when the route has an id. */
+/** Adds a member, or edits one when the route has an id. */import { CheerService } from '../shared/cheer.service';
+
 @Component({
   selector: 'app-member-form',
   imports: [ReactiveFormsModule, RouterLink],
@@ -13,6 +14,7 @@ import { MemberService } from '../core/services/member.service';
 })
 export class MemberFormComponent implements OnInit {
   readonly i18n = inject(I18nService);
+  private readonly cheer = inject(CheerService);
   private readonly members = inject(MemberService);
   private readonly router = inject(Router);
 
@@ -61,7 +63,10 @@ export class MemberFormComponent implements OnInit {
     this.saving.set(true);
     this.error.set('');
     this.members.save(this.form.getRawValue(), this.id()).subscribe({
-      next: ({ id }) => this.router.navigate(['/members', id]),
+      next: ({ id }) => {
+        this.cheer.show('member');
+        this.router.navigate(['/members', id]);
+      },
       error: (error: unknown) => {
         this.saving.set(false);
         this.error.set(this.i18n.error(error));

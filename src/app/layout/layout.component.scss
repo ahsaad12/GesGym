@@ -3,30 +3,60 @@ header {
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem 1rem;
-  padding: 0.75rem 1rem;
-  border-bottom: 1px solid #d5d9de;
+  padding: 0.75rem clamp(1rem, 4vw, 2.5rem);
+  background: var(--drink);
+
+  strong {
+    padding-top: 0.2em; /* Lalezar sits high on its line */
+    font: 1.7rem/1.2 var(--display);
+  }
 }
 
 nav {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 1rem;
+  gap: 0.25rem;
   margin-inline-end: auto;
 
   a {
-    padding: 0.4rem 0;
+    padding: 0.4rem 0.8rem;
+    border-radius: 99px;
     color: inherit;
     text-decoration: none;
+
+    &:hover {
+      background: rgb(255 255 255 / 45%);
+    }
   }
 
-  .current {
-    font-weight: 600;
-    box-shadow: 0 2px #1f5fbf;
+  .current,
+  .current:hover {
+    color: #fff;
+    background: var(--ink);
   }
 }
 
 main {
-  max-width: 64rem;
+  max-width: 68rem;
   margin: 0 auto;
-  padding: 1rem;
+  padding: 1rem clamp(1rem, 4vw, 2.5rem) 9rem;
+}
+
+/* Phones: brand and buttons on the first row, the menu on the second. */
+@media (max-width: 40rem) {
+  header {
+    strong {
+      margin-inline-end: auto;
+    }
+
+    bdi {
+      display: none;
+    }
+  }
+
+  nav {
+    order: 1;
+    width: 100%;
+    margin-inline: -0.5rem;
+  }
 }

@@ -1,0 +1,84 @@
+<svg viewBox="0 0 320 290" [class]="mood()" [class.heavy]="plates() > 4">
+  <g class="body">
+    <path class="leg" d="M138 236 V268 M182 236 V268" />
+    <path class="shoe" d="M120 280 q0 -16 18 -16 h10 v16z M200 280 q0 -16 -18 -16 h-10 v16z" />
+    <path class="handle" d="M126 146 C108 84 212 84 194 146" />
+    <circle class="bell" cx="160" cy="186" r="58" />
+    <path class="shine" d="M118 170 a46 46 0 0 1 16 -22" />
+    <path class="headband" d="M107 163 Q160 142 213 163 L216 175 Q160 154 104 175z" />
+
+    @switch (mood()) {
+      @case ('lifting') {
+        <path class="line" d="M132 180 l12 6 -12 6 M188 180 l-12 6 12 6" />
+        <path class="teeth" d="M146 215 h28 v9 h-28z M155 215 v9 M165 215 v9" />
+      }
+      @case ('dropped') {
+        <path class="line" d="M132 180 l12 12 M144 180 l-12 12 M176 180 l12 12 M188 180 l-12 12" />
+        <path class="tongue" d="M152 218 h16 v6 a8 8 0 0 1 -16 0z" />
+      }
+      @case ('asleep') {
+        <path class="line" d="M131 186 q7 6 14 0 M175 186 q7 6 14 0" />
+        <ellipse class="mouth" cx="160" cy="221" rx="5" ry="4" />
+      }
+      @case ('proud') {
+        <path class="line" d="M130 189 q8 -10 16 0 M174 189 q8 -10 16 0" />
+        <path class="mouth" d="M144 214 h32 a16 14 0 0 1 -32 0z" />
+      }
+      @default {
+        <g class="eyes">
+          <circle class="eye" cx="138" cy="186" r="9" />
+          <circle class="eye" cx="182" cy="186" r="9" />
+          <circle class="pupil" cx="140" cy="188" r="4.5" />
+          <circle class="pupil" cx="180" cy="188" r="4.5" />
+        </g>
+        <path class="line" d="M127 174 l18 4 M193 174 l-18 4" />
+        <path class="line" d="M150 219 q10 5 20 0" />
+      }
+    }
+    <path
+      class="moustache"
+      d="M160 204 C150 196 138 200 134 209 C130 215 122 212 123 206 C116 220 140 222 160 210
+         C180 222 204 220 197 206 C198 212 190 215 186 209 C182 200 170 196 160 204z"
+    />
+  </g>
+
+  @if (mood() === 'asleep') {
+    <g class="snore">
+      <text x="222" y="140">Z</text>
+      <text x="242" y="112">Z</text>
+      <text x="266" y="80">Z</text>
+    </g>
+  }
+  @if (mood() === 'lifting' || (mood() === 'ready' && plates() > 3)) {
+    <g class="sweat">
+      <path d="M96 150 q-9 12 0 16 q9 -4 0 -16z" />
+      <path d="M226 144 q-9 12 0 16 q9 -4 0 -16z" />
+    </g>
+  }
+
+  <g class="barbell">
+    <path class="bar" [attr.d]="bar()" />
+    @for (plate of loaded(); track $index) {
+      <g class="plate">
+        <rect
+          [attr.x]="155.5 - plate.offset"
+          [attr.y]="plate.y - plate.radius"
+          width="9"
+          [attr.height]="plate.radius * 2"
+          rx="3"
+          [attr.fill]="plate.color"
+        />
+        <rect
+          [attr.x]="155.5 + plate.offset"
+          [attr.y]="plate.y - plate.radius"
+          width="9"
+          [attr.height]="plate.radius * 2"
+          rx="3"
+          [attr.fill]="plate.color"
+        />
+      </g>
+    }
+  </g>
+  <path class="arm" [attr.d]="leftArm()" />
+  <path class="arm" [attr.d]="rightArm()" />
+</svg>

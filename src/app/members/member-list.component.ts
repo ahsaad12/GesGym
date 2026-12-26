@@ -7,10 +7,11 @@ import { I18nService } from '../core/i18n/i18n.service';
 import { MemberPage } from '../core/models/member';
 import { BalancePipe } from '../core/money';
 import { MemberService } from '../core/services/member.service';
+import { EmptyStateComponent } from '../shared/empty-state.component';
 
 @Component({
   selector: 'app-member-list',
-  imports: [BalancePipe, RouterLink],
+  imports: [BalancePipe, EmptyStateComponent, RouterLink],
   templateUrl: './member-list.component.html',
 })
 export class MemberListComponent {

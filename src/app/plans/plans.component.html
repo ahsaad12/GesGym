@@ -81,6 +81,6 @@
       </table>
     </div>
   } @else {
-    <p>{{ t.noPlans }}</p>
+    <app-empty-state [title]="t.noPlans" [hint]="t.noPlansHint" />
   }
 }

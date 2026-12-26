@@ -1,18 +1,92 @@
+:host {
+  display: grid;
+  grid-template-columns: minmax(20rem, 28rem) 1fr;
+  min-height: 100dvh;
+}
+
 main {
-  max-width: 22rem;
-  margin: 15vh auto 0;
-  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  padding: 1.5rem clamp(1.25rem, 4vw, 3rem);
+  background: #fff;
+}
+
+.brand {
+  margin-inline-end: auto;
+  padding-top: 0.2em; /* Lalezar sits high on its line */
+  font: 1.6rem/1.2 var(--display);
 }
 
 form {
-  display: flex;
-  flex-direction: column;
+  margin-block: auto;
 }
 
-label {
-  margin: 1rem 0 0.25rem;
+button[type='submit'] {
+  margin-top: 1.75rem;
 }
 
-button {
-  margin-top: 1.5rem;
+/* The gym: a wall of sports drink and a rubber floor for Kilo to stand on. */
+.stage {
+  --floor: 18%;
+
+  order: 1;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  justify-items: center;
+  overflow: hidden;
+  background:
+    linear-gradient(var(--ink), var(--ink)) bottom / 100% var(--floor) no-repeat,
+    linear-gradient(120deg, var(--aqua), var(--lime), var(--mango), var(--lime), var(--aqua)) 0 0 /
+      300% 100%;
+
+  h1 {
+    margin: clamp(1rem, 7vh, 5rem) 1rem 0;
+    font-size: clamp(2.6rem, 7.5vw, 7rem);
+    line-height: 1;
+    text-align: center;
+  }
+
+  app-kilo {
+    align-self: end;
+    width: min(88%, 44rem, 78vh);
+    margin-bottom: 7%;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .stage {
+    animation: pour 16s linear infinite;
+  }
+}
+
+@keyframes pour {
+  to {
+    background-position:
+      bottom,
+      -300% 0;
+  }
+}
+
+@media (max-width: 48rem) {
+  :host {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+  }
+
+  .stage {
+    order: 0;
+
+    h1 {
+      margin-top: 1rem;
+    }
+
+    app-kilo {
+      width: 15rem;
+      margin-bottom: 0.9rem;
+    }
+  }
+
+  form {
+    margin-block: 1rem;
+  }
 }

@@ -7,11 +7,12 @@ import { today } from '../core/dates';
 import { PaymentList } from '../core/models/payment';
 import { BalancePipe, MoneyPipe } from '../core/money';
 import { PaymentService } from '../core/services/payment.service';
+import { EmptyStateComponent } from '../shared/empty-state.component';
 
 /** Payments of a period, by default this month so far. */
 @Component({
   selector: 'app-payments',
-  imports: [BalancePipe, MoneyPipe, RouterLink],
+  imports: [BalancePipe, EmptyStateComponent, MoneyPipe, RouterLink],
   templateUrl: './payments.component.html',
 })
 export class PaymentsComponent {

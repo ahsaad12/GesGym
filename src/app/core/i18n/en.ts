@@ -23,8 +23,10 @@ export const en = {
   email: 'Email',
   password: 'Password',
   signIn: 'Sign in',
-  signingIn: 'Signing in…',
+  signingIn: 'Lifting…',
   signOut: 'Sign out',
+  loginTitle: 'Ready to lift?',
+  loginHint: 'Sign in to open the gym. Every few letters add a plate to Kilo’s bar.',
   enterEmail: 'Enter a valid email address.',
   enterPassword: 'Enter your password.',
 
@@ -41,6 +43,7 @@ export const en = {
   searchHint: 'Search by name, phone or email',
   noMatches: 'No members match your search.',
   noMembers: 'No members yet.',
+  napping: 'Kilo is napping. Add your first member to wake Kilo up.',
   membership: 'Membership',
   noMembership: 'None',
   membershipUntil: (active: boolean, day: string) =>
@@ -59,6 +62,7 @@ export const en = {
   dates: 'Dates',
   status: 'Status',
   statuses: { upcoming: 'Upcoming', active: 'Active', expired: 'Expired' },
+  timeLeft: (days: number) => `${days} ${days === 1 ? 'day' : 'days'} left`,
   totalOwed: 'Total owed:',
 
   plan: 'Plan',
@@ -66,6 +70,7 @@ export const en = {
   editPlan: 'Edit plan',
   addPlan: 'Add plan',
   noPlans: 'No plans yet.',
+  noPlansHint: 'Kilo has nothing to sell, and fell asleep. Add a plan above.',
   planChangeNote: 'A new price or duration applies to future subscriptions only.',
   price: 'Price',
   currency: 'Currency',
@@ -80,6 +85,7 @@ export const en = {
   savePayment: 'Save payment',
   noPayments: 'No payments yet.',
   noPaymentsInPeriod: 'No payments in this period.',
+  tryOtherDates: 'Kilo got bored waiting. Try other dates.',
   amount: 'Amount',
   exchangeRate: 'LBP per 1 USD',
   convertedAt: (value: string, rate: string) => `(${value} at ${rate})`,
@@ -99,7 +105,16 @@ export const en = {
   lastDay: 'Last day',
   unpaidBalances: 'Unpaid balances',
   noneUnpaid: 'Nobody owes money.',
+  noneUnpaidHint: 'That is a personal record.',
   unpaidSince: 'Unpaid since',
+
+  /** Shown after a change was saved. */
+  cheers: {
+    member: 'Member saved. Fresh muscle!',
+    plan: 'Plan saved. Heavy stuff.',
+    subscription: 'Subscription added. No skipping leg day.',
+    payment: 'Payment saved. Your wallet is bulking.',
+  },
 
   confirmDelete: (what: string) => `Delete ${what}?`,
 

@@ -47,6 +47,7 @@ run at the same time.
 ```
 src/app/core/        services, guards and models shared by all pages
 src/app/core/i18n/   English and Arabic texts (en.ts, ar.ts), dates and API errors
+src/app/shared/      Kilo the mascot, empty states and success messages
 src/app/auth/        login page
 src/app/layout/      header and menu around the signed-in pages
 src/app/members/     member list, form and details (subscriptions, payments)

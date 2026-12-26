@@ -56,6 +56,6 @@
       </table>
     </div>
   } @else {
-    <p>{{ t.noPaymentsInPeriod }}</p>
+    <app-empty-state [title]="t.noPaymentsInPeriod" [hint]="t.tryOtherDates" />
   }
 }
