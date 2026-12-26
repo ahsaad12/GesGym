@@ -1,0 +1,101 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\MemberListRequest;
+use App\Http\Requests\MemberRequest;
+use App\Http\Resources\MemberDetailResource;
+use App\Http\Resources\MemberResource;
+use App\Http\Resources\PaymentResource;
+use App\Models\Member;
+use App\Models\Payment;
+use App\Support\Csv;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Gate;
+use Symfony\Component\HttpFoundation\StreamedResponse;
+
+class MemberController extends Controller
+{
+    public function index(MemberListRequest $request): AnonymousResourceCollection
+    {
+        Gate::authorize('viewAny', Member::class);
+
+        return MemberResource::collection($this->members($request)->paginate($request->perPage()));
+    }
+
+    /** All members that match the search and filter, on all pages. */
+    public function export(MemberListRequest $request): StreamedResponse
+    {
+        Gate::authorize('viewAny', Member::class);
+
+        return Csv::download('members', [
+            __('csv.name'), __('csv.phone'), __('csv.email'), __('csv.membership'), __('csv.last_day'),
+        ], $this->members($request), fn (Member $member) => [
+            $member->name,
+            $member->phone,
+            $member->email,
+            __("csv.memberships.{$member->membershipStatus()}"),
+            $member->ends_on,
+        ]);
+    }
+
+    public function store(MemberRequest $request): MemberDetailResource
+    {
+        Gate::authorize('create', Member::class);
+
+        return new MemberDetailResource(Member::create($request->validated()));
+    }
+
+    /** One member with their subscriptions and payments, newest first. */
+    public function show(Member $member): MemberDetailResource
+    {
+        Gate::authorize('view', $member);
+
+        $member->load(['subscriptions' => fn ($query) => $query
+            ->with('plan')->withSum('payments', 'amount')->latest('starts_on')->latest('id')]);
+        $payments = Payment::detailed()
+            ->where('subscriptions.member_id', $member->id)
+            ->latest('payments.paid_on')->latest('payments.id')
+            ->get();
+
+        return (new MemberDetailResource($member))->additional([
+            'payments' => PaymentResource::collection($payments),
+            // Suggested when the next payment needs a rate.
+            'last_exchange_rate' => Payment::whereNotNull('exchange_rate')->latest('id')->value('exchange_rate'),
+        ]);
+    }
+
+    public function update(MemberRequest $request, Member $member): MemberDetailResource
+    {
+        Gate::authorize('update', $member);
+        $member->update($request->validated());
+
+        return new MemberDetailResource($member);
+    }
+
+    public function destroy(Member $member): Response
+    {
+        Gate::authorize('delete', $member);
+        $member->delete();
+
+        return response()->noContent();
+    }
+
+    /** @return Builder<Member> */
+    private function members(MemberListRequest $request): Builder
+    {
+        $query = Member::withMembership()
+            ->search($request->search())
+            ->membership($request->validated('membership'));
+
+        if ([$column, $direction] = $request->sort()) {
+            // Members without an email or a subscription come last in both directions.
+            $query->orderByRaw("$column IS NULL")->orderBy($column, $direction);
+        }
+
+        return $query->orderBy('name')->orderBy('id');
+    }
+}

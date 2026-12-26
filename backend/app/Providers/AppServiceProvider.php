@@ -1,0 +1,20 @@
+<?php
+
+namespace App\Providers;
+
+use App\Models\User;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\ServiceProvider;
+
+class AppServiceProvider extends ServiceProvider
+{
+    public function boot(): void
+    {
+        // Finds queries inside loops and misspelled attributes while developing.
+        Model::shouldBeStrict(! $this->app->isProduction());
+
+        // The dashboard, the daily report and the follow-up lists have no model of their own.
+        Gate::define('view-reports', fn (User $user) => $user->isAdmin());
+    }
+}
