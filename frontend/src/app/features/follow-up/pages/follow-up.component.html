@@ -26,6 +26,10 @@
   <p id="renew-note">{{ t.renewNote }}</p>
 }
 
+@if (hasReminders()) {
+  <app-logo-hint />
+}
+
 @for (list of endingLists(); track list.id) {
   <h2>{{ list.title }} ({{ list.members.length }})</h2>
   @if (list.members.length) {

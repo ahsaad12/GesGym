@@ -186,6 +186,9 @@ export const en = {
   noWhatsApp: (name: string) =>
     `Payment saved. ${isolate(name)} has no valid phone number, so the receipt cannot be sent on WhatsApp.`,
   sendOnWhatsApp: 'Send on WhatsApp',
+  pasteLogo:
+    'Opening WhatsApp from here also copies your logo. Paste it there (Ctrl+V) to send it with the message.',
+  logoNotCopied: 'The logo could not be copied.',
   close: 'Close',
   /** The message that is sent to the member. */
   receipt: {

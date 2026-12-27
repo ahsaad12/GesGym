@@ -1,11 +1,12 @@
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, DOCUMENT, computed, inject, input, signal } from '@angular/core';
 
 import { I18nService } from '@core/i18n/i18n.service';
-import { whatsAppNumber, whatsAppUrl } from '@shared/whatsapp/whatsapp';
+import { LogoCopyService } from './logo-copy.service';
+import { whatsAppNumber, whatsAppUrl } from './whatsapp';
 
 /**
  * Opens WhatsApp with a message ready to send. Without a usable number it shows
- * the content placed inside it instead.
+ * the content placed inside it instead. The logo of the gym is copied first, to paste it there.
  */
 @Component({
   selector: 'app-whatsapp-link',
@@ -16,9 +17,13 @@ import { whatsAppNumber, whatsAppUrl } from '@shared/whatsapp/whatsapp';
         target="_blank"
         rel="noopener noreferrer"
         [href]="url"
-        [title]="i18n.texts().sendOnWhatsApp"
+        [title]="logo.available() ? i18n.texts().pasteLogo : i18n.texts().sendOnWhatsApp"
+        (click)="open($event, url)"
         >{{ label() }}</a
       >
+      @if (notCopied()) {
+        <small class="error" role="alert">{{ i18n.texts().logoNotCopied }}</small>
+      }
     } @else {
       <ng-content />
     }
@@ -26,6 +31,8 @@ import { whatsAppNumber, whatsAppUrl } from '@shared/whatsapp/whatsapp';
 })
 export class WhatsAppLinkComponent {
   readonly i18n = inject(I18nService);
+  readonly logo = inject(LogoCopyService);
+  private readonly window = inject(DOCUMENT).defaultView;
 
   readonly phone = input.required<string>();
   readonly text = input.required<string>();
@@ -35,4 +42,13 @@ export class WhatsAppLinkComponent {
     const number = whatsAppNumber(this.phone());
     return number && whatsAppUrl(number, this.text());
   });
+  readonly notCopied = signal(false);
+
+  /** WhatsApp opens after copying, because browsers copy only from the tab in front. */
+  async open(event: MouseEvent, url: string): Promise<void> {
+    if (!this.logo.available() || event.ctrlKey || event.shiftKey || event.metaKey) return;
+    event.preventDefault();
+    this.notCopied.set(!(await this.logo.copy()));
+    this.window?.open(url, '_blank', 'noopener,noreferrer');
+  }
 }

@@ -11,6 +11,7 @@ import { AddPaymentComponent } from '@shared/payments/add-payment.component';
 import { PAYMENT_METHODS, Payment, PaymentMethod } from '@shared/payments/payment.types';
 import { ReceiptLinkComponent } from '@shared/payments/receipt-link.component';
 import { ReceiptPromptComponent } from '@shared/payments/receipt-prompt.component';
+import { LogoHintComponent } from '@shared/whatsapp/logo-hint.component';
 import { Currency } from '@shared/utils/money';
 import { PaymentsStore } from '../payments.store';
 
@@ -20,7 +21,7 @@ const toOption = ({ id, name }: { id: number; name: string }) => ({ value: Strin
 /** Payments of a period, by default this month so far. */
 @Component({
   selector: 'app-payments',
-  imports: [AddPaymentComponent, DataTableComponent, EmptyStateComponent, ReceiptPromptComponent],
+  imports: [AddPaymentComponent, DataTableComponent, EmptyStateComponent, LogoHintComponent, ReceiptPromptComponent],
   providers: [PaymentsStore],
   templateUrl: './payments.component.html',
 })

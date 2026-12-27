@@ -194,6 +194,9 @@ export const ar: Texts = {
   noWhatsApp: (name) =>
     `تم حفظ الدفعة. لا يوجد رقم هاتف صحيح لـ ${isolate(name)}، لذلك لا يمكن إرسال الإيصال عبر واتساب.`,
   sendOnWhatsApp: 'إرسال عبر واتساب',
+  pasteLogo:
+    'عند فتح واتساب من هنا يُنسخ شعارك أيضًا. ألصقه هناك (Ctrl+V) لإرساله مع الرسالة.',
+  logoNotCopied: 'تعذّر نسخ الشعار.',
   close: 'إغلاق',
   receipt: {
     short: 'إيصال',

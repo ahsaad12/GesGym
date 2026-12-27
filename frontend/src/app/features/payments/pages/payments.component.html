@@ -30,6 +30,9 @@
 @if (store.isEmpty()) {
   <app-empty-state [title]="t.noPaymentsInPeriod" [hint]="t.tryOtherDates" />
 } @else {
+  @if (!justPaid()) {
+    <app-logo-hint />
+  }
   <app-data-table
     [label]="t.titles.payments"
     [columns]="columns()"

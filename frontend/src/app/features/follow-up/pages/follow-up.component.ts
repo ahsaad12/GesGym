@@ -12,6 +12,7 @@ import { EmptyStateComponent } from '@shared/kilo/empty-state.component';
 import { AddPaymentComponent } from '@shared/payments/add-payment.component';
 import { Payment } from '@shared/payments/payment.types';
 import { ReceiptPromptComponent } from '@shared/payments/receipt-prompt.component';
+import { LogoHintComponent } from '@shared/whatsapp/logo-hint.component';
 import { FollowUpStore } from '../follow-up.store';
 import { EndingMembership, UnpaidMember } from '../follow-up.types';
 import { EndingActionsComponent } from './ending-actions.component';
@@ -24,7 +25,13 @@ const balance = new BalancePipe();
 /** Members to contact: memberships to renew and debts to collect. */
 @Component({
   selector: 'app-follow-up',
-  imports: [AddPaymentComponent, DataTableComponent, EmptyStateComponent, ReceiptPromptComponent],
+  imports: [
+    AddPaymentComponent,
+    DataTableComponent,
+    EmptyStateComponent,
+    LogoHintComponent,
+    ReceiptPromptComponent,
+  ],
   providers: [FollowUpStore],
   templateUrl: './follow-up.component.html',
   styles: `
@@ -71,6 +78,7 @@ export class FollowUpComponent {
     ];
   });
   readonly hasEnding = computed(() => this.endingLists().some(({ members }) => members.length));
+  readonly hasReminders = computed(() => this.hasEnding() || !!this.store.result()?.unpaid.length);
   readonly unpaidColumns = computed(() => {
     const t = this.i18n.texts();
     return unpaidColumn.columns([
