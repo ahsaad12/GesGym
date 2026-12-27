@@ -24,6 +24,7 @@ export class PaymentsStore {
   private readonly page = loader(
     () => ({ from: this.from(), to: this.to(), ...this.table.params() }),
     (params) => this.api.list(params),
+    { refreshOnReturn: true },
   );
 
   readonly payments = computed(() => this.page.data()?.data);

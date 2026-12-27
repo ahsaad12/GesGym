@@ -8,7 +8,9 @@ import { ReportsApi } from './reports.api';
 export class DailyReportStore {
   private readonly api = inject(ReportsApi);
   private readonly day = signal<string | undefined>(undefined);
-  private readonly answer = loader(this.day, (day) => this.api.daily(day));
+  private readonly answer = loader(this.day, (day) => this.api.daily(day), {
+    refreshOnReturn: true,
+  });
 
   readonly error = this.answer.error;
   readonly isLoading = this.answer.isLoading;

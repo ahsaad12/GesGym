@@ -14,7 +14,9 @@ export class SubscriptionsStore {
 
   readonly table = new TableState();
   readonly groups = new ServerGroups(this.table, this.api);
-  private readonly page = loader(this.table.params, (params) => this.api.list(params));
+  private readonly page = loader(this.table.params, (params) => this.api.list(params), {
+    refreshOnReturn: true,
+  });
 
   readonly subscriptions = computed(() => this.page.data()?.data);
   readonly total = computed(() => this.page.data()?.meta.total ?? 0);

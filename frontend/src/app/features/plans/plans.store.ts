@@ -15,6 +15,7 @@ export class PlansStore {
   private readonly list = loader(
     () => true,
     () => this.api.list(),
+    { refreshOnReturn: true },
   );
 
   readonly plans = this.list.data;

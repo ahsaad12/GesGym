@@ -10,6 +10,7 @@ export class DashboardStore {
   private readonly answer = loader(
     () => true,
     () => this.api.get(),
+    { refreshOnReturn: true },
   );
 
   readonly data = this.answer.data;

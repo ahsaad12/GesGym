@@ -1,7 +1,8 @@
 import { DestroyRef, computed, effect, inject, signal, untracked } from '@angular/core';
-import { Observable, Subscription } from 'rxjs';
+import { Observable, Subscription, forkJoin } from 'rxjs';
 
 import { Data, Page, Params } from '../api/api.types';
+import { onReturn } from '../api/on-return';
 import { Balance } from '../utils/money';
 import { TableState } from './table-state';
 
@@ -75,6 +76,7 @@ export class ServerGroups<T> {
       this.version();
       untracked(() => this.start(grouping));
     });
+    onReturn(() => this.refresh());
     inject(DestroyRef).onDestroy(() => this.requests.unsubscribe());
   }
 
@@ -109,41 +111,79 @@ export class ServerGroups<T> {
     if (grouping.length) this.load([]);
   }
 
-  private load(path: Path, before: T[] = []): void {
-    const column = this.grouping[path.length] as string | undefined;
+  /** Loads what is on screen again. It stays there until the answers arrive. */
+  private refresh(): void {
+    if (!this.grouping.length) return;
+    // Closed groups load again when they are opened.
+    const shown = [...this.contents()].filter(([id]) => id === ROOT || this.opened().has(id));
+    this.contents.set(new Map(shown));
+    for (const [id, { records, loading }] of shown) {
+      if (loading) continue;
+      const path: Path = JSON.parse(id);
+      const column = this.grouping[path.length] as string | undefined;
+      const failed = (error: unknown) => this.update(path, { error });
+      if (column !== undefined) {
+        this.loadGroups(path, column, failed);
+        continue;
+      }
+      const pages = Math.max(1, Math.ceil(records.length / RECORDS_AT_ONCE));
+      const answers = Array.from({ length: pages }, (_, index) => this.list(path, index + 1));
+      this.requests.add(
+        forkJoin(answers).subscribe({
+          next: (all) =>
+            this.update(path, {
+              records: all.flatMap(({ data }) => data),
+              total: all[0].meta.total,
+              error: null,
+            }),
+          error: failed,
+        }),
+      );
+    }
+  }
+
+  /** The search, filters and order, and the groups around the content of `path`. */
+  private paramsOf(path: Path): Params {
     const params: Params = { ...this.criteria() };
     path.forEach((value, depth) => (params[`within[${this.grouping[depth]}]`] = value ?? ''));
+    return params;
+  }
+
+  private list(path: Path, page: number): Observable<Page<T>> {
+    return this.source.list({ ...this.paramsOf(path), page, per_page: RECORDS_AT_ONCE });
+  }
+
+  private loadGroups(path: Path, column: string, failed: (error: unknown) => void): void {
+    this.requests.add(
+      this.source.groups({ ...this.paramsOf(path), group_by: column }).subscribe({
+        next: ({ data }) => {
+          this.update(path, { column, groups: data, loading: false, error: null });
+          for (const { value } of data) {
+            const inside = [...path, value];
+            const id = idOf(inside);
+            if (this.opened().has(id) && !this.contents().has(id)) this.load(inside);
+          }
+        },
+        error: failed,
+      }),
+    );
+  }
+
+  private load(path: Path, before: T[] = []): void {
+    const column = this.grouping[path.length] as string | undefined;
     const failed = (error: unknown) => this.update(path, { loading: false, error });
 
     this.update(path, { loading: true, error: null });
+    if (column !== undefined) {
+      this.loadGroups(path, column, failed);
+      return;
+    }
     this.requests.add(
-      column === undefined
-        ? this.source
-            .list({
-              ...params,
-              page: Math.floor(before.length / RECORDS_AT_ONCE) + 1,
-              per_page: RECORDS_AT_ONCE,
-            })
-            .subscribe({
-              next: ({ data, meta }) =>
-                this.update(path, {
-                  records: [...before, ...data],
-                  total: meta.total,
-                  loading: false,
-                }),
-              error: failed,
-            })
-        : this.source.groups({ ...params, group_by: column }).subscribe({
-            next: ({ data }) => {
-              this.update(path, { column, groups: data, loading: false });
-              for (const { value } of data) {
-                const inside = [...path, value];
-                const id = idOf(inside);
-                if (this.opened().has(id) && !this.contents().has(id)) this.load(inside);
-              }
-            },
-            error: failed,
-          }),
+      this.list(path, Math.floor(before.length / RECORDS_AT_ONCE) + 1).subscribe({
+        next: ({ data, meta }) =>
+          this.update(path, { records: [...before, ...data], total: meta.total, loading: false }),
+        error: failed,
+      }),
     );
   }
 
