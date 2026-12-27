@@ -11,6 +11,7 @@ export class MembershipStore {
   private readonly answer = loader(
     () => true,
     () => this.api.get(),
+    { refreshOnReturn: true },
   );
 
   readonly membership = this.answer.data;

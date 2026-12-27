@@ -48,3 +48,30 @@ test('coming back keeps what was typed in the plan form', async ({ page }) => {
   await Promise.all([page.waitForResponse(/\/api\/plans/), comeBack(page)]);
   await expect(page.getByLabel('Name')).toHaveValue('Half a name');
 });
+
+test.describe('a client', () => {
+  test.use({ storageState: sessionOf('client') });
+
+  test('sees a payment that the gym just recorded', async ({ page, api }) => {
+    interface Debt {
+      id: number;
+      currency: string;
+      price: number;
+      paid: number;
+    }
+    const [answer] = await Promise.all([
+      page.waitForResponse(/\/api\/membership$/),
+      page.goto('/membership'),
+    ]);
+    const { data } = (await answer.json()) as { data: { subscriptions: Debt[] } };
+    const debt = data.subscriptions.find((s) => s.currency === 'USD' && s.price - s.paid > 1.5)!;
+    await expect(page.locator('#owed')).toContainText('You still owe:');
+    const before = await page.locator('#owed').innerText();
+
+    await api.pay(debt.id, 1.5);
+    await expect(page.locator('#owed')).toHaveText(before);
+    await comeBack(page);
+    await expect(page.locator('#owed')).not.toHaveText(before);
+    await expect(page.locator('#payments')).toContainText('1.50');
+  });
+});
