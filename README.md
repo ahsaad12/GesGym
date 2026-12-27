@@ -82,6 +82,21 @@ cd frontend; npm test                               # add: -- --watch=false --br
 cd backend;  C:\php85\php.exe artisan test          # needs an empty database named gesgym_test
 ```
 
+`npm run e2e` in `frontend` tests the whole app in Chrome, as an admin, a coach and a client would use
+it. MySQL must be running. The tests start their own servers (ports 4202 and 8091) and use their own
+database, `gesgym_e2e`, which they create and empty each time.
+
+```powershell
+npm run e2e                         # all tests
+npm run e2e -- money                # only e2e/money.spec.ts
+npm run e2e -- --ui                 # watch each step
+npx playwright show-report e2e/report
+```
+
+The tests are in `frontend/e2e`. `sign-in.setup.ts` signs in once per role, and `api` in `app.ts` prepares
+data. Tests run at the same time, so each uses names from `unique()`. Set `PHP` when PHP is not in
+`C:\php85` or on the PATH, and `DB_PORT` for another MySQL.
+
 ## Structure
 
 ```
