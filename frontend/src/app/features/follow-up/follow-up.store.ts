@@ -17,4 +17,8 @@ export class FollowUpStore {
   readonly isLoading = this.lists.isLoading;
   /** Nothing after a failure, because the lists may belong to other days. */
   readonly result = computed(() => (this.error() ? undefined : this.lists.data()));
+
+  reload(): void {
+    this.lists.reload();
+  }
 }

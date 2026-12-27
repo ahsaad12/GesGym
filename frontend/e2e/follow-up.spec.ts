@@ -89,3 +89,23 @@ test('a page left open in another tab shows a new payment', async ({ page, api, 
   await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
   await expect(line(page, 'unpaid', member)).toHaveCount(0);
 });
+
+test('takes a payment in the unpaid balances', async ({ page, api }) => {
+  const member = await api.member('Here');
+  await api.subscribe(member);
+  await page.goto('/follow-up');
+  for (const [amount, left] of [
+    ['10', '20.00'],
+    ['20', null],
+  ]) {
+    await find(page, 'unpaid', member);
+    await page.getByRole('button', { name: `Add payment, ${member.name}` }).click();
+    const amountBox = page.getByLabel('Amount', { exact: true });
+    await expect(amountBox).toBeInViewport();
+    await amountBox.fill(amount!);
+    await page.getByRole('button', { name: 'Save payment' }).click();
+    await expect(page.locator('#receipt')).toContainText(member.name);
+    if (left) await expect(line(page, 'unpaid', member)).toContainText(left);
+    else await expect(line(page, 'unpaid', member)).toHaveCount(0);
+  }
+});

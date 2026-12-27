@@ -204,6 +204,7 @@ export const ar: Texts = {
   },
   recordPayment: 'تسجيل دفعة',
   paymentFor: (plan) => `دفعة عن ${isolate(plan)}`,
+  paymentFrom: (member) => `دفعة من ${isolate(member)}`,
   savePayment: 'حفظ الدفعة',
   noPayments: 'لا توجد دفعات بعد.',
   noPaymentsInPeriod: 'لا توجد دفعات في هذه الفترة.',

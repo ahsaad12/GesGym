@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, ElementRef, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { flexRenderComponent } from '@tanstack/angular-table';
 
 import { BrandStore } from '@core/brand/brand.store';
@@ -9,10 +9,13 @@ import { amountColumn } from '@shared/data-table/amount-column';
 import { createDataTableColumnHelper } from '@shared/data-table/data-table-features';
 import { DataTableComponent } from '@shared/data-table/data-table.component';
 import { EmptyStateComponent } from '@shared/kilo/empty-state.component';
+import { AddPaymentComponent } from '@shared/payments/add-payment.component';
+import { Payment } from '@shared/payments/payment.types';
+import { ReceiptPromptComponent } from '@shared/payments/receipt-prompt.component';
 import { FollowUpStore } from '../follow-up.store';
 import { EndingMembership, UnpaidMember } from '../follow-up.types';
 import { EndingActionsComponent } from './ending-actions.component';
-import { ReminderLinkComponent } from './reminder-link.component';
+import { UnpaidActionsComponent } from './unpaid-actions.component';
 
 const endingColumn = createDataTableColumnHelper<EndingMembership>();
 const unpaidColumn = createDataTableColumnHelper<UnpaidMember>();
@@ -21,14 +24,27 @@ const balance = new BalancePipe();
 /** Members to contact: memberships to renew and debts to collect. */
 @Component({
   selector: 'app-follow-up',
-  imports: [DataTableComponent, EmptyStateComponent],
+  imports: [AddPaymentComponent, DataTableComponent, EmptyStateComponent, ReceiptPromptComponent],
   providers: [FollowUpStore],
   templateUrl: './follow-up.component.html',
+  styles: `
+    .panel,
+    app-receipt-prompt {
+      display: block;
+      margin-top: 1.5rem;
+    }
+  `,
 })
 export class FollowUpComponent {
   readonly i18n = inject(I18nService);
   readonly store = inject(FollowUpStore);
   private readonly gymName = inject(BrandStore).name;
+
+  /** Whose payment is being recorded. */
+  readonly paying = signal<UnpaidMember | null>(null);
+  /** The payment whose receipt is being offered. */
+  readonly justPaid = signal<Payment | null>(null);
+  private readonly panel = viewChild<ElementRef<HTMLElement>>('panel');
 
   readonly dayChoices = [7, 14, 30];
   readonly endingLists = computed(() => {
@@ -87,20 +103,43 @@ export class FollowUpComponent {
       unpaidColumn.display({
         id: 'actions',
         header: t.actions,
-        meta: { class: 'row-actions' },
+        meta: { class: 'row-actions several' },
         cell: ({ row: { original } }) =>
-          reminderLink(
-            original,
-            t.reminders.unpaid(
-              original.name,
-              balance.transform(original.balance),
-              this.gymName(),
-            ),
-          ),
+          flexRenderComponent(UnpaidActionsComponent, {
+            inputs: {
+              member: original,
+              reminder: t.reminders.unpaid(
+                original.name,
+                balance.transform(original.balance),
+                this.gymName(),
+              ),
+            },
+            outputs: { pay: () => this.pay(original) },
+          }),
       }),
     ]);
   });
   readonly memberId = (member: { id: number }) => String(member.id);
+
+  constructor() {
+    // The form is above the list and may be out of view.
+    effect(() => {
+      const panel = this.paying() && this.panel()?.nativeElement;
+      panel?.scrollIntoView({ block: 'center' });
+      panel?.focus({ preventScroll: true });
+    });
+  }
+
+  pay(member: UnpaidMember): void {
+    this.justPaid.set(null);
+    this.paying.set(member);
+  }
+
+  paid(payment: Payment): void {
+    this.paying.set(null);
+    this.justPaid.set(payment);
+    this.store.reload();
+  }
 
   private endingColumns(reminder: (name: string, day: string, gym: string) => string) {
     const t = this.i18n.texts();
@@ -129,11 +168,7 @@ export class FollowUpComponent {
           flexRenderComponent(EndingActionsComponent, {
             inputs: {
               member: original,
-              reminder: reminder(
-                original.name,
-                this.i18n.day(original.ends_on),
-                this.gymName(),
-              ),
+              reminder: reminder(original.name, this.i18n.day(original.ends_on), this.gymName()),
             },
           }),
       }),
@@ -147,8 +182,4 @@ function memberLink({ id, name }: { id: number; name: string }) {
 
 function phoneLink(phone: string) {
   return flexRenderComponent(PhoneLinkComponent, { inputs: { phone } });
-}
-
-function reminderLink({ id, phone }: { id: number; phone: string }, text: string) {
-  return flexRenderComponent(ReminderLinkComponent, { inputs: { id, phone, text } });
 }

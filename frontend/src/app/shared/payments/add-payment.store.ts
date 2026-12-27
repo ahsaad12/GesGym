@@ -1,18 +1,16 @@
 import { Injectable, computed, inject, linkedSignal, signal } from '@angular/core';
 
-import { loader } from '@shared/api/loader';
-import { amountDue } from '@shared/payments/payment.types';
-import { PaymentsApi } from './payments.api';
+import { loader } from '../api/loader';
+import { PaymentFormApi } from './payment-form.api';
+import { amountDue } from './payment.types';
 
 /** Who owes money, and the debts of the chosen member. */
 @Injectable()
 export class AddPaymentStore {
-  private readonly api = inject(PaymentsApi);
+  private readonly api = inject(PaymentFormApi);
   private readonly memberId = signal<number | undefined>(undefined);
-  private readonly list = loader(
-    () => true,
-    () => this.api.debtors(),
-  );
+  private readonly picksMember = signal<true | undefined>(undefined);
+  private readonly list = loader(this.picksMember, () => this.api.debtors());
   private readonly member = loader(this.memberId, (id) => this.api.debts(id));
   /** Nothing while another member is loading, so nobody pays for the member before. */
   private readonly debts = computed(() =>
@@ -20,7 +18,10 @@ export class AddPaymentStore {
   );
 
   readonly debtors = computed(() =>
-    this.list.data()?.slice().sort((a, b) => a.name.localeCompare(b.name)),
+    this.list
+      .data()
+      ?.slice()
+      .sort((a, b) => a.name.localeCompare(b.name)),
   );
   readonly error = computed(() => this.list.error() ?? this.member.error());
   readonly lastRate = computed(() => this.debts()?.last_exchange_rate ?? null);
@@ -28,7 +29,13 @@ export class AddPaymentStore {
   readonly unpaid = computed(() =>
     (this.debts()?.data.subscriptions ?? []).filter((s) => amountDue(s) > 0).reverse(),
   );
+  /** The member paid everything meanwhile. */
+  readonly owesNothing = computed(() => !!this.debts() && !this.unpaid().length);
   readonly subscription = linkedSignal(() => this.unpaid().at(0) ?? null);
+
+  loadDebtors(): void {
+    this.picksMember.set(true);
+  }
 
   chooseMember(id: number): void {
     this.memberId.set(id);

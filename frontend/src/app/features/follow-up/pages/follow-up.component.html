@@ -44,6 +44,15 @@
   }
 }
 
+@if (paying(); as member) {
+  <section #panel class="panel" tabindex="-1">
+    <app-add-payment [member]="member" (saved)="paid($event)" (cancelled)="paying.set(null)" />
+  </section>
+}
+@if (justPaid(); as payment) {
+  <app-receipt-prompt [payment]="payment" (closed)="justPaid.set(null)" />
+}
+
 @if (store.result(); as result) {
   <h2>{{ t.unpaidBalances }} ({{ result.unpaid.length }})</h2>
   @if (result.unpaid.length) {

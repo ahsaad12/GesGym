@@ -197,6 +197,7 @@ export const en = {
   },
   recordPayment: 'Record payment',
   paymentFor: (plan: string) => `Payment for ${isolate(plan)}`,
+  paymentFrom: (member: string) => `Payment from ${isolate(member)}`,
   savePayment: 'Save payment',
   noPayments: 'No payments yet.',
   noPaymentsInPeriod: 'No payments in this period.',

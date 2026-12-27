@@ -1,6 +1,6 @@
 @let t = i18n.texts();
 
-<h2>{{ t.addPayment }}</h2>
+<h2>{{ member() ? t.paymentFrom(member()!.name) : t.addPayment }}</h2>
 
 @if (store.error()) {
   <p class="error" role="alert">{{ i18n.error(store.error()) }}</p>
@@ -19,20 +19,7 @@
           }
         </select>
       </label>
-      @if (store.unpaid().length > 1) {
-        <label>
-          {{ t.subscription }}
-          <select #choice id="debt" (change)="store.chooseSubscription(+choice.value)">
-            @for (item of store.unpaid(); track item.id) {
-              <option [value]="item.id" [selected]="item.id === store.subscription()?.id">
-                {{ item.plan_name | isolate }}, {{ i18n.day(item.starts_on) }} ({{
-                  amountDue(item) | money: item.currency
-                }})
-              </option>
-            }
-          </select>
-        </label>
-      }
+      <ng-container [ngTemplateOutlet]="debt" />
       @if (!store.subscription()) {
         <button type="button" class="secondary" (click)="cancelled.emit()">{{ t.cancel }}</button>
       }
@@ -42,6 +29,35 @@
     <button type="button" class="secondary" (click)="cancelled.emit()">{{ t.cancel }}</button>
   }
 }
+
+@if (member()) {
+  <div class="inline">
+    <ng-container [ngTemplateOutlet]="debt" />
+    @if (!store.subscription()) {
+      <p role="status">
+        {{ store.owesNothing() ? t.nothingOwed : store.error() ? '' : t.table.loading }}
+      </p>
+      <button type="button" class="secondary" (click)="cancelled.emit()">{{ t.cancel }}</button>
+    }
+  </div>
+}
+
+<ng-template #debt>
+  @if (store.unpaid().length > 1) {
+    <label>
+      {{ t.subscription }}
+      <select #choice id="debt" (change)="store.chooseSubscription(+choice.value)">
+        @for (item of store.unpaid(); track item.id) {
+          <option [value]="item.id" [selected]="item.id === store.subscription()?.id">
+            {{ item.plan_name | isolate }}, {{ i18n.day(item.starts_on) }} ({{
+              amountDue(item) | money: item.currency
+            }})
+          </option>
+        }
+      </select>
+    </label>
+  }
+</ng-template>
 
 @if (store.subscription(); as subscription) {
   <app-payment-form

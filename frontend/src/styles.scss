@@ -590,6 +590,14 @@ tbody tr:hover {
 /* Buttons go on a second line instead of out of view. */
 .several {
   min-width: 11rem;
+
+  /* Where this table has room, both fit on one line. */
+  @media (min-width: 1280px) {
+    #unpaid &:is(td) {
+      min-width: 15rem;
+    }
+  }
+
   white-space: normal;
 
   button,

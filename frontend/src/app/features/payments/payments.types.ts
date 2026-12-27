@@ -1,5 +1,5 @@
 import { Page } from '@shared/api/api.types';
-import { Payment, Subscription } from '@shared/payments/payment.types';
+import { Payment } from '@shared/payments/payment.types';
 import { Balance } from '@shared/utils/money';
 
 interface Option {
@@ -12,16 +12,4 @@ export interface PaymentPage extends Page<Payment> {
   totals: Balance;
   /** What occurs in the period, for the filter menus. */
   filters: { plans: Option[]; recorders: Option[] };
-}
-
-/** Someone who owes money. */
-export interface Debtor {
-  id: number;
-  name: string;
-  balance: Balance;
-}
-
-export interface Debts {
-  data: { subscriptions: Subscription[] };
-  last_exchange_rate: number | null;
 }

@@ -53,6 +53,19 @@ export interface Subscription {
   class_days?: string[];
 }
 
+/** Someone who owes money. */
+export interface Debtor {
+  id: number;
+  name: string;
+  balance: Balance;
+}
+
+/** The subscriptions of one member, newest first. */
+export interface Debts {
+  data: { subscriptions: Subscription[] };
+  last_exchange_rate: number | null;
+}
+
 /** What is still owed for a subscription. */
 export function amountDue(subscription: Subscription): number {
   // Rounding removes floating point noise such as 20.049999999999997.

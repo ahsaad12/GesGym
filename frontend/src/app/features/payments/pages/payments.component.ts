@@ -7,12 +7,12 @@ import { createDataTableColumnHelper } from '@shared/data-table/data-table-featu
 import { DataTableComponent, ServerControl } from '@shared/data-table/data-table.component';
 import { EmptyStateComponent } from '@shared/kilo/empty-state.component';
 import { MemberLinkComponent } from '@shared/members/member-cells.component';
+import { AddPaymentComponent } from '@shared/payments/add-payment.component';
 import { PAYMENT_METHODS, Payment, PaymentMethod } from '@shared/payments/payment.types';
 import { ReceiptLinkComponent } from '@shared/payments/receipt-link.component';
 import { ReceiptPromptComponent } from '@shared/payments/receipt-prompt.component';
 import { Currency } from '@shared/utils/money';
 import { PaymentsStore } from '../payments.store';
-import { AddPaymentComponent } from './add-payment.component';
 
 const column = createDataTableColumnHelper<Payment>();
 const toOption = ({ id, name }: { id: number; name: string }) => ({ value: String(id), text: name });

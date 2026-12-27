@@ -63,4 +63,38 @@ describe('AddPaymentComponent', () => {
     http.expectOne('/api/subscriptions/3/payments').flush({ data: { id: 1 } });
     expect(saved).toBeTrue();
   });
+
+  it('hides the debt of one member while the next one loads', () => {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
+    const fixture = TestBed.createComponent(AddPaymentComponent);
+    const http = TestBed.inject(HttpTestingController);
+    const page: HTMLElement = fixture.nativeElement;
+    const open = (id: number, name: string) => {
+      fixture.componentRef.setInput('member', { id, name });
+      fixture.detectChanges();
+    };
+    const answer = (id: number, paid: number) => {
+      const debt = { id, plan_name: 'Monthly', price: 30, paid, currency: 'USD' };
+      http
+        .expectOne(`/api/members/${id}`)
+        .flush({ data: { subscriptions: [debt] }, last_exchange_rate: null });
+      fixture.detectChanges();
+    };
+
+    open(7, 'Sara');
+    answer(7, 10);
+    expect(page.querySelector<HTMLInputElement>('#amount')!.value).toBe('20');
+    open(8, 'Omar');
+    expect(page.querySelector('h2')?.textContent).toContain('Omar');
+    expect(page.querySelector('#payment')).toBeNull();
+    answer(8, 0);
+    expect(page.querySelector<HTMLInputElement>('#amount')!.value).toBe('30');
+
+    open(9, 'Rami');
+    answer(9, 30);
+    expect(page.querySelector('#payment')).toBeNull();
+    expect(page.querySelector('[role=status]')?.textContent).toContain('Everything is paid');
+  });
 });
