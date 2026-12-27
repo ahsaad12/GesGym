@@ -8,14 +8,18 @@ use App\Http\Controllers\Api\PackageController;
 use App\Http\Controllers\Api\PaymentController;
 use App\Http\Controllers\Api\PlanController;
 use App\Http\Controllers\Api\ReportController;
+use App\Http\Controllers\Api\SettingController;
 use App\Http\Controllers\Api\SubscriptionController;
 use App\Http\Controllers\Api\UserController;
 use App\Http\Middleware\EnsureAccountIsReady;
+use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/login', [AuthController::class, 'login']);
 Route::post('/logout', [AuthController::class, 'logout']);
+Route::get('/settings', [SettingController::class, 'show']);
+Route::get('/settings/logo', [SettingController::class, 'logo']);
 
 Route::middleware(['auth:sanctum', EnsureAccountIsReady::class])->group(function () {
     Route::get('/user', [AuthController::class, 'user']);
@@ -52,6 +56,8 @@ Route::middleware(['auth:sanctum', EnsureAccountIsReady::class])->group(function
         Route::get('/users/groups', [UserController::class, 'groups']);
         Route::apiResource('users', UserController::class);
     });
+    // POST, because PHP reads uploaded files only there.
+    Route::post('/settings', [SettingController::class, 'update'])->middleware('can:update,'.Setting::class);
     Route::get('/membership', MembershipController::class)->middleware('can:view-own-membership');
 
     Route::middleware('can:view-reports')->group(function () {

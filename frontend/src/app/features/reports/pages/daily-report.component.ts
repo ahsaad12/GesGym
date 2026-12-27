@@ -2,6 +2,7 @@ import { Component, computed, effect, inject, input } from '@angular/core';
 import { Router } from '@angular/router';
 import { flexRenderComponent } from '@tanstack/angular-table';
 
+import { BrandStore } from '@core/brand/brand.store';
 import { I18nService } from '@core/i18n/i18n.service';
 import { mixedAmountColumn } from '@shared/data-table/amount-column';
 import {
@@ -35,6 +36,7 @@ const memberColumn = createDataTableColumnHelper<NewMember>();
 export class DailyReportComponent {
   readonly i18n = inject(I18nService);
   readonly store = inject(DailyReportStore);
+  readonly gymName = inject(BrandStore).name;
   private readonly router = inject(Router);
 
   /** From the address, so a report can be bookmarked. Today when missing. */

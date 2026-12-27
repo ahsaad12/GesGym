@@ -13,20 +13,25 @@ return [
     'date_format' => 'أدخل تاريخًا صحيحًا في :attribute.',
     'accepted' => 'لا يمكنك إيقاف :attribute لحسابك.',
     'boolean' => 'قيمة :attribute غير صالحة.',
+    'dimensions' => 'يجب ألا يزيد عرض :attribute أو ارتفاعه عن :max_width بكسل.',
     'different' => 'اختر :attribute مختلفة.',
     'email' => 'أدخل بريدًا إلكترونيًا صحيحًا.',
     'in' => 'قيمة :attribute غير صالحة.',
+    'file' => 'قيمة :attribute غير صالحة.',
     'integer' => 'يجب أن تكون قيمة :attribute عددًا صحيحًا.',
     'max' => [
+        'file' => 'يجب ألا يزيد حجم :attribute عن :max كيلوبايت.',
         'numeric' => 'يجب ألا تزيد قيمة :attribute عن :max.',
         'string' => 'يجب ألا يزيد طول :attribute عن :max حرفًا.',
     ],
+    'mimes' => 'يجب أن يكون :attribute صورة من نوع: :values.',
     'min' => [
         'numeric' => 'يجب ألا تقل قيمة :attribute عن :min.',
         'string' => 'يجب ألا يقل طول :attribute عن :min أحرف.',
     ],
     'required' => 'حقل :attribute مطلوب.',
     'string' => 'قيمة :attribute غير صالحة.',
+    'uploaded' => 'تعذّر رفع :attribute. اختر ملفًا أصغر.',
     'unique' => 'قيمة :attribute مستخدمة من قبل.',
 
     'exists' => 'قيمة :attribute غير موجودة.',
@@ -40,6 +45,7 @@ return [
 
     'attributes' => [
         'name' => 'الاسم',
+        'logo' => 'الشعار',
         'role' => 'الدور',
         'member_id' => 'العضو',
         'is_active' => 'الدخول',

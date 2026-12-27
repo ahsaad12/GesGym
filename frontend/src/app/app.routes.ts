@@ -80,6 +80,12 @@ export const routes: Routes = [
         loadChildren: () => import('./features/users/users.routes').then((m) => m.usersRoutes),
       },
       {
+        path: 'settings',
+        canActivate: [roleGuard('admin')],
+        loadChildren: () =>
+          import('./features/settings/settings.routes').then((m) => m.settingsRoutes),
+      },
+      {
         path: 'membership',
         canActivate: [roleGuard('client')],
         loadChildren: () =>

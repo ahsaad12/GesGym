@@ -62,6 +62,12 @@ relative addresses.
   be blocked but not deleted.
 - Admins cannot block, demote or delete themselves, so one is always left.
 
+### Name and logo
+
+Admins choose the name and logo of the gym on the page **Name and logo**. They replace "GesGym" and the
+dumbbell in the whole app and in the WhatsApp messages. The logo is a PNG, JPG or WebP of up to 1 MB. It is
+kept in the database, so backups contain it.
+
 ### Private classes
 
 A plan with a number of private classes is a package. When it is added on a member's page, a coach is
@@ -105,10 +111,10 @@ there.
 
 ```
 frontend/src/app/
-  core/       auth, interceptors, i18n (en.ts, ar.ts) and layout
+  core/       auth, brand (name and logo), interceptors, i18n (en.ts, ar.ts) and layout
   shared/     what several features use: data-table, forms, payments, whatsapp, kilo, utils
   features/   account, dashboard, follow-up, members, membership (for clients), payments, plans,
-              private-classes, reports, subscriptions, users
+              private-classes, reports, settings, subscriptions, users
 backend/
   app/Http/Controllers/Api, Requests, Resources
   app/Models, Policies, Services
@@ -180,6 +186,8 @@ without the right role 403.
 | POST              | `/api/packages/{id}/classes`       | `held_on`                                                   |
 | DELETE            | `/api/private-classes/{id}`        |                                                             |
 | GET               | `/api/follow-up`                   | `days` (1 to 90)                                            |
+| GET, POST         | `/api/settings`                    | the name and logo, without a login; POST as a form with `name, logo?, remove_logo?` for admins |
+| GET               | `/api/settings/logo`               | the image                                                   |
 | GET               | `/api/dashboard`                   |                                                             |
 | GET               | `/api/reports/daily`               | `date`                                                      |
 

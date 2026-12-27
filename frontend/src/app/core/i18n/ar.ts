@@ -31,6 +31,7 @@ export const ar: Texts = {
     subscriptions: 'الاشتراكات',
     editSubscription: 'تعديل الاشتراك',
     myClients: 'المتدرّبون معي',
+    settings: 'الاسم والشعار',
   },
 
   save: 'حفظ',
@@ -61,6 +62,17 @@ export const ar: Texts = {
   passwordTooLong: 'كلمة المرور هذه طويلة جدًا.',
   passwordsDiffer: 'كلمتا المرور غير متطابقتين.',
   changePasswordHint: 'ستبقى مسجّل الدخول هنا. الأجهزة الأخرى ستحتاج إلى كلمة المرور الجديدة.',
+
+  settingsHint:
+    'يظهران في القائمة وصفحة الدخول وعلامة تبويب المتصفح. ويظهر الاسم أيضًا في الإيصالات والتذكيرات والتقرير اليومي.',
+  gymName: 'اسم النادي',
+  enterGymName: 'أدخل اسمًا لا يتجاوز 40 حرفًا.',
+  logo: 'الشعار',
+  chooseLogo: 'اختيار شعار',
+  removeLogo: 'إزالة الشعار',
+  logoHint: 'صورة PNG أو JPG أو WebP لا يزيد حجمها عن 1 ميغابايت. الصورة المربعة هي الأنسب.',
+  logoUnusable: 'اختر صورة PNG أو JPG أو WebP لا يزيد حجمها عن 1 ميغابايت.',
+  preview: 'هكذا سيظهر',
 
   chooseOwnPassword:
     'سجّلت الدخول بكلمة مرور من النادي. اختر كلمة مرور خاصة بك للمتابعة.',
@@ -185,7 +197,7 @@ export const ar: Texts = {
   close: 'إغلاق',
   receipt: {
     short: 'إيصال',
-    title: (id) => `GesGym - إيصال رقم ${id}`,
+    title: (id, gym) => `${gym} - إيصال رقم ${id}`,
     paid: 'المدفوع',
     remaining: (money) => `المتبقي من هذا الاشتراك: ${money}`,
     settled: 'تم الدفع بالكامل. شكرًا لك!',
@@ -272,12 +284,12 @@ export const ar: Texts = {
   fixPhone: 'تصحيح الرقم',
   // Worded to suit both men and women.
   reminders: {
-    ending: (name, day) =>
-      `مرحبًا ${isolate(name)}، آخر يوم في عضويتك في GesGym هو ${day}. يسعدنا تجديدها لمواصلة التمرين دون انقطاع. نراك في النادي!`,
-    ended: (name, day) =>
-      `مرحبًا ${isolate(name)}، انتهت عضويتك في GesGym بتاريخ ${day}. اشتقنا إليك! يمكنك تجديدها في أي وقت.`,
-    unpaid: (name, money) =>
-      `مرحبًا ${isolate(name)}، تذكير ودّي من GesGym: المبلغ المستحق عليك هو ${money}. يمكنك الدفع في زيارتك القادمة. إذا كان المبلغ مدفوعًا، فنرجو إبلاغنا بذلك.`,
+    ending: (name, day, gym) =>
+      `مرحبًا ${isolate(name)}، آخر يوم في عضويتك في ${isolate(gym)} هو ${day}. يسعدنا تجديدها لمواصلة التمرين دون انقطاع. نراك في النادي!`,
+    ended: (name, day, gym) =>
+      `مرحبًا ${isolate(name)}، انتهت عضويتك في ${isolate(gym)} بتاريخ ${day}. اشتقنا إليك! يمكنك تجديدها في أي وقت.`,
+    unpaid: (name, money, gym) =>
+      `مرحبًا ${isolate(name)}، تذكير ودّي من ${isolate(gym)}: المبلغ المستحق عليك هو ${money}. يمكنك الدفع في زيارتك القادمة. إذا كان المبلغ مدفوعًا، فنرجو إبلاغنا بذلك.`,
   },
 
   cheers: {
@@ -289,6 +301,7 @@ export const ar: Texts = {
     password: 'تم تغيير كلمة المرور. كيلو يحرس الباب!',
     class: 'تم تسجيل الحصة. قد ترتجف الأرجل غدًا!',
     user: 'تم حفظ المستخدم. الفريق يكبر!',
+    settings: 'تم الحفظ. مظهر رائع!',
   },
 
   confirmDelete: (what) => `هل تريد حذف ${isolate(what)}؟`,

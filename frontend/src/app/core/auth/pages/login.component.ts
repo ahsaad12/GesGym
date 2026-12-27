@@ -3,6 +3,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 
+import { BrandComponent } from '@core/brand/brand.component';
 import { I18nService } from '@core/i18n/i18n.service';
 import { LanguageToggleComponent } from '@core/i18n/language-toggle.component';
 import { AuthStore } from '@core/auth/auth.store';
@@ -12,7 +13,13 @@ import { KiloComponent, KiloMood } from '@shared/kilo/kilo.component';
 
 @Component({
   selector: 'app-login',
-  imports: [FieldErrorComponent, KiloComponent, LanguageToggleComponent, ReactiveFormsModule],
+  imports: [
+    BrandComponent,
+    FieldErrorComponent,
+    KiloComponent,
+    LanguageToggleComponent,
+    ReactiveFormsModule,
+  ],
   templateUrl: './login.component.html',
   styleUrl: './login.component.scss',
 })

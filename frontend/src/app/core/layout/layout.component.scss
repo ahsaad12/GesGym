@@ -1,21 +1,3 @@
-/* The name with a dumbbell on a plate of sports drink. */
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  font: 1.7rem/1 var(--display);
-
-  svg {
-    width: 2.25rem;
-    height: 2.25rem;
-    padding: 0.4rem;
-    border-radius: 0.7rem;
-    color: var(--ink);
-    background: var(--drink);
-    stroke-width: 2.5;
-  }
-}
-
 svg {
   flex: none;
   width: 1.4rem;
@@ -32,12 +14,14 @@ svg {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 1rem;
   padding: 0.75rem clamp(1rem, 4vw, 2.5rem);
   color: #fff;
   background: var(--ink);
 
   button {
     display: flex;
+    flex: none;
     align-items: center;
     gap: 0.5rem;
   }
@@ -47,7 +31,7 @@ svg {
   color: #dce5ee;
   background: var(--ink);
 
-  strong {
+  app-brand {
     color: #fff;
   }
 }
@@ -67,7 +51,7 @@ header.side,
   padding: 1.25rem 1rem;
   overflow: hidden;
 
-  > .brand {
+  > app-brand {
     padding-inline-start: 0.4rem;
   }
 }

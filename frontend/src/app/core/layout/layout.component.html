@@ -4,7 +4,7 @@
   <header class="side"><ng-container [ngTemplateOutlet]="menu" /></header>
 } @else {
   <header class="bar">
-    <ng-container [ngTemplateOutlet]="brand" />
+    <app-brand />
     <button type="button" class="secondary" aria-haspopup="dialog" (click)="drawer.showModal()">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
       {{ t.menu }}
@@ -23,15 +23,8 @@
   </dialog>
 }
 
-<ng-template #brand>
-  <strong class="brand">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.5v5M6.5 6v12M17.5 6v12M21 9.5v5M6.5 12h11" /></svg>
-    GesGym
-  </strong>
-</ng-template>
-
 <ng-template #menu let-drawer>
-  <ng-container [ngTemplateOutlet]="brand" />
+  <app-brand />
   <nav [attr.aria-label]="t.menu">
     @for (part of parts(); track $index) {
       <div

@@ -23,6 +23,7 @@ export const en = {
     subscriptions: 'Subscriptions',
     editSubscription: 'Edit subscription',
     myClients: 'My clients',
+    settings: 'Name and logo',
   },
 
   save: 'Save',
@@ -53,6 +54,17 @@ export const en = {
   passwordTooLong: 'This password is too long.',
   passwordsDiffer: 'The two passwords are not the same.',
   changePasswordHint: 'You stay signed in here. Other devices will need the new password.',
+
+  settingsHint:
+    'They appear in the menu, on the login page and the browser tab. The name is also in receipts, reminders and the daily report.',
+  gymName: 'Name of the gym',
+  enterGymName: 'Enter a name of up to 40 characters.',
+  logo: 'Logo',
+  chooseLogo: 'Choose a logo',
+  removeLogo: 'Remove logo',
+  logoHint: 'PNG, JPG or WebP, up to 1 MB. A square image looks best.',
+  logoUnusable: 'Choose a PNG, JPG or WebP image of up to 1 MB.',
+  preview: 'This is how it will look',
 
   chooseOwnPassword:
     'You signed in with a password from the gym. Choose your own to continue.',
@@ -178,7 +190,7 @@ export const en = {
   /** The message that is sent to the member. */
   receipt: {
     short: 'Receipt',
-    title: (id: number) => `GesGym receipt no. ${id}`,
+    title: (id: number, gym: string) => `${gym} receipt no. ${id}`,
     paid: 'Paid',
     remaining: (money: string) => `Still owed for this subscription: ${money}`,
     settled: 'Fully paid. Thank you!',
@@ -266,12 +278,12 @@ export const en = {
   fixPhone: 'Fix number',
   /** The messages that are sent to the member. */
   reminders: {
-    ending: (name: string, day: string) =>
-      `Hello ${isolate(name)}, the last day of your GesGym membership is ${day}. Renew it to keep training without a break. See you at the gym!`,
-    ended: (name: string, day: string) =>
-      `Hello ${isolate(name)}, your GesGym membership ended on ${day}. We miss you! You can renew it at any time.`,
-    unpaid: (name: string, money: string) =>
-      `Hello ${isolate(name)}, a friendly reminder from GesGym: your unpaid balance is ${money}. You can pay on your next visit. If you have already paid, please let us know.`,
+    ending: (name: string, day: string, gym: string) =>
+      `Hello ${isolate(name)}, the last day of your ${isolate(gym)} membership is ${day}. Renew it to keep training without a break. See you at the gym!`,
+    ended: (name: string, day: string, gym: string) =>
+      `Hello ${isolate(name)}, your ${isolate(gym)} membership ended on ${day}. We miss you! You can renew it at any time.`,
+    unpaid: (name: string, money: string, gym: string) =>
+      `Hello ${isolate(name)}, a friendly reminder from ${isolate(gym)}: your unpaid balance is ${money}. You can pay on your next visit. If you have already paid, please let us know.`,
   },
 
   /** Shown after a change was saved. */
@@ -284,6 +296,7 @@ export const en = {
     password: 'Password changed. Kilo is guarding the door.',
     class: 'Class recorded. Legs may shake tomorrow.',
     user: 'User saved. The team is growing.',
+    settings: 'Saved. Looking sharp!',
   },
 
   confirmDelete: (what: string) => `Delete ${isolate(what)}?`,

@@ -1,5 +1,6 @@
 import { Component, computed, inject, input } from '@angular/core';
 
+import { BrandStore } from '@core/brand/brand.store';
 import { isolate } from '@shared/utils/bidi';
 import { I18nService } from '@core/i18n/i18n.service';
 import { Payment } from '@shared/payments/payment.types';
@@ -16,6 +17,7 @@ import { WhatsAppLinkComponent } from '@shared/whatsapp/whatsapp-link.component'
 })
 export class ReceiptLinkComponent {
   private readonly i18n = inject(I18nService);
+  private readonly brand = inject(BrandStore);
 
   readonly payment = input.required<Payment>();
   readonly label = input.required<string>();
@@ -30,7 +32,7 @@ export class ReceiptLinkComponent {
         t.convertedAt(formatMoney(p.amount, p.currency), formatMoney(p.exchange_rate, 'LBP'))
       : '';
     return [
-      `*${t.receipt.title(p.id)}*`,
+      `*${t.receipt.title(p.id, this.brand.name())}*`,
       `${t.name}: ${isolate(p.member_name)}`,
       `${t.plan}: ${isolate(p.plan_name)}`,
       `${t.dates}: ${this.i18n.day(p.starts_on)} – ${this.i18n.day(p.ends_on)}`,

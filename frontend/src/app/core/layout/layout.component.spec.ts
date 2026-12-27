@@ -48,7 +48,7 @@ describe('LayoutComponent', () => {
       [undefined, 1],
       ['people', 4],
       ['money', 2],
-      ['settings', 3],
+      ['settings', 4],
     ]);
     expect(groups('coach')).toEqual([
       [undefined, 2],

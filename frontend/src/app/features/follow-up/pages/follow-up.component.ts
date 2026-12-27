@@ -1,6 +1,7 @@
 import { Component, computed, inject } from '@angular/core';
 import { flexRenderComponent } from '@tanstack/angular-table';
 
+import { BrandStore } from '@core/brand/brand.store';
 import { I18nService } from '@core/i18n/i18n.service';
 import { BalancePipe } from '@shared/utils/money';
 import { MemberLinkComponent, PhoneLinkComponent } from '@shared/members/member-cells.component';
@@ -27,6 +28,7 @@ const balance = new BalancePipe();
 export class FollowUpComponent {
   readonly i18n = inject(I18nService);
   readonly store = inject(FollowUpStore);
+  private readonly gymName = inject(BrandStore).name;
 
   readonly dayChoices = [7, 14, 30];
   readonly endingLists = computed(() => {
@@ -89,14 +91,18 @@ export class FollowUpComponent {
         cell: ({ row: { original } }) =>
           reminderLink(
             original,
-            t.reminders.unpaid(original.name, balance.transform(original.balance)),
+            t.reminders.unpaid(
+              original.name,
+              balance.transform(original.balance),
+              this.gymName(),
+            ),
           ),
       }),
     ]);
   });
   readonly memberId = (member: { id: number }) => String(member.id);
 
-  private endingColumns(reminder: (name: string, day: string) => string) {
+  private endingColumns(reminder: (name: string, day: string, gym: string) => string) {
     const t = this.i18n.texts();
     return endingColumn.columns([
       endingColumn.accessor('name', {
@@ -123,7 +129,11 @@ export class FollowUpComponent {
           flexRenderComponent(EndingActionsComponent, {
             inputs: {
               member: original,
-              reminder: reminder(original.name, this.i18n.day(original.ends_on)),
+              reminder: reminder(
+                original.name,
+                this.i18n.day(original.ends_on),
+                this.gymName(),
+              ),
             },
           }),
       }),

@@ -1,0 +1,51 @@
+@let t = i18n.texts();
+
+<h1>{{ t.titles.settings }}</h1>
+
+<form class="stacked" [formGroup]="form" (ngSubmit)="save()" novalidate>
+  <p>{{ t.settingsHint }}</p>
+
+  <label for="gym-name">{{ t.gymName }}</label>
+  <input
+    id="gym-name"
+    formControlName="name"
+    [attr.dir]="form.value.name ? 'auto' : null"
+    autocomplete="off"
+  />
+  <app-field-error [control]="form.controls.name" [message]="t.enterGymName" />
+
+  <span class="label" id="logo-label">{{ t.logo }}</span>
+  <div class="actions">
+    <input
+      #picker
+      id="logo"
+      class="hidden"
+      type="file"
+      aria-describedby="logo-hint"
+      [accept]="fileTypes"
+      (change)="choose(picker)"
+    />
+    <label for="logo" class="button secondary">{{ t.chooseLogo }}</label>
+    @if (shownLogo()) {
+      <button type="button" class="danger" (click)="removeLogo()">{{ t.removeLogo }}</button>
+    }
+  </div>
+  @if (refused()) {
+    <p class="error" role="alert">{{ t.logoUnusable }}</p>
+  } @else {
+    <app-field-error [control]="form.controls.logo" />
+  }
+  <p id="logo-hint">{{ t.logoHint }}</p>
+
+  <span class="label">{{ t.preview }}</span>
+  <div class="preview">
+    <app-brand [name]="shownName()" [logo]="shownLogo()" />
+  </div>
+
+  @if (store.error()) {
+    <p class="error" role="alert">{{ i18n.error(store.error()) }}</p>
+  }
+  <div class="actions">
+    <button type="submit" [disabled]="store.busy()">{{ t.save }}</button>
+  </div>
+</form>

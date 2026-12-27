@@ -1,0 +1,49 @@
+:host {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+/* Lalezar sits high on its line, which the padding makes up for. */
+strong {
+  display: -webkit-box;
+  overflow: hidden;
+  padding-top: 0.15em;
+  font: 1.7rem/1.1 var(--display);
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.long {
+  font-size: 1.2rem;
+}
+
+img,
+svg {
+  flex: none;
+  height: 2.25rem;
+  border-radius: 0.7rem;
+}
+
+/* On white, because many logos are dark or see-through. */
+img {
+  min-width: 2.25rem;
+  max-width: 5rem;
+  padding: 0.2rem;
+  background: #fff;
+  object-fit: contain;
+}
+
+/* The dumbbell of the app on a plate of sports drink. */
+svg {
+  width: 2.25rem;
+  padding: 0.4rem;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  background: var(--drink);
+}

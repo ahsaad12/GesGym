@@ -11,10 +11,8 @@ main {
   background: #fff;
 }
 
-.brand {
-  margin-inline-end: auto;
-  padding-top: 0.2em; /* Lalezar sits high on its line */
-  font: 1.6rem/1.2 var(--display);
+app-brand {
+  flex: 1;
 }
 
 form {

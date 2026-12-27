@@ -27,7 +27,7 @@
 }
 
 @if (store.report(); as report) {
-  <p class="print-only"><bdi>GesGym</bdi> – <bdi>{{ i18n.day(day()) }}</bdi></p>
+  <p class="print-only"><bdi>{{ gymName() }}</bdi> – <bdi>{{ i18n.day(day()) }}</bdi></p>
 
   @if (store.isEmpty()) {
     <app-empty-state [title]="t.nothingHappened" [hint]="t.restDay" />

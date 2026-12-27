@@ -4,6 +4,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { fromEvent, map } from 'rxjs';
 
+import { BrandComponent } from '@core/brand/brand.component';
 import { I18nService } from '@core/i18n/i18n.service';
 import { LanguageToggleComponent } from '@core/i18n/language-toggle.component';
 import { TitleKey } from '@core/i18n/translated-title.strategy';
@@ -94,6 +95,12 @@ const links: MenuLink[] = [
     icon: 'M14.5 10a5 5 0 1 0-4.6 4.6L12 17h2.5v2.5H17V22h5v-4zM8 8h.01',
   },
   {
+    path: '/settings',
+    title: 'settings',
+    group: 'settings',
+    icon: 'M3.5 12.5v-9h9l8 8-9 9zM8 8h.01',
+  },
+  {
     path: '/membership',
     title: 'membership',
     roles: ['client'],
@@ -112,6 +119,7 @@ const links: MenuLink[] = [
 @Component({
   selector: 'app-layout',
   imports: [
+    BrandComponent,
     CheerComponent,
     LanguageToggleComponent,
     NgTemplateOutlet,

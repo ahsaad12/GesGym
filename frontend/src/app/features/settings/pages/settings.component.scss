@@ -1,0 +1,32 @@
+.label {
+  margin-top: 1rem;
+  font-weight: 500;
+}
+
+.actions {
+  margin-top: 0.4rem;
+
+  label {
+    margin: 0;
+  }
+}
+
+form > .actions:last-child {
+  margin-top: 1.25rem;
+}
+
+/* The same background and width as the menu. */
+.preview {
+  width: min(100%, 15rem);
+  margin-top: 0.4rem;
+  padding: 1.25rem 1rem;
+  border-radius: 1rem;
+  color: #fff;
+  background: var(--ink);
+}
+
+/* The file field itself is hidden, because browsers write on it in their own language. */
+input[type='file']:focus-visible + label {
+  outline: 3px solid var(--teal);
+  outline-offset: 2px;
+}
