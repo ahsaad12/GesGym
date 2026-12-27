@@ -118,7 +118,7 @@ class BackupService
             throw new RuntimeException("Cannot write $file.");
         }
         try {
-            [$process, $pipes, $errors] = $this->start('mysqldump', ['--single-transaction', '--hex-blob', $this->db['database']]);
+            [$process, $pipes, $errors] = $this->start('mysqldump', ['--single-transaction', '--no-tablespaces', '--hex-blob', $this->db['database']]);
             fclose($pipes[0]);
             while (! feof($pipes[1])) {
                 gzwrite($output, (string) fread($pipes[1], 65536));

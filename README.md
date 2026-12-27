@@ -120,7 +120,8 @@ backend/
   app/Models, Policies, Services
   app/Console/Commands   gym:create-user, gym:backup, gym:restore
   lang/                  English and Arabic validation messages
-deploy/apache.conf       the live site
+deploy/apache.conf       the live site on this computer
+deploy/godaddy/          the live site on GoDaddy
 ```
 
 ### Tables
@@ -237,6 +238,8 @@ has to sign in again afterwards. After restoring a file from an older version of
 `C:\php85\php.exe artisan migrate`.
 
 ## The live site
+
+To put the app online at GoDaddy, see [deploy/godaddy/README.md](deploy/godaddy/README.md).
 
 `deploy/apache.conf` serves both apps at https://localhost:8443 on this computer, with the Apache of XAMPP
 and PHP 8.5. The Apache you start in the XAMPP window is not affected.
