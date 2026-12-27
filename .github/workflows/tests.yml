@@ -1,0 +1,103 @@
+# Runs every test after each push. The results are on the Actions page of the repository.
+name: Tests
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push replaces the run of an older one on the same branch.
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: backend
+    # The same version as in XAMPP.
+    services: &database
+      mariadb:
+        image: mariadb:10.4
+        env:
+          MARIADB_ALLOW_EMPTY_ROOT_PASSWORD: 'yes'
+          MARIADB_DATABASE: gesgym_test
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd "mysqladmin ping -h 127.0.0.1"
+          --health-interval 3s --health-timeout 5s --health-retries 20
+    steps:
+      - uses: actions/checkout@v7
+      - &php
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2
+        with:
+          php-version: '8.5'
+          extensions: intl, pdo_mysql, zlib
+          coverage: none
+      - &composer
+        name: Install packages
+        run: composer install --no-interaction --no-progress
+        working-directory: backend
+      # The backup tests need the mysqldump of MariaDB, not that of MySQL.
+      - name: Install the MariaDB tools
+        run: sudo apt-get update -q && sudo apt-get install -yq mariadb-client
+      - name: Check the code style
+        run: vendor/bin/pint --test
+      - name: Run the tests
+        run: vendor/bin/phpunit
+        env:
+          MYSQL_BIN: /usr/bin
+
+  frontend:
+    name: Frontend
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+      - &node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - &npm
+        name: Install packages
+        run: npm ci
+        working-directory: frontend
+      - name: Build
+        run: npm run build
+      - name: Run the tests
+        run: npm test -- --watch=false --browsers=ChromeHeadless --progress=false
+        env:
+          TZ: Asia/Beirut
+
+  e2e:
+    name: Whole app in Chrome
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services: *database
+    steps:
+      - uses: actions/checkout@v7
+      - *php
+      - *node
+      - *composer
+      - *npm
+      - name: Run the tests
+        run: npm run e2e
+        working-directory: frontend
+      # Screenshots and every step of the tests that failed.
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: e2e-report
+          path: frontend/e2e/report
+          retention-days: 7

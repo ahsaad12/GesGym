@@ -97,6 +97,10 @@ The tests are in `frontend/e2e`. `sign-in.setup.ts` signs in once per role, and 
 data. Tests run at the same time, so each uses names from `unique()`. Set `PHP` when PHP is not in
 `C:\php85` or on the PATH, and `DB_PORT` for another MySQL.
 
+GitHub runs all of these after every push (`.github/workflows/tests.yml`). The results are on the
+**Actions** page of the repository. When an e2e test fails, its screenshots are in the `e2e-report` file
+there.
+
 ## Structure
 
 ```
