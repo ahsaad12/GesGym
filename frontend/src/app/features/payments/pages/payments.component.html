@@ -3,7 +3,7 @@
 <div class="toolbar">
   <h1>{{ t.titles.payments }}</h1>
   @if (!adding()) {
-    <button type="button" (click)="adding.set(true); justPaid.set(null)">{{ t.addPayment }}</button>
+    <button type="button" class="plus" (click)="adding.set(true); justPaid.set(null)">{{ t.addPayment }}</button>
   }
 </div>
 

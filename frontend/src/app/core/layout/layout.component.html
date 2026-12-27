@@ -4,7 +4,7 @@
   <header class="side"><ng-container [ngTemplateOutlet]="menu" /></header>
 } @else {
   <header class="bar">
-    <strong>GesGym</strong>
+    <ng-container [ngTemplateOutlet]="brand" />
     <button type="button" class="secondary" aria-haspopup="dialog" (click)="drawer.showModal()">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
       {{ t.menu }}
@@ -23,12 +23,19 @@
   </dialog>
 }
 
+<ng-template #brand>
+  <strong class="brand">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.5v5M6.5 6v12M17.5 6v12M21 9.5v5M6.5 12h11" /></svg>
+    GesGym
+  </strong>
+</ng-template>
+
 <ng-template #menu let-drawer>
-  <strong>GesGym</strong>
+  <ng-container [ngTemplateOutlet]="brand" />
   <nav [attr.aria-label]="t.menu">
     @for (part of parts(); track $index) {
       <div
-        class="part"
+        [class]="'part ' + (part.group ?? '')"
         [attr.role]="part.group ? 'group' : null"
         [attr.aria-label]="part.group && t.menuGroups[part.group]"
       >
@@ -42,13 +49,21 @@
             ariaCurrentWhenActive="page"
             (click)="drawer?.close()"
           >
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="link.icon" /></svg>
+            <span class="tile">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="link.icon" /></svg>
+            </span>
             {{ t.titles[link.title] }}
           </a>
         }
       </div>
     }
   </nav>
+  @if (user(); as user) {
+    <p class="user">
+      <span><bdi>{{ user.name }}</bdi></span>
+      <small>{{ t.roles[user.role] }}</small>
+    </p>
+  }
   <div class="buttons on-dark">
     <app-language-toggle />
     <button type="button" class="secondary sign-out" (click)="drawer?.close(); logout()">

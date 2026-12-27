@@ -96,6 +96,7 @@ import { I18nService } from '@core/i18n/i18n.service';
     }
 
     .remove {
+      --edge: none;
       --fill: transparent;
       --fill-hover: rgb(20 33 61 / 12%);
 

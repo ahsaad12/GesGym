@@ -7,6 +7,8 @@
   @include mat.form-field-overrides(
     (
       outlined-container-shape: 0.65rem,
+      outlined-focus-outline-color: var(--teal),
+      outlined-focus-label-text-color: var(--teal),
     )
   );
 }
@@ -42,6 +44,16 @@
   .search {
     flex-basis: 14rem;
     max-width: 22rem;
+  }
+
+  .search svg {
+    width: 1.25rem;
+    height: 1.25rem;
+    margin-inline: 0.85rem 0.1rem;
+    fill: none;
+    stroke: var(--teal);
+    stroke-width: 2.25;
+    stroke-linecap: round;
   }
 
   /* The form field draws the box, so the input itself has none. */

@@ -127,6 +127,7 @@ export class LayoutComponent {
   private readonly auth = inject(AuthStore);
   private readonly router = inject(Router);
 
+  readonly user = this.auth.user;
   readonly links = computed(() => {
     const user = this.auth.user();
     if (!user) return [];

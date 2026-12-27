@@ -29,6 +29,15 @@ describe('LayoutComponent', () => {
     expect(navigate).toHaveBeenCalledOnceWith(['/login']);
   });
 
+  it('shows who is signed in', () => {
+    const fixture = open();
+    user.set({ name: 'Rana Khoury', role: 'coach' });
+    fixture.detectChanges();
+    const shown = fixture.nativeElement.querySelector('.user').textContent;
+    expect(shown).toContain('Rana Khoury');
+    expect(shown).toContain('Coach');
+  });
+
   it('divides the menu of admins, and keeps short menus without headings', () => {
     const fixture = open();
     const groups = (role: User['role']) => {
