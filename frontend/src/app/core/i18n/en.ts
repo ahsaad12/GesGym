@@ -256,6 +256,7 @@ export const en = {
   noneEnding: 'No memberships end in this period.',
   endedRecently: 'Ended in the last 30 days, not renewed',
   noneEnded: 'Everyone has renewed.',
+  renewNote: 'A payment clears a debt, but does not renew a membership. To renew one, add a subscription.',
   lastDay: 'Last day',
   unpaidBalances: 'Unpaid balances',
   noneUnpaid: 'Nobody owes money.',

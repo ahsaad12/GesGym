@@ -22,6 +22,10 @@
   <p role="status">{{ t.table.loading }}</p>
 }
 
+@if (hasEnding()) {
+  <p id="renew-note">{{ t.renewNote }}</p>
+}
+
 @for (list of endingLists(); track list.id) {
   <h2>{{ list.title }} ({{ list.members.length }})</h2>
   @if (list.members.length) {

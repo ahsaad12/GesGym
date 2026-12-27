@@ -10,6 +10,7 @@ import { DataTableComponent } from '@shared/data-table/data-table.component';
 import { EmptyStateComponent } from '@shared/kilo/empty-state.component';
 import { FollowUpStore } from '../follow-up.store';
 import { EndingMembership, UnpaidMember } from '../follow-up.types';
+import { EndingActionsComponent } from './ending-actions.component';
 import { ReminderLinkComponent } from './reminder-link.component';
 
 const endingColumn = createDataTableColumnHelper<EndingMembership>();
@@ -51,6 +52,7 @@ export class FollowUpComponent {
       },
     ];
   });
+  readonly hasEnding = computed(() => this.endingLists().some(({ members }) => members.length));
   readonly unpaidColumns = computed(() => {
     const t = this.i18n.texts();
     return unpaidColumn.columns([
@@ -116,9 +118,14 @@ export class FollowUpComponent {
       endingColumn.display({
         id: 'actions',
         header: t.actions,
-        meta: { class: 'row-actions' },
+        meta: { class: 'row-actions several' },
         cell: ({ row: { original } }) =>
-          reminderLink(original, reminder(original.name, this.i18n.day(original.ends_on))),
+          flexRenderComponent(EndingActionsComponent, {
+            inputs: {
+              member: original,
+              reminder: reminder(original.name, this.i18n.day(original.ends_on)),
+            },
+          }),
       }),
     ]);
   }

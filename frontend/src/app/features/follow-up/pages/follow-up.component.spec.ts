@@ -26,6 +26,8 @@ describe('FollowUpComponent', () => {
     fixture.detectChanges();
     expect(page.querySelector('#expiring')?.textContent).toContain('Sara');
     expect(page.querySelector('#expired')).toBeNull();
+    expect(page.querySelector('#renew-note')).not.toBeNull();
+    expect(page.querySelector('#expiring .renew')?.getAttribute('href')).toBe('/members/7');
     expect(page.querySelector('#unpaid')?.textContent).toContain('5.00\u00a0USD');
 
     const days = page.querySelector<HTMLSelectElement>('#days')!;
@@ -35,6 +37,36 @@ describe('FollowUpComponent', () => {
     http.expectOne('/api/follow-up?days=30').flush({ data: { expiring: [], expired: [], unpaid: [] } });
     fixture.detectChanges();
     expect(page.querySelector('table')).toBeNull();
+    expect(page.querySelector('#renew-note')).toBeNull();
+  });
+
+  it('reloads when the person comes back to the page', () => {
+    TestBed.configureTestingModule({
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
+    });
+    const fixture = TestBed.createComponent(FollowUpComponent);
+    const http = TestBed.inject(HttpTestingController);
+    const sara = { id: 7, name: 'Sara', phone: '03 123', since: '2026-12-01' };
+    const comeBack = () => {
+      document.dispatchEvent(new Event('visibilitychange'));
+      window.dispatchEvent(new Event('focus'));
+      fixture.detectChanges();
+    };
+    const answer = (unpaid: unknown[]) => {
+      http.expectOne('/api/follow-up?days=7').flush({ data: { expiring: [], expired: [], unpaid } });
+      fixture.detectChanges();
+    };
+    fixture.detectChanges();
+    answer([{ ...sara, balance: { USD: 5, LBP: 0 } }]);
+
+    comeBack();
+    expect(fixture.nativeElement.querySelector('#unpaid')).not.toBeNull();
+    answer([]);
+    expect(fixture.nativeElement.querySelector('#unpaid')).toBeNull();
+
+    fixture.destroy();
+    comeBack();
+    http.verify();
   });
 
   it('writes a reminder for each kind of list', () => {

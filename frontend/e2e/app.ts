@@ -41,7 +41,10 @@ export class Api {
   }
 
   /** Sells one of the sample plans, by default "Monthly" for 30 USD. */
-  async subscribe(member: Member, values: { plan?: string; coach?: string } = {}): Promise<number> {
+  async subscribe(
+    member: Member,
+    values: { plan?: string; coach?: string; startsOn?: string } = {},
+  ): Promise<number> {
     const plans = await this.send<{ data: { id: number; name: string }[] }>('get', '/plans');
     const plan = plans.data.find(({ name }) => name === (values.plan ?? 'Monthly'))!;
     const coaches = await this.send<{ data: { id: number; name: string }[] }>('get', '/coaches');
@@ -50,7 +53,7 @@ export class Api {
       `/members/${member.id}/subscriptions`,
       {
         plan_id: plan.id,
-        starts_on: day(),
+        starts_on: values.startsOn ?? day(),
         coach_id: coaches.data.find(({ name }) => name === values.coach)?.id,
       },
     );
