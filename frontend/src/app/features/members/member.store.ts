@@ -5,7 +5,7 @@ import { Observable } from 'rxjs';
 import { Action } from '@shared/api/action';
 import { loader } from '@shared/api/loader';
 import { showServerErrors } from '@shared/forms/server-errors';
-import { totalDue } from '@shared/payments/payment.types';
+import { Subscription, totalDue } from '@shared/payments/payment.types';
 import { MembersApi } from './members.api';
 import { MemberInput, SubscriptionInput } from './members.types';
 
@@ -63,11 +63,15 @@ export class MemberStore {
     );
   }
 
-  subscribe(input: SubscriptionInput, form: FormGroup, done: () => void): void {
+  subscribe(
+    input: SubscriptionInput,
+    form: FormGroup,
+    done: (added: Subscription) => void,
+  ): void {
     this.change.run(
       this.api.subscribe(this.id()!, input),
-      () => {
-        done();
+      (added) => {
+        done(added);
         this.reload();
       },
       (error) => showServerErrors(form, error),

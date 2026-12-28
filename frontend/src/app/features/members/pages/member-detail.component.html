@@ -98,13 +98,18 @@
   }
 
   @if (paying(); as subscription) {
-    <h2>{{ t.paymentFor(subscription.plan_name) }}</h2>
-    <app-payment-form
-      [subscription]="subscription"
-      [lastRate]="store.lastRate()"
-      (saved)="paid($event)"
-      (cancelled)="paying.set(null)"
-    />
+    <section #panel class="panel" tabindex="-1">
+      <h2>{{ t.paymentFor(subscription.plan_name) }}</h2>
+      @if (subscription === justAdded()) {
+        <p id="pay-now">{{ t.payNow }}</p>
+      }
+      <app-payment-form
+        [subscription]="subscription"
+        [lastRate]="store.lastRate()"
+        (saved)="paid($event)"
+        (cancelled)="paying.set(null)"
+      />
+    </section>
   }
 
   @if (justPaid(); as payment) {

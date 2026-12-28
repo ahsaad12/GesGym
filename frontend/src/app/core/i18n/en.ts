@@ -199,6 +199,8 @@ export const en = {
     settled: 'Fully paid. Thank you!',
   },
   recordPayment: 'Record payment',
+  payNow:
+    'The subscription is added. Save the payment to get the receipt. If the member pays later, press Cancel: the subscription stays.',
   paymentFor: (plan: string) => `Payment for ${isolate(plan)}`,
   paymentFrom: (member: string) => `Payment from ${isolate(member)}`,
   savePayment: 'Save payment',

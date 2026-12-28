@@ -9,8 +9,10 @@ test('sells a plan and takes payments in both currencies', async ({ page, api })
   await page.getByRole('button', { name: 'Add subscription' }).click();
   await expect(page.getByText(sentence('Total owed: 30.00 USD'))).toBeVisible();
 
+  // The payment form opens by itself, with the full price.
   const form = page.locator('#payment');
-  await page.getByRole('button', { name: 'Record payment' }).click();
+  await expect(form.getByLabel('Amount')).toBeInViewport();
+  await expect(form.getByLabel('Amount')).toHaveValue('30');
   await form.getByLabel('Amount').fill('31');
   await form.getByLabel('Amount').blur();
   await form.getByRole('button', { name: 'Save payment' }).click();
@@ -33,6 +35,17 @@ test('sells a plan and takes payments in both currencies', async ({ page, api })
   await form.getByRole('button', { name: 'Save payment' }).click();
   await expect(page.getByText(sentence('Total owed: 0'))).toBeVisible();
   await expect(page.locator('#payments tbody tr')).toHaveCount(2);
+});
+
+test('a renewal can be paid later', async ({ page, api }) => {
+  const member = await api.member('Later');
+  await page.goto(`/members/${member.id}`);
+  await choose(page.locator('#plan'), 'Monthly');
+  await page.getByRole('button', { name: 'Add subscription' }).click();
+  await page.locator('#payment').getByRole('button', { name: 'Cancel' }).click();
+  await expect(page.locator('#payment')).toHaveCount(0);
+  await expect(page.getByText(sentence('Total owed: 30.00 USD'))).toBeVisible();
+  await expect(page.locator('#subscriptions tbody tr')).toHaveCount(1);
 });
 
 test('takes a payment on the payments page', async ({ page, api }) => {

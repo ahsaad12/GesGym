@@ -206,6 +206,8 @@ export const ar: Texts = {
     settled: 'تم الدفع بالكامل. شكرًا لك!',
   },
   recordPayment: 'تسجيل دفعة',
+  payNow:
+    'تمت إضافة الاشتراك. احفظ الدفعة للحصول على الإيصال. إذا كان العضو سيدفع لاحقًا، اضغط «إلغاء»: يبقى الاشتراك محفوظًا.',
   paymentFor: (plan) => `دفعة عن ${isolate(plan)}`,
   paymentFrom: (member) => `دفعة من ${isolate(member)}`,
   savePayment: 'حفظ الدفعة',

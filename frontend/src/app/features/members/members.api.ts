@@ -4,6 +4,7 @@ import { Observable, map } from 'rxjs';
 
 import { Data, Params } from '@shared/api/api.types';
 import { ServerGroup } from '@shared/data-table/server-groups';
+import { Subscription } from '@shared/payments/payment.types';
 import {
   CoachChoice,
   Member,
@@ -55,8 +56,10 @@ export class MembersApi {
       .pipe(map(({ data }) => data.filter((plan) => plan.is_active)));
   }
 
-  subscribe(memberId: number, input: SubscriptionInput): Observable<unknown> {
-    return this.http.post(`/api/members/${memberId}/subscriptions`, input);
+  subscribe(memberId: number, input: SubscriptionInput): Observable<Subscription> {
+    return this.http
+      .post<Data<Subscription>>(`/api/members/${memberId}/subscriptions`, input)
+      .pipe(map(({ data }) => data));
   }
 
   /** Who can give private classes. */

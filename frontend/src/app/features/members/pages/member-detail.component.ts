@@ -1,4 +1,15 @@
-import { Component, computed, effect, inject, input, numberAttribute, signal, untracked } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  computed,
+  effect,
+  inject,
+  input,
+  numberAttribute,
+  signal,
+  untracked,
+  viewChild,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -18,7 +29,7 @@ import {
 } from '@shared/members/subscription-columns';
 import { paymentColumns } from '@shared/payments/payment-columns';
 import { PaymentFormComponent } from '@shared/payments/payment-form.component';
-import { Payment, Subscription } from '@shared/payments/payment.types';
+import { Payment, Subscription, amountDue } from '@shared/payments/payment.types';
 import { ReceiptPromptComponent } from '@shared/payments/receipt-prompt.component';
 import { IsolatePipe, splitPhones } from '@shared/utils/bidi';
 import { dayAfter, today } from '@shared/utils/dates';
@@ -56,8 +67,11 @@ export class MemberDetailComponent {
   readonly id = input.required({ transform: numberAttribute });
   /** The subscription whose payment form is open. */
   readonly paying = signal<Subscription | null>(null);
+  /** The subscription that was just added, to be paid now or later. */
+  readonly justAdded = signal<Subscription | null>(null);
   /** The payment whose receipt is being offered. */
   readonly justPaid = signal<Payment | null>(null);
+  private readonly panel = viewChild<ElementRef<HTMLElement>>('panel');
   readonly splitPhones = splitPhones;
 
   readonly rowId = ({ id }: { id: number }) => String(id);
@@ -116,6 +130,12 @@ export class MemberDetailComponent {
       .subscribe((id) => this.planChosen(id));
     this.store.loadPlans();
     effect(() => this.store.open(this.id()));
+    // The payment form is below the subscriptions and may be out of view.
+    effect(() => {
+      const panel = this.paying() && this.panel()?.nativeElement;
+      panel?.scrollIntoView({ block: 'center' });
+      panel?.focus({ preventScroll: true });
+    });
     effect(() => {
       const member = this.store.member();
       if (member) {
@@ -141,9 +161,16 @@ export class MemberDetailComponent {
     this.closePanels();
     // Leaves out the coach of a normal membership.
     const input = this.subscriptionForm.value as SubscriptionInput;
-    this.store.subscribe(input, this.subscriptionForm, () =>
-      this.cheer.show('subscription'),
-    );
+    this.store.subscribe(input, this.subscriptionForm, (added) => {
+      if (amountDue(added) <= 0) {
+        this.cheer.show('subscription');
+        return;
+      }
+      // Most members pay when they renew, and the receipt follows the payment.
+      // No cheer yet, because it would cover the form.
+      this.justAdded.set(added);
+      this.paying.set(added);
+    });
   }
 
   paid(payment: Payment): void {

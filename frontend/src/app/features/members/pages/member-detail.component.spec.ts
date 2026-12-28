@@ -62,6 +62,50 @@ describe('MemberDetailComponent', () => {
     });
   });
 
+  function renew(price: number) {
+    const { fixture, http } = open('2090-05-31', [
+      { id: 5, name: 'Monthly', price, currency: 'USD', class_count: null, is_active: true },
+    ]);
+    const page: HTMLElement = fixture.nativeElement;
+    fixture.componentInstance.subscriptionForm.controls.plan_id.setValue(5);
+    fixture.componentInstance.subscribe();
+    http.expectOne('/api/members/7/subscriptions').flush({
+      data: { id: 8, plan_name: 'Monthly', price, currency: 'USD', paid: 0 },
+    });
+    fixture.detectChanges();
+    return { fixture, http, page };
+  }
+
+  it('asks for the payment of a renewal, then offers its receipt', () => {
+    const { fixture, http, page } = renew(30);
+    expect(page.querySelector('#pay-now')).not.toBeNull();
+    page.querySelector<HTMLButtonElement>('#payment button[type=submit]')!.click();
+    const request = http.expectOne('/api/subscriptions/8/payments');
+    expect(request.request.body.amount).toBe(30);
+    request.flush({
+      data: {
+        id: 1,
+        member_name: 'Sara',
+        member_phone: '03123456',
+        plan_name: 'Monthly',
+        starts_on: '2090-06-01',
+        ends_on: '2090-06-30',
+        paid_amount: 30,
+        paid_currency: 'USD',
+        subscription_due: 0,
+        method: 'cash',
+        paid_on: today(),
+      },
+    });
+    fixture.detectChanges();
+    expect(page.querySelector('#payment')).toBeNull();
+    expect(page.querySelector('#receipt')).not.toBeNull();
+  });
+
+  it('asks for no payment when the plan is free', () => {
+    expect(renew(0).page.querySelector('#payment')).toBeNull();
+  });
+
   it('starts today when the last subscription has expired', () => {
     const { fixture } = open('2020-05-31');
     expect(fixture.componentInstance.subscriptionForm.value.starts_on).toBe(today());
