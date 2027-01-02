@@ -102,6 +102,32 @@ describe('MemberDetailComponent', () => {
     expect(page.querySelector('#receipt')).not.toBeNull();
   });
 
+  it('opens no other payment while a renewal is being saved', () => {
+    const { fixture, http } = open('2090-05-31');
+    const isOff = () => fixture.nativeElement.querySelector('#subscriptions .pay').disabled;
+    fixture.componentInstance.subscribe();
+    fixture.detectChanges();
+    expect(isOff()).toBeTrue();
+    http
+      .expectOne('/api/members/7/subscriptions')
+      .flush({}, { status: 500, statusText: 'Server Error' });
+    fixture.detectChanges();
+    expect(isOff()).toBeFalse();
+  });
+
+  it('keeps what was typed when the page loads again with a new rate', () => {
+    const { fixture, http, page } = renew(30);
+    const amount = page.querySelector<HTMLInputElement>('#amount')!;
+    amount.value = '10';
+    amount.dispatchEvent(new Event('input'));
+    const member = fixture.componentInstance.store.member();
+    const reload = http.match('/api/members/7').find((request) => !request.cancelled)!;
+    reload.flush({ data: member, payments: [], last_exchange_rate: 90000 });
+    fixture.detectChanges();
+    expect(fixture.componentInstance.store.lastRate()).toBe(90000);
+    expect(amount.value).toBe('10');
+  });
+
   it('asks for no payment when the plan is free', () => {
     expect(renew(0).page.querySelector('#payment')).toBeNull();
   });

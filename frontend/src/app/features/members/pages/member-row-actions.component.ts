@@ -21,7 +21,7 @@ import { formatMoney } from '@shared/utils/money';
       >{{ t.edit }}</a
     >
     @if (isUnpaid()) {
-      <button type="button" class="secondary pay" (click)="pay.emit()">
+      <button type="button" class="secondary pay" [disabled]="busy()" (click)="pay.emit()">
         {{ t.recordPayment }}
       </button>
     }

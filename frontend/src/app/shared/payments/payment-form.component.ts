@@ -1,4 +1,4 @@
-import { Component, DestroyRef, effect, inject, input, output } from '@angular/core';
+import { Component, DestroyRef, effect, inject, input, output, untracked } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 
 import { I18nService } from '@core/i18n/i18n.service';
@@ -48,7 +48,8 @@ export class PaymentFormComponent {
       this.recording.clearError();
       this.form.reset({
         currency: subscription.currency,
-        exchange_rate: this.lastRate(),
+        // Not tracked: a new rate must not replace what was typed.
+        exchange_rate: untracked(this.lastRate),
         amount: amountDue(subscription),
         method: 'cash',
         paid_on: today(),

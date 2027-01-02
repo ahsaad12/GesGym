@@ -1,6 +1,7 @@
 import {
   Component,
   ElementRef,
+  afterRenderEffect,
   computed,
   effect,
   inject,
@@ -131,10 +132,13 @@ export class MemberDetailComponent {
     this.store.loadPlans();
     effect(() => this.store.open(this.id()));
     // The payment form is below the subscriptions and may be out of view.
-    effect(() => {
-      const panel = this.paying() && this.panel()?.nativeElement;
-      panel?.scrollIntoView({ block: 'center' });
-      panel?.focus({ preventScroll: true });
+    afterRenderEffect(() => {
+      if (this.paying()) this.panel()?.nativeElement.focus({ preventScroll: true });
+    });
+    afterRenderEffect(() => {
+      // Again after loading, because a new subscription pushes the form down.
+      this.store.isLoading();
+      if (this.paying()) this.panel()?.nativeElement.scrollIntoView({ block: 'center' });
     });
     effect(() => {
       const member = this.store.member();

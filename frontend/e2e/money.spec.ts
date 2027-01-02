@@ -48,6 +48,25 @@ test('a renewal can be paid later', async ({ page, api }) => {
   await expect(page.locator('#subscriptions tbody tr')).toHaveCount(1);
 });
 
+test('the payment form stays in view when the list above it grows', async ({ page, api }) => {
+  const member = await api.member('Scroll');
+  await page.setViewportSize({ width: 390, height: 500 });
+  await page.goto(`/members/${member.id}`);
+  // Not every browser keeps the page in place by itself.
+  await page.addStyleTag({ content: '* { overflow-anchor: none !important; }' });
+  await choose(page.locator('#plan'), 'Monthly');
+  // A slow answer, so the form is there before the list.
+  await page.route(`**/api/members/${member.id}`, async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    await route.continue();
+  });
+  await page.getByRole('button', { name: 'Add subscription' }).click();
+  const save = page.getByRole('button', { name: 'Save payment' });
+  await expect(save).toBeInViewport();
+  await expect(page.locator('#subscriptions')).toBeAttached();
+  await expect(save).toBeInViewport();
+});
+
 test('takes a payment on the payments page', async ({ page, api }) => {
   const member = await api.member('Hadi');
   await api.subscribe(member);
